@@ -1,0 +1,172 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const categories = [
+ {id:"ai", name:"AI tools", color:"#a6f0d3"},
+ {id:"daily", name:"Daily essentials", color:"#7fb4ff"},
+ {id:"dev", name:"Developer tools", color:"#be9cff"},
+ {id:"study", name:"Study & productivity", color:"#ffca83"},
+ {id:"social", name:"Social & entertainment", color:"#f3a4bb"},
+ {id:"personal", name:"Personal", color:"#c1d4a0"}
+];
+const defaults = [
+ ["ai","ChatGPT","https://chatgpt.com/","CG","#d7f8e9","#124d3e"],
+ ["ai","Claude","https://claude.ai/","Cl","#e8a98c","#462113"],
+ ["ai","Gemini","https://gemini.google.com/","G","#c8d7ff","#343b94"],
+ ["ai","Perplexity","https://www.perplexity.ai/","P","#9bdfde","#11494e"],
+ ["ai","Copilot","https://copilot.microsoft.com/","Co","#bcd3fc","#30428b"],
+ ["ai","DeepSeek","https://chat.deepseek.com/","DS","#c4d7ff","#2245a4"],
+ ["ai","Grok","https://grok.com/","X","#e5e7eb","#101317"],
+ ["ai","NotebookLM","https://notebooklm.google.com/","N","#e1d5ff","#4b327d"],
+ ["daily","Gmail","https://mail.google.com/","M","#f9d6d5","#a62b2b"],
+ ["daily","Google Drive","https://drive.google.com/","D","#d4f0d8","#267143"],
+ ["daily","Google Calendar","https://calendar.google.com/","31","#d7e7ff","#1a54b6"],
+ ["daily","Google Maps","https://maps.google.com/","↗","#d1f0dc","#197644"],
+ ["daily","WhatsApp","https://web.whatsapp.com/","W","#c4f5d9","#155f3a"],
+ ["daily","Google Translate","https://translate.google.com/","文","#d7e7ff","#2052a0"],
+ ["dev","GitHub","https://github.com/","GH","#e2e5eb","#242830"],
+ ["dev","Stack Overflow","https://stackoverflow.com/","SO","#ffe3c7","#9f4d0b"],
+ ["dev","MDN Web Docs","https://developer.mozilla.org/","MDN","#e1e5ee","#202631"],
+ ["dev","CodePen","https://codepen.io/","CP","#e3e4eb","#272936"],
+ ["dev","Vercel","https://vercel.com/","▲","#e4e7ec","#18191b"],
+ ["dev","Netlify","https://app.netlify.com/","N","#b9eeef","#18575a"],
+ ["study","Google Docs","https://docs.google.com/","D","#d5e3ff","#2150a1"],
+ ["study","Google Sheets","https://sheets.google.com/","S","#d2eedb","#1f6c38"],
+ ["study","Notion","https://www.notion.so/","N","#e9e5e1","#262521"],
+ ["study","Canva","https://www.canva.com/","C","#bfe9ed","#2852a0"],
+ ["study","W3Schools","https://www.w3schools.com/","W3","#c7eddc","#146644"],
+ ["study","freeCodeCamp","https://www.freecodecamp.org/","fC","#e0def3","#322758"],
+ ["social","YouTube","https://www.youtube.com/","▶","#ffd6d7","#ae1925"],
+ ["social","LinkedIn","https://www.linkedin.com/","in","#c5ddfa","#17589f"],
+ ["social","Facebook","https://www.facebook.com/","f","#cfe0ff","#2154b4"],
+ ["social","Instagram","https://www.instagram.com/","IG","#f6cbe0","#9f315f"],
+ ["social","Messenger","https://www.messenger.com/","M","#decfff","#6335ae"],
+ ["social","Spotify","https://open.spotify.com/","♫","#ccf5d9","#1a6540"],
+ ["personal","My GitHub","https://github.com/mek-khondakar","MEK","#c6e8d3","#24513b"],
+ ["personal","My LinkedIn","https://www.linkedin.com/in/mek-emran","in","#c5ddfa","#17589f"]
+].map(([category,name,url,icon,bg,fg],i)=>({id:"default-"+i,category,name,url,icon,bg,fg}));
+const widgetNames={weather:"Weather",tasks:"Tasks",focus:"Focus session",notes:"Quick notes",calendar:"Calendar",world:"World clock"};
+const defaultSettings={name:"Emran",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),wallpaper:""};
+const groupIcons={all:"▦",ai:"✦",daily:"⌂",dev:"‹/›",study:"✎",social:"♫",personal:"◉"};
+const groupColors={all:"#747fba",daily:"#4daaa1",ai:"#9264cf",dev:"#5e91d4",study:"#d1985b",social:"#cb719e",personal:"#5caa7e"};
+
+const key="mek-new-tab-v3";
+function validUrl(raw) {
+  let input=raw.trim();
+  if(!input)throw Error("Enter a website address.");
+  if(!/^[a-z][a-z\d+.-]*:\/\//i.test(input)) input="https://"+input;
+  const url=new URL(input);
+  if(!["http:","https:"].includes(url.protocol)||!url.hostname||url.username||url.password)throw Error("Please enter a valid HTTP or HTTPS website address.");
+  return url.href;
+}
+function sanitize(data){
+ if(!data||!Array.isArray(data.shortcuts)||!data.settings||typeof data.settings!=="object")throw Error("This is not a valid MEK backup.");
+ const seen=new Set();
+ const shortcuts=data.shortcuts.map((s,i)=>{
+  if(!s||typeof s.name!=="string"||!s.name.trim()||typeof s.url!=="string"||!categories.some(c=>c.id===s.category))throw Error("A shortcut in this backup is invalid.");
+  let id=typeof s.id==="string"&&s.id.length<100&&!seen.has(s.id)?s.id:crypto.randomUUID();seen.add(id);
+  return {id,name:s.name.trim().slice(0,40),url:validUrl(s.url),category:s.category,icon:typeof s.icon==="string"?s.icon.slice(0,4):initials(s.name),bg:/^#[\da-f]{6}$/i.test(s.bg)?s.bg:"#2e3a52",fg:/^#[\da-f]{6}$/i.test(s.fg)?s.fg:"#ffffff"};
+ });
+ if(shortcuts.length>1000)throw Error("Backup exceeds the 1,000 shortcut limit.");
+ const d=data.settings, settings={...defaultSettings};
+ if(typeof d.name==="string"&&d.name.trim())settings.name=d.name.trim().slice(0,40);
+ for(const [prop,allowed] of Object.entries({theme:["dark","light","ocean","system"],clockFormat:["12","24"],openMode:["same","new"],engine:["google","bing","duckduckgo"]}))if(allowed.includes(d[prop]))settings[prop]=d[prop];
+ settings.language=d.language==="bn"?"bn":"en";
+ settings.showSeconds=typeof d.showSeconds==="boolean"?d.showSeconds:true;
+ if(Array.isArray(d.widgets))settings.widgets=Object.keys(widgetNames).filter(w=>d.widgets.includes(w)||w==="weather"&&d.language===undefined);
+ if(typeof d.wallpaper==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.wallpaper)&&d.wallpaper.length<=2800000)settings.wallpaper=d.wallpaper;
+ return {shortcuts,settings};
+}
+let state={shortcuts:defaults.map(x=>({...x})),settings:{...defaultSettings}};
+try{const saved=localStorage.getItem(key)||localStorage.getItem("mek-new-tab-v2")||localStorage.getItem("mek-new-tab-v1");if(saved)state=sanitize(JSON.parse(saved));}catch{}
+let active="daily", editing=null, toastTimer;
+function save(){try{localStorage.setItem(key,JSON.stringify(state));return true;}catch{toast("Could not save settings in this browser.");return false;}}
+function toast(message){$("toast").textContent=tr(message);$("toast").classList.add("active");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("active"),2500);}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function initials(name){return name.trim().split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]).join("").toUpperCase()||"↗";}
+function theme(){document.documentElement.dataset.theme=state.settings.theme==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):state.settings.theme;
+const wall=document.querySelector(".wallpaper");wall.classList.toggle("custom",Boolean(state.settings.wallpaper));
+if(state.settings.wallpaper)wall.style.setProperty("--custom-wallpaper",'url("'+state.settings.wallpaper+'")');else wall.style.removeProperty("--custom-wallpaper");
+document.querySelectorAll("[data-widget]").forEach(w=>w.hidden=!state.settings.widgets.includes(w.dataset.widget));}
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",theme);
+function tick(){
+ const now=new Date(), parts=new Intl.DateTimeFormat(langLocale(),{hour:"2-digit",minute:"2-digit",...(state.settings.showSeconds?{second:"2-digit"}:{}),hourCycle:state.settings.clockFormat==="24"?"h23":"h12"}).formatToParts(now);
+ const clock=$("clock");clock.replaceChildren(document.createTextNode(parts.find(p=>p.type==="hour").value+":"+parts.find(p=>p.type==="minute").value+(state.settings.showSeconds?":"+parts.find(p=>p.type==="second").value:"")));
+ const dayPart=parts.find(p=>p.type==="dayPeriod");if(dayPart)clock.append(el("small",null,dayPart.value));
+ $("date").textContent=now.toLocaleDateString(langLocale(),{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+ $("hijri").textContent=new Intl.DateTimeFormat(localeCode==="bn"?"bn-BD-u-ca-islamic-civil":"en-US-u-ca-islamic-civil",{day:"numeric",month:"short",year:"numeric"}).format(now)+" "+tr("(calc.)");
+ const hour=now.getHours();$("greeting").textContent=tr(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+", "+state.settings.name+".";
+}
+function render(){
+ const tabs=$("tabs");tabs.replaceChildren();
+ for(const c of [categories.find(x=>x.id==="daily"),...categories.filter(x=>x.id!=="daily"),{id:"all",name:"All links"}]){
+ const b=el("button");const icon=el("span","group-icon",groupIcons[c.id]);icon.style.setProperty("--group-color",groupColors[c.id]);b.append(icon,el("span",null,tr(c.name)));b.type="button";b.setAttribute("aria-pressed",String(active===c.id));b.onclick=()=>{active=c.id;render();};tabs.append(b);}
+ $("groupTitle").textContent=tr(active==="all"?"All shortcuts":categories.find(c=>c.id===active).name);
+ const filter=$("filter").value.toLowerCase().trim();
+ const matches=state.shortcuts.filter(s=>(active==="all"||s.category===active)&&(!filter||[s.name,s.url,categories.find(c=>c.id===s.category).name,tr(categories.find(c=>c.id===s.category).name)].join(" ").toLowerCase().includes(filter)));
+ $("shortcutCount").textContent=localeCode==="bn"?numeral(matches.length)+"টি শর্টকাট"+(matches.length!==state.shortcuts.length?" / "+numeral(state.shortcuts.length):""):matches.length+" shortcut"+(matches.length===1?"":"s")+(matches.length!==state.shortcuts.length?" of "+state.shortcuts.length:"");
+ const sections=$("sections");sections.replaceChildren();
+ if(!matches.length){sections.append(el("div","empty",tr("No shortcuts here. Add a shortcut or try another search.")));return;}
+ for(const c of categories){
+  const items=matches.filter(s=>s.category===c.id);if(!items.length)continue;
+  const section=el("section"), h=el("h3","section-title"), dot=el("span","category-dot");dot.style.setProperty("--category-color",c.color);h.append(dot,document.createTextNode(tr(c.name)),el("small",null,String(items.length)));if(active==="all")section.append(h);
+  const grid=el("div","app-grid");grid.style.setProperty("--cols",String(Math.max(4,Math.min(8,items.length))));
+  for(const s of items){
+   const card=el("div","app-card"), a=el("a","app-link");a.href=s.url;a.target=state.settings.openMode==="new"?"_blank":"_self";a.rel="noopener noreferrer";a.title=s.name;
+   const icon=el("span","app-icon"+(s.icon.length>2?" wide":""),s.icon);icon.setAttribute("aria-hidden","true");icon.style.setProperty("--ibg",s.bg);icon.style.setProperty("--ifg",s.fg);
+   const original=defaults.find(d=>d.url===s.url||new URL(d.url).hostname===new URL(s.url).hostname);
+   const img=el("img","app-logo");img.alt="";img.loading="eager";img.decoding="async";
+   img.onload=()=>{icon.textContent="";icon.classList.add("logo-ready");icon.append(img);};
+   img.onerror=()=>{img.remove();};
+   const hostname=new URL(s.url).hostname;
+   if(original)img.src=typeof PREVIEW_LOGOS!=="undefined"?PREVIEW_LOGOS[original.id]:"logos/"+original.id+".png";
+   else if(hostname.includes(".")&&!/^(?:localhost|\d+\.\d+\.\d+\.\d+|\[.+\])$|\.(?:local|internal|localhost|test)$/i.test(hostname))img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(hostname)+"&sz=64";
+   const desc=el("span","app-text");desc.append(el("strong",null,s.name),el("small",null,new URL(s.url).hostname.replace(/^www\./,"")));a.append(icon,desc);
+   const edit=el("button","edit-btn","⋮");edit.type="button";edit.title="Edit "+s.name;edit.setAttribute("aria-label",edit.title);edit.onclick=()=>openShortcut(s);card.append(a,edit);grid.append(card);
+  }section.append(grid);sections.append(section);
+ }
+}
+function openShortcut(s){
+ editing=s?.id||null;
+ $("shortcutTitle").textContent=tr(s?"Edit shortcut":"Add shortcut");$("shortcutName").value=s?.name||"";$("shortcutUrl").value=s?.url||"";$("shortcutCategory").value=s?.category||(active==="all"?"personal":active);$("deleteBtn").hidden=!s;$("formError").textContent="";$("shortcutDialog").showModal();$("shortcutName").focus();
+}
+for(const c of categories){const o=el("option",null,tr(c.name));o.dataset.i18n=c.name;o.value=c.id;$("shortcutCategory").append(o);}
+$("addBtn").onclick=()=>openShortcut(null);
+$("filter").addEventListener("input",render);
+$("shortcutForm").onsubmit=e=>{
+ e.preventDefault();
+ try{
+ const name=$("shortcutName").value.trim();if(!name)throw Error("Enter a shortcut name.");
+ const url=validUrl($("shortcutUrl").value),category=$("shortcutCategory").value;
+ if(editing){const s=state.shortcuts.find(x=>x.id===editing);if(!s)throw Error("Shortcut no longer exists.");if(s.name!==name)s.icon=initials(name);Object.assign(s,{name,url,category});}
+ else{if(state.shortcuts.length>=1000)throw Error("Shortcut limit reached.");state.shortcuts.push({id:crypto.randomUUID(),name,url,category,icon:initials(name),bg:"#344964",fg:"#e8f2ff"});}
+ const ok=save();$("shortcutDialog").close();if(active!=="all"&&active!==category)active=category;$("filter").value="";render();if(ok)toast("Shortcut saved.");
+ }catch(err){$("formError").textContent=tr(err.message);}
+};
+$("deleteBtn").onclick=()=>{const s=state.shortcuts.find(x=>x.id===editing);if(!s||!confirm(localeCode==="bn"?s.name+" শর্টকাটটি মুছে ফেলবেন?":"Delete "+s.name+" from your shortcuts?"))return;state.shortcuts=state.shortcuts.filter(x=>x.id!==editing);const ok=save();$("shortcutDialog").close();render();if(ok)toast("Shortcut deleted.");};
+let pendingWallpaper="";
+function fillSettings(){pendingWallpaper=state.settings.wallpaper;$("language").value=state.settings.language;$("wallpaperFile").value="";$("showSeconds").checked=state.settings.showSeconds;for(const input of $("widgetOptions").querySelectorAll("input"))input.checked=state.settings.widgets.includes(input.value);for(const [id,p] of Object.entries({displayName:"name",theme:"theme",clockFormat:"clockFormat",openMode:"openMode"}))$(id).value=state.settings[p];$("settingsStatus").textContent="";}
+for(const [id,name] of Object.entries(widgetNames)){const label=el("label","switch-line"),input=el("input");input.type="checkbox";input.value=id;const text=el("span",null,tr(name));text.dataset.i18n=name;label.append(input,text);$("widgetOptions").append(label);}
+$("wallpaperFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>2000000){$("settingsStatus").textContent=tr("Choose a PNG, JPG or WebP under 2 MB.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{pendingWallpaper=reader.result;$("settingsStatus").textContent=tr("Wallpaper ready. Save settings to apply.");};reader.readAsDataURL(file);};
+$("clearWallpaper").onclick=()=>{pendingWallpaper="";$("wallpaperFile").value="";$("settingsStatus").textContent=tr("Default wallpaper selected. Save to apply.");};
+$("settingsBtn").onclick=()=>{fillSettings();$("settingsDialog").showModal();};$("widgetSettings").onclick=$("settingsBtn").onclick;
+$("settingsForm").onsubmit=e=>{e.preventDefault();const name=$("displayName").value.trim();if(!name){$("settingsStatus").textContent=tr("Please enter a name.");return;}Object.assign(state.settings,{name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper});const ok=save();applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();if(ok)toast("Settings saved.");};
+document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="MEK-New-Tab-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>4e6)throw Error("Backup is too large.");const imported=sanitize(JSON.parse(await file.text()));if(!confirm(tr("Replace your current shortcuts and settings with this backup?")))return;state=imported;const ok=save();active="all";$("filter").value="";$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();fillSettings();$("settingsStatus").textContent=tr(ok?"Backup imported.":"Imported for this session only.");}catch(err){$("settingsStatus").textContent=tr(err.message);}finally{e.target.value="";}};
+$("engine").value=state.settings.engine;
+$("engine").onchange=()=>{state.settings.engine=$("engine").value;save();};
+$("searchForm").onsubmit=e=>{e.preventDefault();const query=$("webSearch").value.trim();if(!query)return;let target;
+ if(/^https?:\/\//i.test(query)||/^(?:localhost|[a-z\d-]+(?:\.[a-z\d-]+)+)(?::\d+)?(?:[/?#]\S*)?$/i.test(query)){try{target=validUrl(query);}catch{}}
+ if(!target){const engines={google:"https://www.google.com/search?q=",bing:"https://www.bing.com/search?q=",duckduckgo:"https://duckduckgo.com/?q="};target=engines[state.settings.engine]+encodeURIComponent(query);}
+ location.assign(target);
+};
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)&&!document.querySelector("dialog[open]")){e.preventDefault();$("webSearch").focus();}});
+window.addEventListener("storage",e=>{
+ if(e.key!==key||!e.newValue)return;
+ try{state=sanitize(JSON.parse(e.newValue));$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();}catch{}
+});
+function reflectConnection(){const online=navigator.onLine;const c=$("connection");c.classList.toggle("offline",!online);c.replaceChildren(el("i"),document.createTextNode(" "+tr(online?"Online":"Offline")));}
+window.addEventListener("online",reflectConnection);window.addEventListener("offline",reflectConnection);reflectConnection();
+$("fullscreenBtn").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast("Full screen is unavailable.");}};
+$("langBtn").onclick=()=>{state.settings.language=state.settings.language==="en"?"bn":"en";save();applyLanguage(state.settings.language);tick();render();reflectConnection();};
+applyLanguage(state.settings.language);theme();tick();setInterval(tick,1000);render();reflectConnection();

@@ -1,0 +1,36 @@
+Website favicon assets are used to identify the linked services. All marks belong to their respective owners. No affiliation implied.
+
+ChatGPT — https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128
+Claude — https://www.google.com/s2/favicons?domain=claude.ai&sz=128
+Gemini — https://www.google.com/s2/favicons?domain=gemini.google.com&sz=128
+Perplexity — https://www.google.com/s2/favicons?domain=www.perplexity.ai&sz=128
+Copilot — https://www.google.com/s2/favicons?domain=copilot.microsoft.com&sz=128
+DeepSeek — https://www.google.com/s2/favicons?domain=chat.deepseek.com&sz=128
+Grok — https://www.google.com/s2/favicons?domain=grok.com&sz=128
+NotebookLM — https://www.google.com/s2/favicons?domain=notebooklm.google.com&sz=128
+Gmail — https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico
+Google Drive — https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png
+Google Calendar — https://calendar.google.com/googlecalendar/images/favicons_2020q4/calendar_31.ico
+Google Maps — https://www.google.com/s2/favicons?domain=maps.google.com&sz=128
+WhatsApp — https://www.google.com/s2/favicons?domain=whatsapp.com&sz=128
+Google Translate — https://www.google.com/s2/favicons?domain=translate.google.com&sz=128
+GitHub — https://www.google.com/s2/favicons?domain=github.com&sz=128
+Stack Overflow — https://www.google.com/s2/favicons?domain=stackoverflow.com&sz=128
+MDN Web Docs — https://www.google.com/s2/favicons?domain=developer.mozilla.org&sz=128
+CodePen — https://www.google.com/s2/favicons?domain=codepen.io&sz=128
+Vercel — https://www.google.com/s2/favicons?domain=vercel.com&sz=128
+Netlify — https://www.google.com/s2/favicons?domain=app.netlify.com&sz=128
+Google Docs — https://ssl.gstatic.com/docs/documents/images/kix-favicon-2023q4.ico
+Google Sheets — https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico
+Notion — https://www.google.com/s2/favicons?domain=www.notion.so&sz=128
+Canva — https://www.google.com/s2/favicons?domain=www.canva.com&sz=128
+W3Schools — https://www.google.com/s2/favicons?domain=www.w3schools.com&sz=128
+freeCodeCamp — https://www.google.com/s2/favicons?domain=www.freecodecamp.org&sz=128
+YouTube — https://www.google.com/s2/favicons?domain=www.youtube.com&sz=128
+LinkedIn — https://www.google.com/s2/favicons?domain=www.linkedin.com&sz=128
+Facebook — https://www.google.com/s2/favicons?domain=www.facebook.com&sz=128
+Instagram — https://www.google.com/s2/favicons?domain=www.instagram.com&sz=128
+Messenger — https://www.google.com/s2/favicons?domain=www.messenger.com&sz=128
+Spotify — https://www.google.com/s2/favicons?domain=open.spotify.com&sz=128
+My GitHub — https://www.google.com/s2/favicons?domain=github.com&sz=128
+My LinkedIn — https://www.google.com/s2/favicons?domain=www.linkedin.com&sz=128

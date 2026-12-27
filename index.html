@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css"><script src="i18n.js" defer></script><script src="app.js" defer></script><script src="widgets.js" defer></script><script src="weather.js" defer></script></head>
+<body>
+<div class="wallpaper" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">M<span>.</span></span><span>MEK<small>Space</small></span></a>
+  <div class="header-actions"><button class="lang-switch" id="langBtn" title="Change language" aria-label="Change language">বাংলা</button><span id="connection" class="connection"><i></i> Online</span><button class="tool-button" id="fullscreenBtn" title="Full screen" aria-label="Full screen">⛶</button><button class="tool-button settings-icon" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button></div>
+</header>
+<main class="dashboard">
+<section class="hero">
+  <div class="hero-top">
+    <div class="time-block"><div class="date-pill"><span id="date" class="date"></span><span class="date-separator"></span><span id="hijri"></span></div><div class="clock" id="clock">--:--</div><h1 id="greeting">Hello, Emran.</h1></div>
+  </div>
+  <form id="searchForm" class="search-form">
+    <span class="search-glyph" aria-hidden="true"></span><input id="webSearch" type="search" autocomplete="off" placeholder="Search the web or enter a URL…" data-i18n-placeholder="Search the web or enter a URL…" aria-label="Search the web or enter a URL" required>
+    <select id="engine" aria-label="Search engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select>
+    <button class="search-submit" type="submit" aria-label="Search">↗</button>
+  </form>
+</section>
+<section class="launcher glass">
+  <div class="launcher-top"><nav id="tabs" aria-label="Shortcut categories" class="tabs"></nav><button class="quiet add-shortcut" id="addBtn" title="Add shortcut"><b>＋</b><span data-i18n="Add link">Add link</span></button></div>
+  <div class="library-head"><div><h2 id="groupTitle">Daily essentials</h2><p id="shortcutCount"></p></div><label class="filter-wrap"><span class="search-glyph" aria-hidden="true"></span><input id="filter" type="search" placeholder="Find a shortcut" data-i18n-placeholder="Find a shortcut" aria-label="Find a shortcut"></label></div>
+  <div id="sections" class="sections"></div>
+</section>
+<section class="workspace">
+  <div class="widget-heading"><h2 data-i18n="My workspace">My workspace</h2><div><button class="quiet" id="widgetSettings"><span data-i18n="Customize">Customize</span> <span>↗</span></button></div></div>
+  <div class="widgets" id="widgets">
+    <article class="widget glass weather-widget" data-widget="weather">
+      <div class="widget-head"><h3><span class="widget-symbol weather-symbol">☁</span> <span data-i18n="Weather">Weather</span></h3><button class="text-button" id="weatherLocation" aria-label="Choose weather location" data-i18n="Location">Location</button></div>
+      <div class="weather-top"><div class="weather-main"><span id="weatherCity">Dhaka</span><div id="weatherTemp">--°</div><span id="weatherCondition" class="muted" data-i18n="Loading weather…">Loading weather…</span></div><div id="weatherIcon" class="weather-icon" aria-hidden="true">☁</div></div>
+      <div class="weather-details"><div><small data-i18n="Feels like">Feels like</small><strong id="weatherFeels">—</strong></div><div><small data-i18n="Humidity">Humidity</small><strong id="weatherHumidity">—</strong></div><div><small data-i18n="Wind">Wind</small><strong id="weatherWind">—</strong></div></div>
+      <div id="weatherSun" class="weather-sun muted tiny">—</div><div class="weather-footer"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span id="weatherStatus" class="muted tiny" aria-live="polite"></span><button class="text-button" id="weatherRefresh" aria-label="Refresh weather">↻</button></div>
+    </article>
+    <article class="widget glass" data-widget="tasks">
+      <div class="widget-head"><h3><span class="widget-symbol tasks-symbol">☑</span> <span data-i18n="Tasks">Tasks</span></h3><span id="taskCount" class="tiny muted">0 / 0</span></div>
+      <form id="taskForm" class="task-form"><input id="taskInput" maxlength="140" placeholder="What needs to get done?" data-i18n-placeholder="What needs to get done?" aria-label="New task" required><button class="mini-add" aria-label="Add task">＋</button></form>
+      <div id="taskList" class="task-list"></div>
+      <button class="text-button" id="clearCompleted" data-i18n="Clear completed">Clear completed</button>
+    </article>
+    <article class="widget focus glass" data-widget="focus">
+      <div class="widget-head"><h3><span class="widget-symbol focus-symbol">◷</span> <span data-i18n="Focus session">Focus session</span></h3><button class="text-button" id="timerReset" title="Reset timer" aria-label="Reset timer">↻</button></div>
+      <div class="timer-ring" id="timerRing"><div class="timer-inner"><strong id="timerDisplay">25:00</strong><span id="timerCaption">Focus time</span></div></div>
+      <div class="timer-actions"><select id="timerDuration" aria-label="Focus duration"><option value="15" data-i18n="15 min">15 min</option><option value="25" selected data-i18n="25 min">25 min</option><option value="50" data-i18n="50 min">50 min</option></select><button class="primary" id="timerToggle">▶ Start</button></div>
+    </article>
+    <article class="widget glass" data-widget="notes">
+      <div class="widget-head"><h3><span class="widget-symbol notes-symbol">✎</span> <span data-i18n="Quick notes">Quick notes</span></h3><button class="text-button" id="copyNote" data-i18n="Copy">Copy</button></div>
+      <textarea id="note" maxlength="10000" placeholder="Capture an idea, reminder or anything on your mind…" data-i18n-placeholder="Capture an idea, reminder or anything on your mind…" aria-label="Quick notes"></textarea><div class="note-footer"><span class="muted tiny" id="noteCount">0 characters</span><span class="muted tiny" id="noteStatus" data-i18n="Saved locally">Saved locally</span></div>
+    </article>
+    <article class="widget glass calendar-widget" data-widget="calendar">
+      <div class="widget-head"><h3><span class="widget-symbol calendar-symbol">▦</span> <span data-i18n="Calendar">Calendar</span></h3><button class="text-button" id="todayBtn" data-i18n="Today">Today</button></div>
+      <div class="month-head"><button class="text-button" id="prevMonth" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button class="text-button" id="nextMonth" aria-label="Next month">›</button></div>
+      <div id="calendar" class="calendar-grid"></div>
+    </article>
+    <article class="widget glass world-widget" data-widget="world">
+      <div class="widget-head"><h3><span class="widget-symbol world-symbol">◎</span> <span data-i18n="World clock">World clock</span></h3><span class="tiny muted" data-i18n="Local times">Local times</span></div>
+      <div id="worldClocks"></div>
+    </article>
+  </div>
+</section>
+<footer><span>MEK Space · v3.0</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
+</main>
+<dialog id="shortcutDialog"><form id="shortcutForm" class="dialog-form"><div class="dialog-head"><h2 id="shortcutTitle">Add shortcut</h2><button class="tool-button close" type="button" aria-label="Close">×</button></div><label><span data-i18n="Name">Name</span><input id="shortcutName" maxlength="40" required placeholder="e.g. My portfolio"></label><label><span data-i18n="Website URL">Website URL</span><input id="shortcutUrl" required placeholder="https://example.com" inputmode="url"></label><label><span data-i18n="Category">Category</span><select id="shortcutCategory"></select></label><div class="form-error" id="formError" role="alert"></div><div class="dialog-actions"><button id="deleteBtn" class="danger" type="button" data-i18n="Delete">Delete</button><button class="secondary close" type="button" data-i18n="Cancel">Cancel</button><button class="primary" type="submit" data-i18n="Save shortcut">Save shortcut</button></div></form></dialog>
+<dialog id="settingsDialog"><form id="settingsForm" class="dialog-form settings-form"><div class="dialog-head"><div><h2 data-i18n="Personalize your space">Personalize your space</h2><p class="muted" data-i18n="Make your new tab feel like home.">Make your new tab feel like home.</p></div><button class="tool-button close" type="button" aria-label="Close">×</button></div>
+<div class="settings-section"><h3 data-i18n="Appearance">Appearance</h3><label><span data-i18n="Language">Language</span><select id="language"><option value="en">English</option><option value="bn">বাংলা</option></select></label><label><span data-i18n="Your name">Your name</span><input id="displayName" maxlength="40" required placeholder="Emran"></label><label><span data-i18n="Theme">Theme</span><select id="theme"><option value="dark" data-i18n="Aurora night">Aurora night</option><option value="ocean" data-i18n="Deep blue">Deep blue</option><option value="light" data-i18n="Soft daylight">Soft daylight</option><option value="system" data-i18n="Follow system">Follow system</option></select></label><label><span data-i18n="Custom wallpaper">Custom wallpaper</span><input type="file" id="wallpaperFile" accept="image/png,image/jpeg,image/webp"><small class="muted" data-i18n="PNG, JPG or WebP, up to 2 MB">PNG, JPG or WebP, up to 2 MB</small></label><button class="secondary" id="clearWallpaper" type="button" data-i18n="Restore default wallpaper">Restore default wallpaper</button></div>
+<div class="settings-section"><h3 data-i18n="Clock & shortcuts">Clock & shortcuts</h3><div class="settings-row"><label><span data-i18n="Clock format">Clock format</span><select id="clockFormat"><option value="12" data-i18n="12-hour">12-hour</option><option value="24" data-i18n="24-hour">24-hour</option></select></label><label><span data-i18n="Open links">Open links</span><select id="openMode"><option value="same" data-i18n="This tab">This tab</option><option value="new" data-i18n="New tab">New tab</option></select></label></div><label class="switch-line"><input type="checkbox" id="showSeconds" checked> <span data-i18n="Show seconds">Show seconds</span></label></div>
+<div class="settings-section"><h3 data-i18n="Widgets">Widgets</h3><div id="widgetOptions" class="widget-options"></div></div>
+<div class="settings-section"><h3 data-i18n="Backup & restore">Backup & restore</h3><div class="backup"><button type="button" class="secondary" id="exportBtn" data-i18n="Export shortcuts & settings">Export shortcuts & settings</button><label class="secondary file-label" for="importFile" data-i18n="Import">Import</label><input id="importFile" type="file" accept=".json,application/json" hidden></div><p id="settingsStatus" role="status"></p></div>
+<div class="dialog-actions sticky"><button class="secondary close" type="button" data-i18n="Cancel">Cancel</button><button class="primary" type="submit" data-i18n="Save settings">Save settings</button></div></form></dialog>
+<dialog id="weatherDialog"><form id="weatherSearchForm" class="dialog-form"><div class="dialog-head"><h2 data-i18n="Choose your city">Choose your city</h2><button class="tool-button close" type="button" aria-label="Close">×</button></div><label><span data-i18n="Search city">Search city</span><input type="search" id="weatherQuery" required placeholder="e.g. Dhaka, Feni, London" maxlength="70"></label><button class="primary" type="submit" data-i18n="Find city">Find city</button><div id="weatherResults" class="weather-results"></div><p id="weatherError" role="status" class="muted"></p></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

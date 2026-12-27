@@ -1,2 +1,89 @@
-# mek-space
-A beautiful bilingual Chrome new-tab dashboard with curated app shortcuts, live weather, productivity widgets, and customizable themes.
+<div align="center">
+
+# MEK Space
+
+**A beautiful bilingual Chrome New Tab dashboard**
+
+Turn every new tab into a calm, personal workspace — with your favorite apps, real-time weather, and productivity tools in one place.
+
+`Manifest V3` · `HTML` · `CSS` · `JavaScript` · `English / বাংলা`
+
+![MEK Space desktop design](docs/dashboard-en.jpg)
+
+[Features](#features) · [Install](#installation) · [বাংলা নির্দেশনা](#বাংলা-নির্দেশনা) · [Privacy](#privacy)
+
+</div>
+
+## Features
+
+- **Quick access** — 34 recognizable website icons, organized into AI tools, everyday essentials, development, study, entertainment, and personal shortcuts.
+- **Bilingual interface** — switch between English and বাংলা, including localized dates and clock numerals.
+- **Live weather** — current conditions, feels-like temperature, humidity, wind, sunrise and sunset from Open-Meteo. Select a city; updates run every 15 minutes while the tab is open.
+- **Productivity widgets** — tasks, focus timer, quick notes, calendar and world clock.
+- **Personalization** — themes, custom wallpaper, configurable widgets, shortcut editing and settings backup.
+- **Privacy-friendly** — no account registration or tracking; settings are stored locally.
+
+## Interface previews
+
+| বাংলা | AI Tools |
+|---|---|
+| ![Bangla interface](docs/dashboard-bn.jpg) | ![AI Tools group](docs/ai-tools.jpg) |
+
+*Images are static design previews; weather and clock values are illustrative snapshots.*
+
+## Installation
+
+1. Download the repository using **Code → Download ZIP**, or clone it:
+
+   ```bash
+   git clone https://github.com/mek-khondakar/mek-space.git
+   ```
+
+2. Extract the ZIP if needed, and open `chrome://extensions` in desktop Chrome.
+3. Enable **Developer mode**, then click **Load unpacked**.
+4. Select the extracted repository folder containing `manifest.json`.
+5. Open a new tab. If Chrome asks whether to keep the new-tab change, choose **Keep it**.
+
+> This is a locally installed Manifest V3 extension, not a Chrome Web Store listing. Keep its folder in place. Standard Android Chrome does not support desktop extensions.
+
+## বাংলা নির্দেশনা
+
+- ZIP ডাউনলোড করে Extract করুন।
+- Chrome-এ `chrome://extensions` খুলে Developer mode চালু করুন।
+- Load unpacked থেকে `manifest.json` থাকা ফোল্ডারটি নির্বাচন করুন।
+- নতুন ট্যাব খুলুন, তারপর ডানদিকে বাংলা / English বাটন দিয়ে ভাষা পরিবর্তন করুন।
+- Weather কার্ডে Location থেকে নিজের শহর নির্বাচন করুন।
+
+## Privacy
+
+Weather and city searches use [Open-Meteo](https://open-meteo.com/). The extension requests host access only to those APIs; it does not use GPS or collect personal account data. The 34 default site icons are bundled locally. New public shortcuts may use Google's favicon service for their domain; private and local hostnames use initials instead.
+
+Notes, tasks, settings, and timer state are stored in this browser. The settings export covers shortcuts and settings only, not widget data. All third-party brand marks belong to their respective owners; see [logo sources](LOGO-SOURCES.txt) and the bundled font notices.
+
+## Project structure
+
+```text
+manifest.json       Chrome extension configuration
+index.html          New-tab interface
+style.css           Responsive glass-inspired design
+app.js              Shortcuts, search and settings
+i18n.js             English / Bangla localization
+weather.js          Live weather and city search
+widgets.js          Tasks, timer, notes, calendar and clocks
+logos/              Bundled website icons
+fonts/              English and Bengali fonts
+icons/              Extension icons
+docs/               Desktop design previews
+```
+
+## Status
+
+Version 3.0. API responses, JavaScript syntax, asset references and simulated UI flows were checked. Full Chrome runtime testing was unavailable in the build environment.
+
+---
+
+<div align="center">
+
+Created for **[MD. Emran Khondakar](https://github.com/mek-khondakar)**.
+
+</div>
