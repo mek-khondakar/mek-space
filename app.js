@@ -96,10 +96,10 @@ function tick(){
  $("hijri").textContent=new Intl.DateTimeFormat(localeCode==="bn"?"bn-BD-u-ca-islamic-civil":"en-US-u-ca-islamic-civil",{day:"numeric",month:"short",year:"numeric"}).format(now)+" "+tr("(calc.)");
  const hour=now.getHours();$("greeting").textContent=tr(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+", "+state.settings.name+".";
 }
-function render(){
+function render(animate=false){
  const tabs=$("tabs");tabs.replaceChildren();
  for(const c of [categories.find(x=>x.id==="daily"),...categories.filter(x=>x.id!=="daily"),{id:"all",name:"All links"}]){
- const b=el("button");const icon=el("span","group-icon",groupIcons[c.id]);icon.style.setProperty("--group-color",groupColors[c.id]);b.append(icon,el("span",null,tr(c.name)));b.type="button";b.setAttribute("aria-pressed",String(active===c.id));b.onclick=()=>{active=c.id;render();};tabs.append(b);}
+ const b=el("button");const icon=el("span","group-icon",groupIcons[c.id]);icon.style.setProperty("--group-color",groupColors[c.id]);b.append(icon,el("span",null,tr(c.name)));b.type="button";b.setAttribute("aria-pressed",String(active===c.id));b.onclick=()=>{active=c.id;render(true);};tabs.append(b);}
  $("groupTitle").textContent=tr(active==="all"?"All shortcuts":categories.find(c=>c.id===active).name);
  const filter=$("filter").value.toLowerCase().trim();
  const matches=state.shortcuts.filter(s=>(active==="all"||s.category===active)&&(!filter||[s.name,s.url,categories.find(c=>c.id===s.category).name,tr(categories.find(c=>c.id===s.category).name)].join(" ").toLowerCase().includes(filter)));
@@ -111,7 +111,8 @@ function render(){
   const section=el("section"), h=el("h3","section-title"), dot=el("span","category-dot");dot.style.setProperty("--category-color",c.color);h.append(dot,document.createTextNode(tr(c.name)),el("small",null,String(items.length)));if(active==="all")section.append(h);
   const grid=el("div","app-grid");grid.style.setProperty("--cols",String(Math.max(4,Math.min(8,items.length))));
   for(const s of items){
-   const card=el("div","app-card"), a=el("a","app-link");a.href=s.url;a.target=state.settings.openMode==="new"?"_blank":"_self";a.rel="noopener noreferrer";a.title=s.name;
+   const card=el("div","app-card"), a=el("a","app-link");
+   if(animate===true){card.classList.add("app-enter");card.style.setProperty("--enter-delay",String(Math.min(grid.children.length,9)*45)+"ms");}a.href=s.url;a.target=state.settings.openMode==="new"?"_blank":"_self";a.rel="noopener noreferrer";a.title=s.name;
    const icon=el("span","app-icon"+(s.icon.length>2?" wide":""),s.icon);icon.setAttribute("aria-hidden","true");icon.style.setProperty("--ibg",s.bg);icon.style.setProperty("--ifg",s.fg);
    const original=defaults.find(d=>d.url===s.url||new URL(d.url).hostname===new URL(s.url).hostname);
    const img=el("img","app-logo");img.alt="";img.loading="eager";img.decoding="async";
@@ -148,8 +149,36 @@ function fillSettings(){pendingWallpaper=state.settings.wallpaper;$("language").
 for(const [id,name] of Object.entries(widgetNames)){const label=el("label","switch-line"),input=el("input");input.type="checkbox";input.value=id;const text=el("span",null,tr(name));text.dataset.i18n=name;label.append(input,text);$("widgetOptions").append(label);}
 $("wallpaperFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>2000000){$("settingsStatus").textContent=tr("Choose a PNG, JPG or WebP under 2 MB.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{pendingWallpaper=reader.result;$("settingsStatus").textContent=tr("Wallpaper ready. Save settings to apply.");};reader.readAsDataURL(file);};
 $("clearWallpaper").onclick=()=>{pendingWallpaper="";$("wallpaperFile").value="";$("settingsStatus").textContent=tr("Default wallpaper selected. Save to apply.");};
-$("settingsBtn").onclick=()=>{fillSettings();$("settingsDialog").showModal();};$("widgetSettings").onclick=$("settingsBtn").onclick;
-$("settingsForm").onsubmit=e=>{e.preventDefault();const name=$("displayName").value.trim();if(!name){$("settingsStatus").textContent=tr("Please enter a name.");return;}Object.assign(state.settings,{name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper});const ok=save();applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();if(ok)toast("Settings saved.");};
+const settingsPanel=$("settingsDialog"),settingsGear=$("settingsBtn"),settingsSearch=$("settingsSearch");
+let settingsTrigger=null,groupsBeforeSearch=null;
+function settingsGroups(){return Array.from($("settingsGroups").querySelectorAll(".setting-group"));}
+function filterSettings(){
+ const q=settingsSearch.value.trim().toLowerCase(),groups=settingsGroups();
+ if(q&&!groupsBeforeSearch)groupsBeforeSearch=new Set(groups.filter(g=>g.open).map(g=>g.id));
+ let count=0;
+ for(const group of groups){
+  const match=!q||(group.dataset.keywords+" "+group.textContent).toLowerCase().includes(q);
+  group.hidden=!match;if(match)count++;
+  if(q)group.open=match;else if(groupsBeforeSearch)group.open=groupsBeforeSearch.has(group.id);
+ }
+ if(!q)groupsBeforeSearch=null;
+ $("settingsEmpty").hidden=count>0;
+}
+function openSettings(trigger,groupId){
+ if(settingsPanel.open){if(groupId){const g=$(groupId);settingsSearch.value="";filterSettings();g.open=true;g.scrollIntoView({block:"nearest",behavior:"smooth"});}return;}
+ settingsTrigger=trigger;fillSettings();settingsSearch.value="";groupsBeforeSearch=null;
+ for(const g of settingsGroups()){g.hidden=false;g.open=g.id===groupId;}
+ $("settingsEmpty").hidden=true;
+ settingsPanel.show();document.body.classList.add("settings-open");settingsGear.setAttribute("aria-expanded","true");
+ settingsPanel.querySelector(".drawer-close").focus({preventScroll:true});
+}
+settingsGear.onclick=()=>{if(settingsPanel.open)settingsPanel.close();else openSettings(settingsGear);};
+$("widgetSettings").onclick=()=>openSettings($("widgetSettings"),"widgetsGroup");
+settingsSearch.addEventListener("input",filterSettings);
+settingsPanel.addEventListener("close",()=>{document.body.classList.remove("settings-open");settingsGear.setAttribute("aria-expanded","false");settingsTrigger?.focus({preventScroll:true});settingsTrigger=null;});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.open&&!document.querySelector("#shortcutDialog[open], #weatherDialog[open]")){e.preventDefault();settingsPanel.close();}});
+
+$("settingsForm").onsubmit=e=>{e.preventDefault();const name=$("displayName").value.trim();if(!name){$("settingsStatus").textContent=tr("Please enter a name.");settingsSearch.value="";filterSettings();$("identityGroup").open=true;$("displayName").focus();return;}Object.assign(state.settings,{name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper});const ok=save();applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();if(ok)toast("Settings saved.");};
 document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="MEK-New-Tab-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>4e6)throw Error("Backup is too large.");const imported=sanitize(JSON.parse(await file.text()));if(!confirm(tr("Replace your current shortcuts and settings with this backup?")))return;state=imported;const ok=save();active="all";$("filter").value="";$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();fillSettings();$("settingsStatus").textContent=tr(ok?"Backup imported.":"Imported for this session only.");}catch(err){$("settingsStatus").textContent=tr(err.message);}finally{e.target.value="";}};
