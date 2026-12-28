@@ -146,7 +146,7 @@ function queueTabResize(){
 }
 for(const c of [categories.find(x=>x.id==="daily"),...categories.filter(x=>x.id!=="daily"),{id:"all",name:"All links"}]){
  const b=el("button","category-button"),icon=el("span","group-icon",groupIcons[c.id]);icon.setAttribute("aria-hidden","true");icon.style.setProperty("--group-color",groupColors[c.id]);b.append(icon,el("span","category-label",tr(c.name)));b.type="button";b.dataset.category=c.id;b.dataset.label=c.name;
- b.onclick=()=>{if(active===c.id)return;active=c.id;render(true);glassPop(icon);};tabNav.append(b);tabButtons.set(c.id,b);
+ b.onclick=()=>{active=c.id;render(true);glassPop(icon);};tabNav.append(b);tabButtons.set(c.id,b);
 }
 if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(queueTabResize);observer.observe(tabNav);for(const b of tabButtons.values())observer.observe(b);}
 window.addEventListener("resize",queueTabResize,{passive:true});document.fonts?.ready.then(queueTabResize);
@@ -164,7 +164,36 @@ function makeAppIcon(s,allowRemote=true){
  else if(allowRemote&&hostname.includes(".")&&!/^(?:localhost|\d+\.\d+\.\d+\.\d+|\[.+\])$|\.(?:local|internal|localhost|test)$/i.test(hostname))img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(hostname)+"&sz=64";
  return icon;
 }
+// Measure the selected button and each final icon in the same viewport, then
+// animate from the button centre. No duplicate nodes or layout reflows per frame.
+let shortcutFlights=[];
+function cancelShortcutFlights(){for(const a of shortcutFlights)a.cancel();shortcutFlights=[];}
+function launchShortcuts(sections){
+ if(motionPreference.matches)return;
+ const source=tabButtons.get(active),icons=[...sections.querySelectorAll(".app-icon")];
+ if(!source||!icons.length||typeof icons[0].animate!=="function")return;
+ const origin=source.getBoundingClientRect(),cx=origin.left+origin.width/2,cy=origin.top+origin.height/2;
+ const positions=icons.map(icon=>({icon,rect:icon.getBoundingClientRect()}));
+ const stagger=Math.min(52,280/Math.max(1,icons.length-1));
+ positions.forEach(({icon,rect},index)=>{
+  if(!rect.width||!rect.height)return;
+  const dx=cx-(rect.left+rect.width/2),dy=cy-(rect.top+rect.height/2);
+  const startScale=Math.min(.29,Math.max(.15,origin.height/rect.height*.44));
+  const frames=[
+   {transform:`translate3d(${dx}px,${dy}px,0) scale(${startScale})`,opacity:.05,offset:0},
+   {transform:`translate3d(${dx*.88}px,${dy*.58}px,0) scale(.58)`,opacity:.83,offset:.33},
+   {transform:`translate3d(${dx*.21}px,${dy*.12}px,0) scale(.94)`,opacity:1,offset:.78},
+   {transform:"translate3d(0,0,0) scale(1)",opacity:1,offset:1}
+  ];
+  shortcutFlights.push(icon.animate(frames,{duration:570,delay:index*stagger,easing:"cubic-bezier(.2,.7,.3,1)",fill:"backwards"}));
+  const label=icon.parentElement.querySelector(".app-text");
+  if(label)shortcutFlights.push(label.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,delay:index*stagger+320,easing:"ease-out",fill:"backwards"}));
+ });
+}
+window.addEventListener("resize",cancelShortcutFlights,{passive:true});
+motionPreference.addEventListener("change",cancelShortcutFlights);
 function render(animate=false){
+ cancelShortcutFlights();
  tabNav.setAttribute("aria-label",tr("Shortcut categories"));
  for(const [id,b] of tabButtons){b.querySelector(".category-label").textContent=tr(b.dataset.label);b.setAttribute("aria-pressed",String(active===id));}
  syncTabIndicator(animate===true);
@@ -180,11 +209,12 @@ function render(animate=false){
   const grid=el("div","app-grid");grid.style.setProperty("--cols",String(Math.max(4,Math.min(8,items.length))));
   for(const s of items){
    const card=el("div","app-card"), a=el("a","app-link");
-   if(animate===true){card.classList.add("app-enter");card.style.setProperty("--enter-delay",String(Math.min(grid.children.length,9)*45)+"ms");}a.href=s.url;a.target=state.settings.openMode==="new"?"_blank":"_self";a.rel="noopener noreferrer";a.title=s.name;
+   a.href=s.url;a.target=state.settings.openMode==="new"?"_blank":"_self";a.rel="noopener noreferrer";a.title=s.name;
    const icon=makeAppIcon(s),desc=el("span","app-text");
    desc.append(el("strong",null,s.name),el("small",null,new URL(s.url).hostname.replace(/^www\./,"")));a.append(icon,desc);card.append(a);grid.append(card);
   }section.append(grid);sections.append(section);
  }
+ if(animate===true)launchShortcuts(sections);
 }
 // The launcher is read-only; every shortcut mutation is reached through Settings > Manage apps.
 const managerCategory=$("managerCategory"),managerBrowse=$("managerBrowse"),managerEditor=$("managerEditor");
@@ -319,9 +349,8 @@ window.addEventListener("storage",e=>{
  if(e.key!==key||!e.newValue)return;
  try{state=sanitize(JSON.parse(e.newValue));$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();renderManager();}catch{}
 });
-function reflectConnection(){const online=navigator.onLine;const c=$("connection");c.classList.toggle("offline",!online);c.replaceChildren(el("i"),document.createTextNode(" "+tr(online?"Online":"Offline")));}
+function reflectConnection(){const offline=navigator.onLine===false;const c=$("connection");$("connectionLabel").textContent=tr("Offline");c.hidden=!offline;}
 window.addEventListener("online",reflectConnection);window.addEventListener("offline",reflectConnection);reflectConnection();
-$("fullscreenBtn").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast("Full screen is unavailable.");}};
 function changeLanguage(language,button){
  if(state.settings.language===language)return;
  state.settings.language=language;save();applyLanguage(language);syncThemeButton();tick();render();reflectConnection();if($("settingsDialog").open)$("language").value=language;glassPop(button.querySelector("span"));

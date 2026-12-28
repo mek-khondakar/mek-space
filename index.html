@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.6.1"><script src="i18n.js?v=3.6.1" defer></script><script src="app.js?v=3.6.1" defer></script><script src="widgets.js?v=3.6.1" defer></script><script src="calendar.js?v=3.6.1" defer></script><script src="weather.js?v=3.6.1" defer></script><script src="motion.js?v=3.6.1" defer></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.7.0"><script src="i18n.js?v=3.7.0" defer></script><script src="app.js?v=3.7.0" defer></script><script src="widgets.js?v=3.7.0" defer></script><script src="calendar.js?v=3.7.0" defer></script><script src="weather.js?v=3.7.0" defer></script><script src="motion.js?v=3.7.0" defer></script></head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
 <div id="dashboardShell">
 <header class="topbar">
   <a class="brand" href="index.html"><span class="brand-mark brand-mark-custom" aria-hidden="true"><span class="brand-monogram"></span></span><span>MEK<small>Space</small></span></a>
   <div class="header-actions"><div class="language-switch" id="langSwitch" role="group" aria-label="Language" data-language="en">
-      <button id="langEn" type="button" aria-pressed="true" lang="en"><span>English</span></button><button id="langBn" type="button" aria-pressed="false" lang="bn"><span>বাংলা</span></button>
-    </div><button class="tool-button theme-quick" id="themeBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span class="theme-orb" id="themeOrb" aria-hidden="true">☾</span></button><span id="connection" class="connection"><i></i> Online</span><button class="tool-button" id="fullscreenBtn" title="Full screen" aria-label="Full screen">⛶</button></div>
+      <button id="langEn" type="button" aria-pressed="true" lang="en"><span class="language-label">English</span></button><button id="langBn" type="button" aria-pressed="false" lang="bn"><span class="language-label">বাংলা</span></button>
+    </div><button class="tool-button theme-quick" id="themeBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span class="theme-orb" id="themeOrb" aria-hidden="true">☾</span></button><span id="connection" class="connection offline" role="status" aria-live="polite" hidden><i aria-hidden="true"></i><span id="connectionLabel">Offline</span></span></div>
 </header>
 <main class="dashboard">
 <section class="hero">
