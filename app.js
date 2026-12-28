@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const categories = [
+const baseCategories = [
  {id:"ai", name:"AI tools", color:"#a6f0d3"},
  {id:"daily", name:"Daily essentials", color:"#7fb4ff"},
  {id:"dev", name:"Developer tools", color:"#be9cff"},
@@ -8,6 +8,7 @@ const categories = [
  {id:"social", name:"Social & entertainment", color:"#f3a4bb"},
  {id:"personal", name:"Personal", color:"#c1d4a0"}
 ];
+let categories=[...baseCategories];
 const defaults = [
  ["ai","ChatGPT","https://chatgpt.com/","CG","#d7f8e9","#124d3e"],
  ["ai","Claude","https://claude.ai/","Cl","#e8a98c","#462113"],
@@ -46,9 +47,9 @@ const defaults = [
 ].map(([category,name,url,icon,bg,fg],i)=>({id:"default-"+i,category,name,url,icon,bg,fg}));
 const iconShapes=[["rounded","Rounded square"],["circle","Circle"],["hexagon","Hexagon"],["triangle","Triangle"]];
 const isShape=value=>iconShapes.some(([id])=>id===value);
-const defaultIconShapes=()=>Object.fromEntries(categories.map(c=>[c.id,"rounded"]));
-const widgetNames={weather:"Weather",tasks:"Tasks",focus:"Focus session",notes:"Quick notes",calendar:"Calendar",world:"World clock",daylight:"Daylight",moon:"Moon phase",countdown:"Countdown journey",activity:"Task activity",phrases:"Phrase of the moment",dice:"Quick dice"};
-const defaultSettings={name:"",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),widgetVersion:2,wallpaper:"",iconShapes:defaultIconShapes()};
+const defaultIconShapes=(list=categories)=>Object.fromEntries(list.map(c=>[c.id,"rounded"]));
+const widgetNames={weather:"Weather",tasks:"Tasks",focus:"Focus session",notes:"Quick notes",calendar:"Calendar",world:"World clock",daylight:"Daylight",moon:"Moon phase",countdown:"Countdown journey",activity:"Task activity",phrases:"Phrase of the moment",dice:"Quick dice",reminders:"Reminders"};
+const defaultSettings={name:"",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),widgetVersion:3,wallpaper:"",iconShapes:defaultIconShapes(),...MekStudio.settings({},Object.keys(widgetNames))};
 const groupIcons={all:"▦",ai:"✦",daily:"⌂",dev:"‹/›",study:"✎",social:"♫",personal:"◉"};
 const groupColors={all:"#747fba",daily:"#4daaa1",ai:"#9264cf",dev:"#5e91d4",study:"#d1985b",social:"#cb719e",personal:"#5caa7e"};
 
@@ -63,25 +64,28 @@ function validUrl(raw) {
 }
 function sanitize(data){
  if(!data||!Array.isArray(data.shortcuts)||!data.settings||typeof data.settings!=="object"||Array.isArray(data.settings))throw Error("This is not a valid MEK backup.");
+ const custom=MekStudio.categories(data.settings.customCategories),allowedCategories=[...baseCategories,...custom];
  const seen=new Set();
  const shortcuts=data.shortcuts.map((s,i)=>{
-  if(!s||typeof s.name!=="string"||!s.name.trim()||typeof s.url!=="string"||!categories.some(c=>c.id===s.category))throw Error("A shortcut in this backup is invalid.");
+  if(!s||typeof s.name!=="string"||!s.name.trim()||typeof s.url!=="string"||!allowedCategories.some(c=>c.id===s.category))throw Error("A shortcut in this backup is invalid.");
   let id=typeof s.id==="string"&&s.id.length<100&&!seen.has(s.id)?s.id:crypto.randomUUID();seen.add(id);
   return {id,name:s.name.trim().slice(0,40),url:validUrl(s.url),category:s.category,icon:typeof s.icon==="string"?s.icon.slice(0,4):initials(s.name),bg:/^#[\da-f]{6}$/i.test(s.bg)?s.bg:"#2e3a52",fg:/^#[\da-f]{6}$/i.test(s.fg)?s.fg:"#ffffff",shape:isShape(s.shape)?s.shape:"category"};
  });
  if(shortcuts.length>1000)throw Error("Backup exceeds the 1,000 shortcut limit.");
- const d=data.settings, settings={...defaultSettings,iconShapes:defaultIconShapes()};
- if(d.iconShapes&&typeof d.iconShapes==="object")for(const c of categories){if(isShape(d.iconShapes[c.id]))settings.iconShapes[c.id]=d.iconShapes[c.id];}
+ const d=data.settings, settings={...defaultSettings,...MekStudio.settings(d,Object.keys(widgetNames)),iconShapes:defaultIconShapes(allowedCategories)};
+ if(d.iconShapes&&typeof d.iconShapes==="object")for(const c of allowedCategories){if(isShape(d.iconShapes[c.id]))settings.iconShapes[c.id]=d.iconShapes[c.id];}
  if(typeof d.name==="string")settings.name=d.name.trim().slice(0,40);
  for(const [prop,allowed] of Object.entries({theme:["dark","light","ocean","system"],clockFormat:["12","24"],openMode:["same","new"],engine:["google","bing","duckduckgo"]}))if(allowed.includes(d[prop]))settings[prop]=d[prop];
  settings.language=d.language==="bn"?"bn":"en";
  settings.showSeconds=typeof d.showSeconds==="boolean"?d.showSeconds:true;
- if(Array.isArray(d.widgets)){const added=["daylight","moon","countdown","activity","phrases","dice"];settings.widgets=Object.keys(widgetNames).filter(w=>d.widgets.includes(w)||(d.widgetVersion!==2&&added.includes(w))||w==="weather"&&d.language===undefined);}
+ if(Array.isArray(d.widgets)){const added=["daylight","moon","countdown","activity","phrases","dice"];settings.widgets=Object.keys(widgetNames).filter(w=>d.widgets.includes(w)||((d.widgetVersion??0)<2&&added.includes(w))||w==="weather"&&d.language===undefined||w==="reminders"&&d.widgetVersion!==3);}
  if(typeof d.wallpaper==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.wallpaper)&&d.wallpaper.length<=2800000)settings.wallpaper=d.wallpaper;
  return {shortcuts,settings};
 }
+let hadSavedSettings=false;
 let state={shortcuts:defaults.map(x=>({...x})),settings:{...defaultSettings}};
-try{const saved=localStorage.getItem(key)||localStorage.getItem("mek-new-tab-v2")||localStorage.getItem("mek-new-tab-v1");if(saved)state=sanitize(JSON.parse(saved));}catch{}
+try{const saved=localStorage.getItem(key)||localStorage.getItem("mek-new-tab-v2")||localStorage.getItem("mek-new-tab-v1");if(saved){hadSavedSettings=true;state=sanitize(JSON.parse(saved));}}catch{}
+categories=[...baseCategories,...state.settings.customCategories];
 let active="daily", editing=null, toastTimer;
 function save(){try{localStorage.setItem(key,JSON.stringify(state));return true;}catch{toast("Could not save settings in this browser.");return false;}}
 function toast(message){$("toast").textContent=tr(message);$("toast").classList.add("active");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("active"),2500);}
@@ -89,10 +93,12 @@ function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className
 function initials(name){return name.trim().split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]).join("").toUpperCase()||"↗";}
 const motionPreference=matchMedia("(prefers-reduced-motion: reduce)");
 const popAnimations=new WeakMap();
+const motionOff=()=>motionPreference.matches||state.settings.batterySaver;
+const motionScale=()=>({slow:1.5,normal:1,fast:.65}[state.settings.motionSpeed]||1);
 function glassPop(ornament){
- if(!ornament||motionPreference.matches||typeof ornament.animate!=="function")return;
+ if(!ornament||motionOff()||typeof ornament.animate!=="function")return;
  popAnimations.get(ornament)?.cancel();
- popAnimations.set(ornament,ornament.animate([{transform:"scale(.85)",opacity:.75},{transform:"scale(1.15)",opacity:1,offset:.43},{transform:"scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.7,.3,1)"}));
+ popAnimations.set(ornament,ornament.animate([{transform:"scale(.85)",opacity:.75},{transform:"scale(1.15)",opacity:1,offset:.43},{transform:"scale(1)",opacity:1}],{duration:420*motionScale(),easing:"cubic-bezier(.2,.7,.3,1)"}));
 }
 function syncThemeButton(){
  const light=document.documentElement.dataset.theme==="light",button=$("themeBtn");
@@ -103,18 +109,18 @@ function syncThemeButton(){
 function theme(){document.documentElement.dataset.theme=state.settings.theme==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):state.settings.theme;syncThemeButton();
 const wall=document.querySelector(".wallpaper");wall.classList.toggle("custom",Boolean(state.settings.wallpaper));
 if(state.settings.wallpaper)wall.style.setProperty("--custom-wallpaper",'url("'+state.settings.wallpaper+'")');else wall.style.removeProperty("--custom-wallpaper");
-document.querySelectorAll("[data-widget]").forEach(w=>w.hidden=!state.settings.widgets.includes(w.dataset.widget));}
+document.querySelectorAll("[data-widget]").forEach(w=>w.hidden=!state.settings.widgets.includes(w.dataset.widget));document.dispatchEvent(new Event("mek-settings-applied"));}
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",theme);
 function tick(){
  const now=new Date(), parts=new Intl.DateTimeFormat(langLocale(),{hour:"2-digit",minute:"2-digit",...(state.settings.showSeconds?{second:"2-digit"}:{}),hourCycle:state.settings.clockFormat==="24"?"h23":"h12"}).formatToParts(now);
- const clock=$("clock");clock.replaceChildren(document.createTextNode(parts.find(p=>p.type==="hour").value+":"+parts.find(p=>p.type==="minute").value+(state.settings.showSeconds?":"+parts.find(p=>p.type==="second").value:"")));
+ const clock=$("clock");const digits=parts.filter(p=>["hour","minute","second"].includes(p.type));clock.replaceChildren();digits.forEach((p,i)=>{if(i)clock.append(el("span","clock-colon",":"));clock.append(el("span","clock-segment",p.value));});
  const dayPart=parts.find(p=>p.type==="dayPeriod");if(dayPart)clock.append(el("small",null,dayPart.value));
  $("date").textContent=now.toLocaleDateString(langLocale(),{weekday:"long",month:"long",day:"numeric",year:"numeric"});
  // Some browser/locale combinations silently fall back to Gregorian dates. Only show a genuine civil Hijri date.
  const hijri=new Intl.DateTimeFormat(langLocale(),{calendar:"islamic-civil",day:"numeric",month:"short",year:"numeric"});
  const validHijri=hijri.resolvedOptions().calendar==="islamic-civil";
  $("hijri").textContent=validHijri?hijri.format(now)+" "+tr("(calc.)"):"";
- $("hijri").hidden=!validHijri;document.querySelector(".date-separator").hidden=!validHijri;
+ $("banglaDate").textContent=MekStudio.calendarLabel(now,"bangla",langLocale(),true);$("hijri").hidden=!validHijri;document.querySelector(".date-separator").hidden=!validHijri;
  const hour=now.getHours();$("greeting").textContent=tr(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+(state.settings.name?", "+state.settings.name:"")+".";
 }
 /* A persistent indicator follows the active category, even across wrapped rows. */
@@ -132,22 +138,25 @@ function syncTabIndicator(animate=false){
  const from=indicatorReady?tabRect(tabIndicator):to;
  tabAnimation?.cancel();tabAnimation=null;
  tabIndicator.hidden=false;Object.assign(tabIndicator.style,tabFrame(to));indicatorTarget=to;
- if(indicatorReady&&animate&&!motionPreference.matches&&typeof tabIndicator.animate==="function"){
+ if(indicatorReady&&animate&&!motionOff()&&typeof tabIndicator.animate==="function"){
   const sameRow=Math.abs(from.y-to.y)<5;
   const width=sameRow?Math.min(tabNav.clientWidth,Math.max(from.w,to.w)+Math.min(Math.abs(from.x-to.x)*.24,32)):(from.w+to.w)/2;
   const midX=Math.max(0,Math.min(tabNav.clientWidth-width,(from.x+from.w/2+to.x+to.w/2)/2-width/2));
   const mid={x:midX,y:(from.y+to.y)/2,w:width,h:(from.h+to.h)/2};
-  tabAnimation=tabIndicator.animate([tabFrame(from),{...tabFrame(mid),offset:.5},tabFrame(to)],{duration:430,easing:"cubic-bezier(.22,.75,.28,1)"});
+  tabAnimation=tabIndicator.animate([tabFrame(from),{...tabFrame(mid),offset:.5},tabFrame(to)],{duration:430*motionScale(),easing:"cubic-bezier(.22,.75,.28,1)"});
  }
  indicatorReady=true;tabNav.classList.add("has-indicator");
 }
 function queueTabResize(){
  if(resizeFrame)return;resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;syncTabIndicator(false);});
 }
+function rebuildTabs(){for(const b of tabButtons.values())b.remove();tabButtons.clear();indicatorReady=false;indicatorTarget=null;
 for(const c of [categories.find(x=>x.id==="daily"),...categories.filter(x=>x.id!=="daily"),{id:"all",name:"All links"}]){
- const b=el("button","category-button"),icon=el("span","group-icon",groupIcons[c.id]);icon.setAttribute("aria-hidden","true");icon.style.setProperty("--group-color",groupColors[c.id]);b.append(icon,el("span","category-label",tr(c.name)));b.type="button";b.dataset.category=c.id;b.dataset.label=c.name;
+ const b=el("button","category-button"),icon=el("span","group-icon",groupIcons[c.id]||"✳");icon.setAttribute("aria-hidden","true");icon.style.setProperty("--group-color",groupColors[c.id]||c.color);b.append(icon,el("span","category-label",tr(c.name)));b.type="button";b.dataset.category=c.id;b.dataset.label=c.name;
  b.onclick=()=>{if(active!==c.id) $("filter").value="";active=c.id;render(true);glassPop(icon);};tabNav.append(b);tabButtons.set(c.id,b);
 }
+if(!tabButtons.has(active))active="daily";queueTabResize();}
+rebuildTabs();
 if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(queueTabResize);observer.observe(tabNav);for(const b of tabButtons.values())observer.observe(b);}
 window.addEventListener("resize",queueTabResize,{passive:true});document.fonts?.ready.then(queueTabResize);
 // Keep brand logos and their legibility while allowing per-category and per-app shapes.
@@ -169,7 +178,7 @@ function makeAppIcon(s,allowRemote=true){
 let shortcutFlights=[];
 function cancelShortcutFlights(){for(const a of shortcutFlights)a.cancel();shortcutFlights=[];}
 function launchShortcuts(sections){
- if(motionPreference.matches)return;
+ if(motionOff())return;
  const source=tabButtons.get(active),icons=[...sections.querySelectorAll(".app-icon")];
  if(!source||!icons.length||typeof icons[0].animate!=="function")return;
  const origin=source.getBoundingClientRect(),cx=origin.left+origin.width/2,cy=origin.top+origin.height/2;
@@ -185,9 +194,9 @@ function launchShortcuts(sections){
    {transform:`translate3d(${dx*.21}px,${dy*.12}px,0) scale(.94)`,opacity:1,offset:.78},
    {transform:"translate3d(0,0,0) scale(1)",opacity:1,offset:1}
   ];
-  shortcutFlights.push(icon.animate(frames,{duration:570,delay:index*stagger,easing:"cubic-bezier(.2,.7,.3,1)",fill:"backwards"}));
+  shortcutFlights.push(icon.animate(frames,{duration:570*motionScale(),delay:index*stagger*motionScale(),easing:"cubic-bezier(.2,.7,.3,1)",fill:"backwards"}));
   const label=icon.parentElement.querySelector(".app-text");
-  if(label)shortcutFlights.push(label.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,delay:index*stagger+320,easing:"ease-out",fill:"backwards"}));
+  if(label)shortcutFlights.push(label.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:230*motionScale(),delay:(index*stagger+320)*motionScale(),easing:"ease-out",fill:"backwards"}));
  });
 }
 window.addEventListener("resize",cancelShortcutFlights,{passive:true});
@@ -219,8 +228,8 @@ function render(animate=false){
 // The launcher is read-only; every shortcut mutation is reached through Settings > Manage apps.
 const managerCategory=$("managerCategory"),managerBrowse=$("managerBrowse"),managerEditor=$("managerEditor");
 function option(value,label){const o=el("option",null,tr(label));o.dataset.i18n=label;o.value=value;return o;}
-const categoryOrder=[categories.find(c=>c.id==="daily"),...categories.filter(c=>c.id!=="daily")];
-for(const c of categoryOrder){managerCategory.append(option(c.id,c.name));$("shortcutCategory").append(option(c.id,c.name));}
+function refreshCategories(){const prev=managerCategory.value,editor=$("shortcutCategory").value;categories=[...baseCategories,...state.settings.customCategories];rebuildTabs();managerCategory.replaceChildren();$("shortcutCategory").replaceChildren();for(const c of [categories.find(c=>c.id==="daily"),...categories.filter(c=>c.id!=="daily")]){managerCategory.append(option(c.id,c.name));$("shortcutCategory").append(option(c.id,c.name));}managerCategory.value=categories.some(c=>c.id===prev)?prev:"daily";$("shortcutCategory").value=categories.some(c=>c.id===editor)?editor:managerCategory.value;}
+refreshCategories();
 $("shortcutShape").append(option("category","Use category shape"));
 for(const [id,label] of iconShapes)$("shortcutShape").append(option(id,label));
 managerCategory.value="daily";
@@ -300,10 +309,10 @@ managerEditor.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matche
 document.addEventListener("mek-language",()=>{renderManager();if(!managerEditor.hidden){$("shortcutTitle").textContent=tr(editing?"Edit app":"Add app");updateEditorPreview();}});
 $("filter").addEventListener("input",render);
 let pendingWallpaper="";
-function fillSettings(){managerCategory.value=active==="all"?"daily":active;closeShortcutEditor();pendingWallpaper=state.settings.wallpaper;$("language").value=state.settings.language;$("wallpaperFile").value="";$("showSeconds").checked=state.settings.showSeconds;for(const input of $("widgetOptions").querySelectorAll("input"))input.checked=state.settings.widgets.includes(input.value);for(const [id,p] of Object.entries({displayName:"name",theme:"theme",clockFormat:"clockFormat",openMode:"openMode"}))$(id).value=state.settings[p];$("settingsStatus").textContent="";}
+function fillSettings(){managerCategory.value=active==="all"?"daily":active;closeShortcutEditor();pendingWallpaper=state.settings.wallpaper;$("language").value=state.settings.language;$("wallpaperFile").value="";$("showSeconds").checked=state.settings.showSeconds;for(const input of $("widgetOptions").querySelectorAll("input"))input.checked=state.settings.widgets.includes(input.value);for(const [id,p] of Object.entries({displayName:"name",theme:"theme",clockFormat:"clockFormat",openMode:"openMode"}))$(id).value=state.settings[p];$("settingsStatus").textContent="";document.dispatchEvent(new Event("mek-settings-fill"));}
 for(const [id,name] of Object.entries(widgetNames)){const label=el("label","switch-line"),input=el("input");input.type="checkbox";input.value=id;const text=el("span",null,tr(name));text.dataset.i18n=name;label.append(input,text);$("widgetOptions").append(label);}
-$("wallpaperFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>2000000){$("settingsStatus").textContent=tr("Choose a PNG, JPG or WebP under 2 MB.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{pendingWallpaper=reader.result;$("settingsStatus").textContent=tr("Wallpaper ready. Save settings to apply.");};reader.readAsDataURL(file);};
-$("clearWallpaper").onclick=()=>{pendingWallpaper="";$("wallpaperFile").value="";$("settingsStatus").textContent=tr("Default wallpaper selected. Save to apply.");};
+$("wallpaperFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>2000000){$("settingsStatus").textContent=tr("Choose a PNG, JPG or WebP under 2 MB.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{if(!$("settingsDialog").open||$("wallpaperFile").files[0]!==file)return;pendingWallpaper=reader.result;document.dispatchEvent(new Event("mek-settings-preview"));$("settingsStatus").textContent=tr("Wallpaper ready. Save settings to apply.");};reader.readAsDataURL(file);};
+$("clearWallpaper").onclick=()=>{pendingWallpaper="";$("wallpaperFile").value="";document.dispatchEvent(new Event("mek-settings-preview"));$("settingsStatus").textContent=tr("Default wallpaper selected. Save to apply.");};
 const settingsPanel=$("settingsDialog"),settingsGear=$("settingsBtn"),settingsSearch=$("settingsSearch");
 let settingsTrigger=null,groupsBeforeSearch=null;
 function settingsGroups(){return Array.from($("settingsGroups").querySelectorAll(".setting-group"));}
@@ -330,13 +339,13 @@ function openSettings(trigger,groupId){
 settingsGear.onclick=()=>{if(settingsPanel.open)settingsPanel.close();else openSettings(settingsGear);};
 $("widgetSettings").onclick=()=>openSettings($("widgetSettings"),"widgetsGroup");
 settingsSearch.addEventListener("input",filterSettings);
-settingsPanel.addEventListener("close",()=>{closeShortcutEditor();document.body.classList.remove("settings-open");settingsGear.setAttribute("aria-expanded","false");settingsTrigger?.focus({preventScroll:true});settingsTrigger=null;});
+settingsPanel.addEventListener("close",()=>{closeShortcutEditor();document.body.classList.remove("settings-open");settingsGear.setAttribute("aria-expanded","false");settingsTrigger?.focus({preventScroll:true});settingsTrigger=null;theme();tick();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.open&&!document.querySelector("#weatherDialog[open], #calDialog[open]")){e.preventDefault();if(!managerEditor.hidden){closeShortcutEditor();$("managerAdd").focus({preventScroll:true});}else settingsPanel.close();}});
 
-$("settingsForm").onsubmit=e=>{e.preventDefault();if(e.submitter!==$("settingsForm").querySelector(".settings-drawer-footer button[type=submit]")&&!managerEditor.hidden){$("saveAppBtn").click();return;}const name=$("displayName").value.trim();const previous=state.settings;state.settings={...previous,name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper};const ok=save();if(!ok){state.settings=previous;$("settingsStatus").textContent=tr("Could not save settings in this browser.");return;}applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();toast("Settings saved.");};
+$("settingsForm").onsubmit=e=>{e.preventDefault();if(e.submitter!==$("settingsForm").querySelector(".settings-drawer-footer button[type=submit]")&&!managerEditor.hidden){$("saveAppBtn").click();return;}const name=$("displayName").value.trim();const previous=state.settings;state.settings={...previous,name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper,...(window.mekStudioDraft?.()||{})};const ok=save();if(!ok){state.settings=previous;$("settingsStatus").textContent=tr("Could not save settings in this browser.");return;}applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();toast("Settings saved.");};
 document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 $("exportBtn").onclick=()=>{try{const backup=MekData.exportBackup(localStorage,state),blob=new Blob([JSON.stringify(backup)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="MEK-Space-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$("settingsStatus").textContent=tr(e.message);}};
-$("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>8e6)throw Error("Backup is too large.");const imported=MekData.validateBackup(JSON.parse(await file.text()),sanitize);if(!confirm(tr(imported.legacy?"Replace your current shortcuts and settings with this backup?":"Replace your dashboard settings and widget data with this backup?")))return;MekData.restore(localStorage,imported);state=imported.settings;active="all";$("filter").value="";$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();fillSettings();if(!imported.legacy)document.dispatchEvent(new Event("mek-data-restored"));$("settingsStatus").textContent=tr("Backup imported.");}catch(err){$("settingsStatus").textContent=tr(err.message);}finally{e.target.value="";}};
+$("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>8e6)throw Error("Backup is too large.");const imported=MekData.validateBackup(JSON.parse(await file.text()),sanitize);if(!confirm(tr(imported.legacy?"Replace your current shortcuts and settings with this backup?":"Replace your dashboard settings and widget data with this backup?")))return;MekData.restore(localStorage,imported);state=imported.settings;refreshCategories();active="all";$("filter").value="";$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();fillSettings();if(!imported.legacy)document.dispatchEvent(new Event("mek-data-restored"));$("settingsStatus").textContent=tr("Backup imported.");}catch(err){$("settingsStatus").textContent=tr(err.message);}finally{e.target.value="";}};
 
 $("engine").value=state.settings.engine;
 $("engine").onchange=()=>{state.settings.engine=$("engine").value;save();};
@@ -351,7 +360,7 @@ $("searchForm").onsubmit=e=>{e.preventDefault();const target=buildSearchTarget($
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)&&!document.querySelector("dialog[open]")){e.preventDefault();$("webSearch").focus();}});
 window.addEventListener("storage",e=>{
  if(e.key!==key||!e.newValue)return;
- try{state=sanitize(JSON.parse(e.newValue));$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();renderManager();}catch{}
+ try{state=sanitize(JSON.parse(e.newValue));refreshCategories();$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();renderManager();}catch{}
 });
 let connectionUnverified=false;
 function reflectConnection(){const status=MekData.connection(navigator.onLine,connectionUnverified),c=$("connection");$("connectionLabel").textContent=tr(status);c.hidden=!status;c.dataset.status=status==="Offline"?"offline":"unverified";c.title=tr(status==="Connection unverified"?"Weather service could not verify internet access.":"Offline");}

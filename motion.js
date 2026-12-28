@@ -51,7 +51,7 @@
   moonExplore.disabled=true;
   function updateMoonControls(){
    moonExplore.setAttribute("aria-pressed",String(exploring));
-   moonExplore.textContent=tr(reduced.matches?"Rotate 45°":exploring?"Return to Moon":"Explore 360°");
+   moonExplore.textContent=tr(motionOff()?"Rotate 45°":exploring?"Return to Moon":"Explore 360°");
    $("moonViewLabel").textContent=tr(exploring?"Illustrative 360° view":"Earth-facing view");
    if(renderer?.failed)$("moonViewLabel").textContent=tr("Illustrative surface");
   }
@@ -86,17 +86,17 @@
   function stopMoon(){if(moonRAF)cancelAnimationFrame(moonRAF);moonRAF=0;lastTimestamp=0;}
   function moonFrame(t){
    moonRAF=0;
-   if(document.hidden||!moonVisible||reduced.matches||!renderer?.available)return;
+   if(document.hidden||!moonVisible||motionOff()||!renderer?.available)return;
    const delta=lastTimestamp?Math.min(150,t-lastTimestamp):0;lastTimestamp=t;
    if(exploring)moonRotation=(moonRotation+delta*Math.PI*2/80000)%(2*Math.PI);
    else moonRotation=.055*Math.sin(t/12000);
    if(t-lastDraw>90){lastDraw=t;drawMoon();}
    startMoon();
   }
-  function startMoon(){if(!moonRAF&&!document.hidden&&moonVisible&&!reduced.matches&&renderer?.available)moonRAF=requestAnimationFrame(moonFrame);}
+  function startMoon(){if(!moonRAF&&!document.hidden&&moonVisible&&!motionOff()&&renderer?.available)moonRAF=requestAnimationFrame(moonFrame);}
   moonExplore.onclick=()=>{
    if(!renderer?.available)return;
-   if(reduced.matches){moonRotation=(moonRotation+Math.PI/4)%(Math.PI*2);exploring=moonRotation>.001&&moonRotation<Math.PI*2-.001;if(!exploring)moonRotation=0;}
+   if(motionOff()){moonRotation=(moonRotation+Math.PI/4)%(Math.PI*2);exploring=moonRotation>.001&&moonRotation<Math.PI*2-.001;if(!exploring)moonRotation=0;}
    else{exploring=!exploring;if(!exploring)moonRotation=0;}
    updateMoonControls();moonWeather();drawMoon(true);startMoon();
   };
@@ -104,6 +104,7 @@
    const observer=new IntersectionObserver(entries=>{moonVisible=entries.some(e=>e.isIntersecting);if(moonVisible){drawMoon(true);startMoon();}else stopMoon();},{rootMargin:"60px"});
    observer.observe(moonOrbit);
   }
+  document.addEventListener("mek-settings-applied",()=>{stopMoon();updateMoonControls();drawMoon(true);startMoon();});
   reduced.addEventListener?.("change",()=>{stopMoon();exploring=false;moonRotation=0;updateMoonControls();moonWeather();drawMoon(true);startMoon();});
   function moon(){
     const f=((Date.now()-lunarEpoch)%lunarPeriod+lunarPeriod)%lunarPeriod/lunarPeriod,angle=f*Math.PI*2,lit=(1-Math.cos(angle))/2;
@@ -145,7 +146,7 @@
   let phraseIndex=0,typingTimer=null;
   const phraseSelect=$("phraseLanguage");try{const saved=localStorage.getItem("mek-phrase-language");if(langTags[saved])phraseSelect.value=saved;}catch{}
   function renderPhrase(animate=true){clearInterval(typingTimer);const lang=phraseSelect.value,source=lang==="en"?"bn":"en",p=phrases[phraseIndex],value=p[lang],out=$("phraseOutput");$("phraseSource").textContent=p[source];$("phraseAccessible").textContent=value;out.lang=lang;out.classList.remove("typing");
-    if(!animate||reduced.matches||document.hidden){out.textContent=value;return;}const chars=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter(lang,{granularity:"grapheme"}).segment(value),s=>s.segment):Array.from(value);let i=0;out.textContent="";out.classList.add("typing");typingTimer=setInterval(()=>{out.textContent=chars.slice(0,++i).join("");if(i>=chars.length){clearInterval(typingTimer);out.classList.remove("typing");}},55);
+    if(!animate||motionOff()||document.hidden){out.textContent=value;return;}const chars=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter(lang,{granularity:"grapheme"}).segment(value),s=>s.segment):Array.from(value);let i=0;out.textContent="";out.classList.add("typing");typingTimer=setInterval(()=>{out.textContent=chars.slice(0,++i).join("");if(i>=chars.length){clearInterval(typingTimer);out.classList.remove("typing");}},55*motionScale());
   }
   $("phraseNext").onclick=()=>{phraseIndex=(phraseIndex+1)%phrases.length;renderPhrase();};
   phraseSelect.onchange=()=>{try{localStorage.setItem("mek-phrase-language",phraseSelect.value);}catch{}renderPhrase();};
@@ -154,7 +155,7 @@
   let dice=1,rolling=false,rollTimer=null,rollDone=null;
   function diceNumber(){return Math.floor(Math.random()*6)+1;}
   function showDice(n){$("diceRoll").dataset.value=String(n);$("diceValue").textContent=numeral(n);}
-  function roll(){if(rolling)return;const result=diceNumber();if(reduced.matches){dice=result;showDice(dice);return;}rolling=true;$("diceRoll").classList.add("rolling");$("diceButton").disabled=true;$("diceRoll").disabled=true;rollTimer=setInterval(()=>{$("diceRoll").dataset.value=String(diceNumber());},90);rollDone=setTimeout(()=>{clearInterval(rollTimer);dice=result;showDice(dice);$("diceRoll").classList.remove("rolling");$("diceButton").disabled=false;$("diceRoll").disabled=false;rolling=false;},550);}
+  function roll(){if(rolling)return;const result=diceNumber();if(motionOff()){dice=result;showDice(dice);return;}rolling=true;$("diceRoll").classList.add("rolling");$("diceButton").disabled=true;$("diceRoll").disabled=true;rollTimer=setInterval(()=>{$("diceRoll").dataset.value=String(diceNumber());},90*motionScale());rollDone=setTimeout(()=>{clearInterval(rollTimer);dice=result;showDice(dice);$("diceRoll").classList.remove("rolling");$("diceButton").disabled=false;$("diceRoll").disabled=false;rolling=false;},550*motionScale());}
   $("diceRoll").onclick=$("diceButton").onclick=roll;
   document.addEventListener("mek-weather-update",()=>{solar();moonWeather();});document.addEventListener("mek-task-update",activity);
   document.addEventListener("mek-language",()=>{solar();moon();renderJourney();activity();renderPhrase(false);showDice(dice);});

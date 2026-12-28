@@ -458,3 +458,72 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 @media(max-width:480px){#connection:not([hidden]){white-space:normal;max-width:108px;line-height:1.2;text-align:center;font-size:10px}}
 #recoverNote:not([hidden]){margin-top:6px;text-align:left;color:var(--accent)}
 .note-footer{gap:8px;flex-wrap:wrap}
+
+/* MEK Studio: appearance controls and responsive, low-cost ambience. */
+#weatherAtmosphere{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;isolation:isolate;transition:background .8s}
+#weatherAtmosphere[data-effect="rain"]{background:linear-gradient(145deg,#40567424,#1b36583d)}
+#weatherAtmosphere[data-effect="snow"]{background:linear-gradient(130deg,#d7ecfd26,#769bc927)}
+#weatherAtmosphere[data-effect="heat"]{background:radial-gradient(ellipse at 85% 8%,#ff9e375b,transparent 55%),linear-gradient(0deg,#ff9d251b,transparent 52%);animation:mek-heat 7s ease-in-out infinite alternate}
+#weatherAtmosphere[data-effect="sun"]{background:radial-gradient(circle at 83% 8%,#ffe1a85c,transparent 40%);animation:mek-heat 12s ease-in-out infinite alternate}
+#weatherAtmosphere[data-effect="dawn"]{background:radial-gradient(ellipse at 82% 58%,#ffc56565,transparent 55%),linear-gradient(0deg,#e6a14a32,transparent 63%)}
+#weatherAtmosphere[data-effect="dusk"]{background:radial-gradient(ellipse at 19% 65%,#f4a27759,transparent 60%),linear-gradient(0deg,#c8516330,transparent 55%)}
+#weatherAtmosphere[data-effect="mist"]{background:linear-gradient(0deg,#a1b6ca30,transparent 70%);animation:mek-heat 10s ease-in-out infinite alternate}
+#weatherAtmosphere[data-effect="night"]{background:radial-gradient(ellipse at 85% 12%,#becfff25,transparent 34%)}
+.weather-particle{position:absolute;top:-12%;left:var(--x);width:var(--size);height:var(--size);opacity:.57;will-change:transform}
+[data-effect="rain"] .weather-particle{height:clamp(14px,3.5vh,35px);background:linear-gradient(transparent,#c5e9ffb0);border-radius:3px;animation:mek-rain var(--duration) var(--delay) linear infinite}
+[data-effect="snow"] .weather-particle{border-radius:50%;background:#f5fbff;box-shadow:0 0 7px #dceeff88;animation:mek-snow var(--duration) var(--delay) linear infinite}
+@keyframes mek-rain{to{transform:translate3d(-9vw,125vh,0) rotate(10deg)}}
+@keyframes mek-snow{0%{transform:translateY(0)}50%{transform:translate3d(23px,58vh,0)}100%{transform:translate3d(-19px,122vh,0)}}
+@keyframes mek-heat{from{opacity:.6}to{opacity:1}}
+.wallpaper:not(.custom)[data-background="sunrise"],.wallpaper-swatch[data-background="sunrise"]{background-image:linear-gradient(175deg,#172739b5 4%,#a86e5570 55%,#f2bd7360 72%,#141a32db),var(--wallpaper-img)}
+.wallpaper:not(.custom)[data-background="sunset"],.wallpaper-swatch[data-background="sunset"]{background-image:linear-gradient(155deg,#311c4de0,#b1526b8c 55%,#faac6a50 70%,#16162eda),var(--wallpaper-img)}
+.wallpaper:not(.custom)[data-background="night"],.wallpaper-swatch[data-background="night"]{background-image:radial-gradient(circle at 82% 12%,#687e9e45,transparent 25%),linear-gradient(160deg,#03091cbb,#020714eb),var(--wallpaper-img)}
+.wallpaper:not(.custom)[data-background="aurora"],.wallpaper-swatch[data-background="aurora"]{background-image:radial-gradient(ellipse at 22% 15%,#487e694d,transparent 44%),radial-gradient(ellipse at 65% 0%,#7862a966,transparent 55%),linear-gradient(160deg,#0c223bbb,#0a172ddb),var(--wallpaper-img)}
+.wallpaper:not(.custom)[data-background="rain"],.wallpaper-swatch[data-background="rain"]{background-image:linear-gradient(160deg,#304b65b0,#203747d6 50%,#0c1b2be8),var(--wallpaper-img)}
+.wallpaper:not(.custom)[data-background="ocean"],.wallpaper-swatch[data-background="ocean"]{background-image:linear-gradient(165deg,#144c64a6,#1261707a 56%,#0b293fda),var(--wallpaper-img)}
+.wallpaper:not(.custom)[data-background="forest"],.wallpaper-swatch[data-background="forest"]{background-image:linear-gradient(145deg,#163f3ac4,#38815b8c 45%,#0b2421ed),var(--wallpaper-img)}
+:root[data-theme="light"]{background:#e6edf8}:root[data-theme="light"] body{background:#e6edf8}:root[data-theme="light"] .wallpaper:not(.custom):not([data-background="original"]){opacity:.27}
+.wallpaper-swatch[data-background="original"]{background-image:linear-gradient(#19203559,#080c2070),var(--wallpaper-img)}
+.wallpaper-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.wallpaper-swatch{aspect-ratio:1.5;min-width:0;border:1px solid var(--border);border-radius:9px;background-size:cover;background-position:center;transition:outline .2s}
+.wallpaper-swatch[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-clock-font="modern"] .clock,.clock-sample[data-sample-font="modern"]{font-family:Inter,"MEK Bengali",system-ui,sans-serif;font-weight:400;letter-spacing:-.045em}
+:root[data-clock-font="bold"] .clock,.clock-sample[data-sample-font="bold"]{font-family:Inter,"MEK Bengali",system-ui,sans-serif;font-weight:700;letter-spacing:-.065em}
+:root[data-clock-font="mono"] .clock,.clock-sample[data-sample-font="mono"]{font-family:"Courier New","MEK Bengali",monospace;font-weight:700;letter-spacing:-.055em}
+:root[data-clock-font="serif"] .clock,.clock-sample[data-sample-font="serif"]{font-family:Georgia,"MEK Bengali",serif;font-weight:400;letter-spacing:-.035em}
+:root[data-clock-font="rounded"] .clock,.clock-sample[data-sample-font="rounded"]{font-family:"Trebuchet MS","MEK Bengali",system-ui,sans-serif;font-weight:700;letter-spacing:-.045em}
+:root[data-clock-font="split"] .clock,.clock-sample[data-sample-font="split"]{font-family:Inter,"MEK Bengali",sans-serif;font-weight:700;letter-spacing:-.06em}
+:root[data-clock-font="split"] .clock-segment{display:inline-block;padding:.04em .13em .08em;border-radius:.18em;background:var(--glass);border:1px solid var(--border);box-shadow:0 8px 32px #05092122}
+:root[data-clock-font="split"] .clock-colon{margin:0 .035em}
+:root[data-clock-font="split"] .clock{font-size:clamp(37px,6vw,92px)}
+.clock-sample{padding:15px 8px;background:var(--input);border:1px solid var(--border);border-radius:13px;text-align:center;font-size:32px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock{font-variant-numeric:tabular-nums}
+.date-pill{flex-wrap:wrap;justify-content:center;max-width:100%}
+.studio-range{display:flex;align-items:center;gap:9px}.studio-range input[type="range"]{min-width:0;flex:1;padding:0;accent-color:var(--accent)}.studio-range output{min-width:28px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+#sections .app-icon{width:var(--shortcut-size,56px);height:var(--shortcut-size,56px)}
+#sections .app-grid{gap:var(--shortcut-gap,12px)}
+#sections .app-link{gap:clamp(5px,calc(var(--shortcut-gap,12px)*.6),12px)}
+.widget.glass{background:color-mix(in srgb,var(--panel) var(--card-opacity,72%),transparent)}
+:root[data-layout="minimal"] .dashboard{max-width:900px}
+:root[data-layout="productivity"] .dashboard{max-width:1400px}
+:root[data-layout="productivity"] .hero{padding-bottom:12px}
+:root[data-layout="productivity"] .clock{font-size:clamp(45px,5.5vw,80px)}
+:root[data-layout="productivity"] .workspace{margin-top:12px}
+.arrange-tools{display:flex;justify-content:flex-end;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:11px}
+.arrange-tools[hidden]{display:none}
+.arrange-tools button{width:30px;height:30px;border-radius:8px;background:var(--input);border:1px solid var(--border);color:var(--text)}
+.drag-grip{cursor:grab}.widget.drop-target{outline:2px dashed var(--accent);outline-offset:-4px}
+.widget[data-size="wide"]{grid-column:span 2}
+.category-edit-row{display:grid;gap:6px;grid-template-columns:minmax(0,1fr) auto auto;margin-top:8px}.category-edit-row input{min-width:0;width:100%}.category-edit-row button{padding:8px}
+.reminder-list{display:grid;gap:6px;max-height:180px;overflow:auto;margin-bottom:8px}.reminder-row{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--border);padding:6px 0}.reminder-row input{accent-color:var(--accent)}.reminder-item{display:grid;gap:4px;text-align:left;background:transparent;min-width:0;flex:1;padding:5px;color:var(--text)}.reminder-item strong{overflow-wrap:anywhere}.reminder-item small{color:var(--muted);font-size:11px}.reminder-row.done strong{text-decoration:line-through;opacity:.6}
+.calendar-kind select{width:100%;border:1px solid var(--border);border-radius:8px;background:var(--input);padding:6px;margin-bottom:8px;color:var(--text);font-size:12px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root[data-motion-speed="slow"] .weather-particle{animation-play-state:running}:root[data-motion-speed="slow"] [data-effect="rain"] .weather-particle,:root[data-motion-speed="slow"] [data-effect="snow"] .weather-particle{animation-duration:calc(var(--duration)*1.5)}
+:root[data-motion-speed="fast"] [data-effect="rain"] .weather-particle,:root[data-motion-speed="fast"] [data-effect="snow"] .weather-particle{animation-duration:calc(var(--duration)*.65)}
+:root[data-battery="true"] *, :root[data-battery="true"] *:before,:root[data-battery="true"] *:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+:root[data-battery="true"] #weatherAtmosphere{display:none}
+@media(max-width:670px){.widget[data-size="wide"]{grid-column:span 1}#sections .app-icon{width:min(var(--shortcut-size,56px),calc(100vw / 4 - 12px));height:min(var(--shortcut-size,56px),calc(100vw / 4 - 12px))}#sections .app-grid{gap:min(var(--shortcut-gap,12px),10px)}.clock{font-size:clamp(35px,9.5vw,75px)}.widget-heading>div{display:flex;align-items:center}}
+@media(max-width:370px){.clock{font-size:clamp(30px,9.4vw,48px)}.clock small{font-size:10px;margin-left:5px}.date-pill{white-space:normal}.date-pill .date-separator{display:none}.date-pill span:not(.date-separator){white-space:nowrap}.category-edit-row{grid-template-columns:1fr 1fr}.category-edit-row input{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#weatherAtmosphere{display:none}.weather-particle{animation:none!important}}
+
+@media(max-width:450px){:root[data-clock-font="split"] .clock,:root[data-layout="productivity"] .clock{font-size:clamp(29px,8.5vw,40px)}}

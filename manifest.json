@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MEK New Tab",
-  "version": "3.8.3",
+  "version": "4.0.0",
   "description": "A bilingual personal new tab with original website icons, live weather and productivity tools.",
   "chrome_url_overrides": {
     "newtab": "index.html"
@@ -15,7 +15,16 @@
   "host_permissions": [
     "https://api.open-meteo.com/*",
     "https://geocoding-api.open-meteo.com/*"
-  ]
+  ],
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "optional_permissions": [
+    "bookmarks",
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
 }
-
-

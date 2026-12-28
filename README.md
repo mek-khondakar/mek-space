@@ -106,3 +106,16 @@ Created for **[MD. Emran Khondakar](https://github.com/mek-khondakar)**.
 ## Lunar imagery credit
 
 Lunar color and elevation maps adapted from [NASA Scientific Visualization Studio — CGI Moon Kit](https://science.nasa.gov/svs/cgi-moon-kit/) (Ernie Wright; NASA/LRO, LROC and LOLA instrument teams). Bundled JPEG previews of the official maps are used for the local 3D-style visualization, with approximate shading and elevation relief. See [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). NASA does not endorse this project.
+
+## v4.0.0 — Studio and weather ambience
+
+- Six clock styles with live preview; eight landscape color treatments; custom image support, seven accent choices and card opacity.
+- Optional weather-driven rain, snow, heat, fog, sunrise, sunset, sunlight and night ambience. Forecasts older than one hour stop driving effects. Battery saver and the system reduced-motion setting disable decorative motion.
+- Minimal, Standard and Productivity presets, shortcut size and spacing, drag-and-drop with keyboard/touch arrow controls, wide cards and widget visibility.
+- Custom shortcut categories, non-destructive Chrome bookmark import (optional permission), and portable bookmarks HTML import/export.
+- Gregorian, Bangladesh Bangla calendar and calculated civil Hijri calendar, all mapping events to the original Gregorian civil date.
+- Local reminders plus optional Chrome notifications and alarms. Browser alerts require Chrome to be running and permission granted.
+- Cloud backup and restore using Chrome storage.sync on signed-in Chrome installations (manual upload/restore, not continuous merging). Custom wallpaper files stay on the device. Size and browser quota limits apply. GitHub Pages cannot use the Chrome extension APIs.
+- First-run setup can be skipped or reopened from Settings. No existing user data is cleared by the upgrade.
+
+QA: `node --test tests/*.test.cjs`; `tests/features.html`, `tests/responsive.html`, `tests/lunar.html`.

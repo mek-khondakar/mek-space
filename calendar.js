@@ -26,15 +26,15 @@
   }
   function range(){
     if(view==="week")return {start:monday(selected),count:7};
-    const start=monday(new Date(selected.getFullYear(),selected.getMonth(),1,12));
-    const end=new Date(selected.getFullYear(),selected.getMonth()+1,0,12);
+    const bounds=MekStudio.monthBounds(selected,state.settings.calendarType);const start=monday(bounds.start);
+    const end=bounds.end;
     return {start,count:(Math.round((monday(end)-start)/604800000)+1)*7};
   }
   function renderCalendar({animate=true,focusDate=false}={}){
     const selectedKey=keyFor(selected),todayKey=keyFor(civil()),{start,count}=range();
     const byDate=new Map();
     for(const event of events){if(!byDate.has(event.date))byDate.set(event.date,[]);byDate.get(event.date).push(event);}
-    const signature=[view,keyFor(start),count,localeCode].join("|");
+    const type=state.settings.calendarType;const signature=[view,keyFor(start),count,localeCode,type].join("|");
     const rebuild=signature!==gridSignature;
     $("calSwitch").dataset.view=view;
     $("calWeek").setAttribute("aria-pressed",String(view==="week"));$("calMonth").setAttribute("aria-pressed",String(view==="month"));
@@ -42,9 +42,9 @@
     $("prevMonth").setAttribute("aria-label",tr(view==="week"?"Previous week":"Previous month"));
     $("nextMonth").setAttribute("aria-label",tr(view==="week"?"Next week":"Next month"));
     $("calAdd").setAttribute("aria-label",tr("Add event"));$("calAdd").title=tr("Add event");
-    $("calDay").textContent=numeral(selected.getDate());$("calWeekday").textContent=dateFormat(selected,{weekday:"long"});$("monthLabel").textContent=dateFormat(selected,{month:"long",year:"numeric"});
-    if(animate&&lastSelected&&lastSelected!==selectedKey&&!reduced.matches){
-      $("calDay").animate([{opacity:.4,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:250,easing:"ease-out"});
+    $("calDay").textContent=numeral(MekStudio.calendarParts(selected,type).day);$("calWeekday").textContent=dateFormat(selected,{weekday:"long"});$("monthLabel").textContent=MekStudio.calendarLabel(selected,type,langLocale());
+    if(animate&&lastSelected&&lastSelected!==selectedKey&&!motionOff()){
+      $("calDay").animate([{opacity:.4,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:250*motionScale(),easing:"ease-out"});
     }
     if(rebuild){
       gridSignature=signature;
@@ -53,7 +53,7 @@
       cells.replaceChildren();
       for(let i=0;i<count;i++){
         const d=addDays(start,i),button=el("button","cal-cell");button.type="button";button.dataset.date=keyFor(d);
-        button.append(el("span","cal-number",numeral(d.getDate())),el("span","cal-dot"));
+        button.append(el("span","cal-number",numeral(MekStudio.calendarParts(d,type).day)),el("span","cal-dot"));
         button.addEventListener("click",()=>select(d,true));cells.append(button);
       }
     }
@@ -61,7 +61,7 @@
     let chosen;
     for(const [i,button] of [...cells.children].entries()){
       const d=addDays(start,i),k=button.dataset.date,active=k===selectedKey,hasEvent=byDate.has(k);
-      button.classList.toggle("is-other",view==="month"&&d.getMonth()!==selected.getMonth());
+      button.classList.toggle("is-other",view==="month"&&MekStudio.calendarParts(d,type).month!==MekStudio.calendarParts(selected,type).month);
       button.classList.toggle("has-event",hasEvent);button.classList.toggle("is-today",k===todayKey);
       button.setAttribute("aria-label",dateFormat(d,{dateStyle:"full"})+(hasEvent?", "+numeral(byDate.get(k).length)+" "+tr("Events"):""));
       button.setAttribute("aria-pressed",String(active));button.tabIndex=active?0:-1;
@@ -81,7 +81,7 @@
         button.append(text,el("span","cal-event-edit","›"));button.setAttribute("aria-label",tr("Edit event")+": "+event.title);
         button.onclick=()=>openEditor(event);$("calEvents").append(button);
       }
-      if(animate&&lastSelected&&!reduced.matches)$("calEvents").animate([{opacity:.35,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:220,easing:"ease-out"});
+      if(animate&&lastSelected&&!motionOff())$("calEvents").animate([{opacity:.35,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:220*motionScale(),easing:"ease-out"});
     }
     lastSelected=selectedKey;
     $("prevMonth").disabled=selected.getFullYear()===minYear&&(view==="month"?selected.getMonth()===0:addDays(selected,-7).getFullYear()<minYear);
@@ -93,9 +93,10 @@
   }
   function navigate(direction){
     if(view==="week"){select(addDays(selected,direction*7));return;}
-    const d=new Date(selected.getFullYear(),selected.getMonth()+direction,1,12);
-    d.setDate(Math.min(selected.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));select(d);
+    const bounds=MekStudio.monthBounds(selected,state.settings.calendarType),next=direction<0?addDays(bounds.start,-1):addDays(bounds.end,1);const target=MekStudio.monthBounds(next,state.settings.calendarType);select(addDays(target.start,Math.min(MekStudio.calendarParts(selected,state.settings.calendarType).day-1,Math.round((target.end-target.start)/86400000))));
   }
+  $("calendarType").value=state.settings.calendarType;$("calendarType").onchange=()=>{const type=$("calendarType").value;if(commitApps({...state,settings:{...state.settings,calendarType:type}}))renderCalendar();};
+  document.addEventListener("mek-settings-applied",()=>{$("calendarType").value=state.settings.calendarType;renderCalendar({animate:false});});
   $("calWeek").onclick=()=>{if(view!=="week"){view="week";renderCalendar();}};
   $("calMonth").onclick=()=>{if(view!=="month"){view="month";renderCalendar();}};
   $("prevMonth").onclick=()=>navigate(-1);$("nextMonth").onclick=()=>navigate(1);
