@@ -20,12 +20,10 @@
  $("timerToggle").onclick=()=>{const r=remaining();if(data.timer.end!==null){data.timer.remaining=r;data.timer.end=null;}else{data.timer.remaining=r||data.timer.duration*60;data.timer.end=Date.now()+data.timer.remaining*1000;}persist();renderTimer();};
  $("timerReset").onclick=()=>{data.timer.end=null;data.timer.remaining=data.timer.duration*60;persist();renderTimer();};
  $("timerDuration").onchange=()=>{const duration=Number($("timerDuration").value);data.timer={duration,remaining:duration*60,end:null};persist();renderTimer();};
- let monthDate=new Date();monthDate.setDate(1);
- function renderCalendar(){const grid=$("calendar"),now=new Date();grid.replaceChildren();$("monthLabel").textContent=monthDate.toLocaleDateString(langLocale(),{month:"long",year:"numeric"});for(const d of (localeCode==="bn"?["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"]:["Su","Mo","Tu","We","Th","Fr","Sa"]))grid.append(el("span","week",d));for(let i=0;i<monthDate.getDay();i++)grid.append(el("span"));const n=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate();for(let i=1;i<=n;i++){const today=i===now.getDate()&&monthDate.getMonth()===now.getMonth()&&monthDate.getFullYear()===now.getFullYear();grid.append(el("span",today?"today":null,numeral(i)));}}
- $("prevMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()-1);renderCalendar();};$("nextMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);renderCalendar();};$("todayBtn").onclick=()=>{monthDate=new Date();monthDate.setDate(1);renderCalendar();};
  const cities=[["Dhaka","Asia/Dhaka"],["London","Europe/London"],["New York","America/New_York"]];
  function clocks(){const list=$("worldClocks");list.replaceChildren();for(const [city,zone] of cities){const row=el("div","world-row"),left=el("div"),now=new Date();left.append(el("strong",null,tr(city)),el("small",null,new Intl.DateTimeFormat(langLocale(),{timeZone:zone,weekday:"short",month:"short",day:"numeric"}).format(now)));row.append(left,el("time",null,new Intl.DateTimeFormat(langLocale(),{timeZone:zone,hour:"numeric",minute:"2-digit",hour12:true}).format(now)));list.append(row);}}
  window.addEventListener("storage",e=>{if(e.key===key){read();renderTasks();renderNote();renderTimer();}});
- document.addEventListener("mek-language",()=>{renderTasks();renderNote();renderTimer();renderCalendar();clocks();});
- renderTasks();renderNote();renderTimer();renderCalendar();clocks();setInterval(renderTimer,250);setInterval(clocks,10000);setInterval(renderCalendar,60000);
+ document.addEventListener("mek-language",()=>{renderTasks();renderNote();renderTimer();clocks();});
+ renderTasks();renderNote();renderTimer();clocks();setInterval(renderTimer,250);setInterval(clocks,10000);
 })();
+

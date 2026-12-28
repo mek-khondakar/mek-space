@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css"><script src="i18n.js" defer></script><script src="app.js" defer></script><script src="widgets.js" defer></script><script src="weather.js" defer></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css"><script src="i18n.js" defer></script><script src="app.js" defer></script><script src="widgets.js" defer></script><script src="calendar.js" defer></script><script src="weather.js" defer></script></head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
 <div id="dashboardShell">
@@ -47,10 +47,24 @@
       <div class="widget-head"><h3><span class="widget-symbol notes-symbol">✎</span> <span data-i18n="Quick notes">Quick notes</span></h3><button class="text-button" id="copyNote" data-i18n="Copy">Copy</button></div>
       <textarea id="note" maxlength="10000" placeholder="Capture an idea, reminder or anything on your mind…" data-i18n-placeholder="Capture an idea, reminder or anything on your mind…" aria-label="Quick notes"></textarea><div class="note-footer"><span class="muted tiny" id="noteCount">0 characters</span><span class="muted tiny" id="noteStatus" data-i18n="Saved locally">Saved locally</span></div>
     </article>
-    <article class="widget glass calendar-widget" data-widget="calendar">
-      <div class="widget-head"><h3><span class="widget-symbol calendar-symbol">▦</span> <span data-i18n="Calendar">Calendar</span></h3><button class="text-button" id="todayBtn" data-i18n="Today">Today</button></div>
-      <div class="month-head"><button class="text-button" id="prevMonth" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button class="text-button" id="nextMonth" aria-label="Next month">›</button></div>
-      <div id="calendar" class="calendar-grid"></div>
+    <article class="widget glass calendar-widget" data-widget="calendar" aria-labelledby="calendarHeading">
+      <div class="widget-head"><h3 id="calendarHeading"><span class="widget-symbol calendar-symbol" aria-hidden="true">▦</span> <span data-i18n="Calendar">Calendar</span></h3><button class="cal-today" type="button" id="todayBtn" data-i18n="Today">Today</button></div>
+      <div class="cal-toolbar">
+        <div class="cal-switch" id="calSwitch" role="group" aria-label="Calendar view">
+          <button id="calWeek" type="button" aria-pressed="true" data-i18n="Week">Week</button>
+          <button id="calMonth" type="button" aria-pressed="false" data-i18n="Month">Month</button>
+        </div>
+        <div class="cal-nav"><button type="button" id="prevMonth" aria-label="Previous period">‹</button><button type="button" id="nextMonth" aria-label="Next period">›</button></div>
+      </div>
+      <div class="cal-date" aria-live="polite"><strong id="calDay"></strong><div><span id="calWeekday"></span><small id="monthLabel"></small></div></div>
+      <div class="cal-well">
+        <div id="calWeekdays" class="cal-weekdays" aria-hidden="true"></div>
+        <div id="calendar" class="cal-dates"><div id="calMarker" class="cal-marker" aria-hidden="true"></div><div id="calCells" class="cal-cells" role="group" aria-label="Choose a date"></div></div>
+      </div>
+      <div class="cal-agenda">
+        <div id="calEvents" class="cal-events" aria-live="polite"></div>
+        <button class="cal-add" id="calAdd" type="button" aria-label="Add event" title="Add event">+</button>
+      </div>
     </article>
     <article class="widget glass world-widget" data-widget="world">
       <div class="widget-head"><h3><span class="widget-symbol world-symbol">◎</span> <span data-i18n="World clock">World clock</span></h3><span class="tiny muted" data-i18n="Local times">Local times</span></div>
@@ -58,7 +72,7 @@
     </article>
   </div>
 </section>
-<footer><span>MEK Space · v3.1</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
+<footer><span>MEK Space · v3.2</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
 </main>
 </div>
 <button class="floating-settings" id="settingsBtn" title="Settings" aria-label="Settings" aria-controls="settingsDialog" aria-expanded="false"><span aria-hidden="true">⚙</span></button>
@@ -98,5 +112,15 @@
   </form>
 </dialog>
 <dialog id="weatherDialog"><form id="weatherSearchForm" class="dialog-form"><div class="dialog-head"><h2 data-i18n="Choose your city">Choose your city</h2><button class="tool-button close" type="button" aria-label="Close">×</button></div><label><span data-i18n="Search city">Search city</span><input type="search" id="weatherQuery" required placeholder="e.g. Dhaka, Feni, London" maxlength="70"></label><button class="primary" type="submit" data-i18n="Find city">Find city</button><div id="weatherResults" class="weather-results"></div><p id="weatherError" role="status" class="muted"></p></form></dialog>
+<dialog id="calDialog" aria-labelledby="calDialogTitle">
+  <form class="dialog-form" id="calForm">
+    <div class="dialog-head"><div><h2 id="calDialogTitle" data-i18n="Add event">Add event</h2><p id="calFormDate" class="muted"></p></div><button class="tool-button close" type="button" aria-label="Close">×</button></div>
+    <label><span data-i18n="Event title">Event title</span><input id="calTitle" maxlength="100" required autocomplete="off" data-i18n-placeholder="What are you planning?" placeholder="What are you planning?"></label>
+    <label><span data-i18n="Time (optional)">Time (optional)</span><input id="calTime" type="time"></label>
+    <p id="calError" class="form-error" role="alert"></p>
+    <div class="dialog-actions"><button id="calDelete" class="danger" type="button" data-i18n="Delete" hidden>Delete</button><button class="secondary close" type="button" data-i18n="Cancel">Cancel</button><button class="primary" type="submit" data-i18n="Save event">Save event</button></div>
+  </form>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </body></html>
+

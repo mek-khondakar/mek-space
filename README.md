@@ -19,10 +19,10 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 - **Quick access** — 34 recognizable website icons with staggered entry animations when switching groups, organized into AI tools, everyday essentials, development, study, entertainment, and personal shortcuts.
 - **Bilingual interface** — switch between English and বাংলা, including localized dates and clock numerals.
 - **Live weather** — current conditions, feels-like temperature, humidity, wind, sunrise and sunset from Open-Meteo. Select a city; updates run every 15 minutes while the tab is open.
-- **Productivity widgets** — tasks, focus timer, quick notes, calendar and world clock.
+- **Productivity widgets** — tasks, focus timer, quick notes, animated week/month calendar with local events and world clock.
 - **Personalization** — a searchable right-side settings drawer with themes, custom wallpaper, widget visibility and settings backup. The gear is always accessible from the bottom-right corner.
 - **Responsive layout** — adaptive phone, tablet and desktop layouts, touch-friendly controls and a full-width settings drawer on narrow phones; respects reduced-motion preferences.
-- **Privacy-friendly** — no account registration or tracking; settings are stored locally.
+- **Privacy-friendly** — no account registration or tracking; settings and calendar events are stored locally.
 
 ## Interface previews
 
@@ -57,6 +57,8 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 
 ## Privacy
 
+Calendar events stay in this browser; they are not synchronized with Google Calendar, do not send notifications, and are not included in the shortcuts/settings export. Click a date, then + to add an event; click an event to edit or delete it. The calendar starts in Week view and supports Month view.
+
 Weather and city searches use [Open-Meteo](https://open-meteo.com/). The extension requests host access only to those APIs; it does not use GPS or collect personal account data. The 34 default site icons are bundled locally. New public shortcuts may use Google's favicon service for their domain; private and local hostnames use initials instead.
 
 Notes, tasks, settings, and timer state are stored in this browser. The settings export covers shortcuts and settings only, not widget data. All third-party brand marks belong to their respective owners; see [logo sources](LOGO-SOURCES.txt) and the bundled font notices.
@@ -70,7 +72,8 @@ style.css           Responsive glass-inspired design
 app.js              Shortcuts, search and settings
 i18n.js             English / Bangla localization
 weather.js          Live weather and city search
-widgets.js          Tasks, timer, notes, calendar and clocks
+widgets.js          Tasks, timer, notes and clocks
+calendar.js         Animated week/month calendar and local event planner
 logos/              Bundled website icons
 fonts/              English and Bengali fonts
 icons/              Extension icons
@@ -79,7 +82,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 3.1.0. API responses, JavaScript syntax, asset references and simulated UI flows were checked. Full Chrome runtime testing was unavailable in the build environment.
+Version 3.2.0. Calendar JavaScript syntax, DOM references, simulated navigation and event-management flows were checked. Full Chrome runtime and visual testing were unavailable in this build environment.
 
 ---
 
@@ -88,3 +91,4 @@ Version 3.1.0. API responses, JavaScript syntax, asset references and simulated 
 Created for **[MD. Emran Khondakar](https://github.com/mek-khondakar)**.
 
 </div>
+

@@ -1,13 +1,13 @@
-MEK SPACE — v3.0
+MEK SPACE — v3.2
 ================
 Designed for Emran: a centered, bilingual Chrome New Tab dashboard.
 
 INSTALL (Desktop Chrome on Windows, macOS, Linux)
-1. Extract MEK-Space-v3.0.zip.
+1. Download the repository using Code > Download ZIP and extract it.
 2. Open chrome://extensions in Chrome.
 3. Enable Developer mode.
 4. If using an older MEK version, first export its shortcuts/settings, then disable it.
-5. Click Load unpacked and choose the extracted MEK-Space-v3 folder containing manifest.json.
+5. Click Load unpacked and choose the extracted repository folder containing manifest.json.
 6. Open a new tab; accept the browser's Keep it prompt, if shown.
    Keep the extracted folder in place.
 7. The বাংলা / English button switches the dashboard language. Settings also has a language selector.
@@ -21,7 +21,7 @@ FEATURES
 - English/Bangla interface with bundled Bengali fonts and localized numerals.
 - Weather via Open-Meteo current weather and geocoding APIs, refreshed every
   15 minutes while a tab is open. Offline cached readings are explicitly marked.
-- Task list, 15/25/50-minute focus timer, quick notes, calendar, world clock.
+- Task list, 15/25/50-minute focus timer, quick notes, animated week/month calendar with local events, world clock.
 - Themes, custom wallpaper, widget visibility, shortcut/settings export/import.
 
 PRIVACY AND LIMITATIONS
@@ -32,9 +32,10 @@ connections. The default 34 favicon assets are packaged locally. For custom publ
 website shortcuts, Google favicon service may receive the site's hostname;
 private/local hostnames use initials instead. Brand icons belong to their owners.
 Export covers shortcuts and settings; notes, tasks, timer and weather location are
-separate local data. Import older settings backups manually if Chrome assigns a new
+separate local data. Calendar events are also local-only, are not exported, do not sync with Google Calendar and do not send reminders. Import older settings backups manually if Chrome assigns a new
 extension ID. Focus timer elapsed time survives closing a tab, but completion
 feedback requires an open tab. Weather and external websites require internet.
 Not published in the Chrome Web Store. Standard Android Chrome cannot install
 desktop extensions. API and simulated interface tests passed, but a full Chrome
 runtime test was unavailable in the build environment.
+
