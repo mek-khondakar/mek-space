@@ -23,18 +23,34 @@
   // Mean synodic month, not a source of exact astronomical observation times.
   const lunarEpoch=Date.UTC(2000,0,6,18,14),lunarPeriod=29.530588853*86400000;
   const phases=["New moon","Waxing crescent","First quarter","Waxing gibbous","Full moon","Waning gibbous","Last quarter","Waning crescent"];
-  let lastMoon=-1;
+  let lastMoon=-1, lunarTerrain=null;
+  const hash=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
+  const smooth=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
+  function noise(x,y){const ix=Math.floor(x),iy=Math.floor(y),tx=smooth(x-ix),ty=smooth(y-iy);return mix(mix(hash(ix,iy),hash(ix+1,iy),tx),mix(hash(ix,iy+1),hash(ix+1,iy+1),tx),ty);}
+  function fbm(x,y){let result=0,weight=.53;for(let i=0;i<5;i++){result+=noise(x,y)*weight;x=x*2.07+17.1;y=y*2.11-9.3;weight*=.48;}return result;}
+  const maria=[[-.38,-.30,.30,.24,.30],[-.05,-.50,.25,.22,.24],[.32,-.35,.27,.20,.23],[.45,-.08,.18,.24,.19],[-.46,.09,.23,.34,.19],[.11,.16,.19,.15,.10]];
+  const craters=[[-.31,.52,.075],[.17,.63,.053],[-.54,.20,.048],[.45,.40,.073],[.64,-.23,.045],[-.10,.09,.038],[.16,-.66,.046],[-.62,-.45,.037]];
+  for(let i=0;i<55;i++){const x=hash(i,81)*1.8-.9,y=hash(i,97)*1.8-.9;if(x*x+y*y<.88)craters.push([x,y,.009+hash(i,43)*.031]);}
+  function surface(w,h){
+    const r=Math.min(w,h)*.45,cx=w/2,cy=h/2,tiles=[];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const nx=(x+.5-cx)/r,ny=(y+.5-cy)/r,q=nx*nx+ny*ny;if(q>1.02){tiles.push(null);continue;}
+      const z=Math.sqrt(Math.max(0,1-q)),u=nx+fbm(nx*5+20,ny*5)*.075,v=ny+fbm(nx*5,ny*5+27)*.075;
+      let albedo=.69+.24*(fbm(nx*6+12,ny*6+8)-.44)+.19*(noise(nx*31+1,ny*31)-.5)+.075*(noise(nx*100,ny*100)-.5);
+      for(const [mx,my,rx,ry,dark] of maria){const d=((u-mx)/rx)**2+((v-my)/ry)**2;albedo-=dark*Math.exp(-d*1.7);}
+      for(const [cx,cy,cr] of craters){const dx=nx-cx,dy=ny-cy;if(Math.abs(dx)>cr*1.6||Math.abs(dy)>cr*1.6)continue;const d=Math.hypot(dx,dy)/cr;const rim=Math.exp(-(((d-1)*7)**2)),bowl=Math.exp(-d*d*3.8),direction=(dx-dy)/(cr*1.5);albedo+=.13*rim+.09*rim*direction-.13*bowl;}
+      tiles.push({nx,z,albedo:clamp(albedo,.22,.94),alpha:Math.round(255*clamp((1-Math.sqrt(q))*r+.5))});
+    }return tiles;
+  }
   function moon(){
     const f=((Date.now()-lunarEpoch)%lunarPeriod+lunarPeriod)%lunarPeriod/lunarPeriod,angle=f*Math.PI*2,lit=(1-Math.cos(angle))/2;
     $("moonPhase").textContent=tr(phases[Math.round(f*8)%8]);$("moonPercent").textContent=fmt(lit*100)+"%";$("moonProgress").style.width=(f*100)+"%";
-    const key=Math.round(f*2000);if(key===lastMoon)return;
+    const key=Math.round(f*3600);if(key===lastMoon)return;
     const canvas=$("moonDisc"),ctx=canvas.getContext("2d");if(!ctx)return;lastMoon=key;
-    const w=canvas.width,h=canvas.height,r=w*.44,cx=w/2,cy=h/2,img=ctx.createImageData(w,h);
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      const nx=(x-cx)/r,ny=(y-cy)/r,q=nx*nx+ny*ny;if(q>1)continue;
-      const z=Math.sqrt(1-q),light=Math.max(0,nx*Math.sin(angle)-z*Math.cos(angle)),texture=1-.11*(Math.sin(nx*22+ny*7)*Math.cos(ny*17-nx*4)+1)-.10*Math.exp(-((nx+.29)**2+(ny+.23)**2)*18);
-      const shade=clamp((.11+.89*Math.pow(light,.34))*texture),i=(y*w+x)*4;img.data[i]=Math.round(229*shade);img.data[i+1]=Math.round(235*shade);img.data[i+2]=Math.round(253*shade);img.data[i+3]=255*Math.min(1,(1-q)*r);
-    }ctx.putImageData(img,0,0);
+    const w=canvas.width,h=canvas.height,img=ctx.createImageData(w,h);if(!lunarTerrain||lunarTerrain.length!==w*h)lunarTerrain=surface(w,h);
+    const sx=Math.sin(angle),sz=-Math.cos(angle);
+    for(let k=0;k<lunarTerrain.length;k++){const t=lunarTerrain[k];if(!t)continue;const sun=Math.max(0,t.nx*sx+t.z*sz),ambient=.065+.035*t.z;const shade=clamp(t.albedo*(ambient+1.15*Math.pow(sun,.36))*(.82+.18*t.z));const i=k*4;img.data[i]=Math.round(255*shade);img.data[i+1]=Math.round(249*shade);img.data[i+2]=Math.round(239*shade+8*(1-sun));img.data[i+3]=t.alpha;}
+    ctx.putImageData(img,0,0);
   }
   const journeyKey="mek-journey-v1";let journey=null;
   function readJourney(){try{const j=JSON.parse(localStorage.getItem(journeyKey));journey=j&&typeof j.name==="string"&&Number.isFinite(j.start)&&Number.isFinite(j.target)&&j.target>j.start?j:null;}catch{journey=null;}}
@@ -46,10 +62,11 @@
     $("journeyName").textContent=journey?journey.name:tr("Set a date to begin");
     $("journeyPercent").textContent=fmt(p*100)+"%";$("journeyTrack").style.setProperty("--journey",p*100+"%");
     $("journeyMarker").textContent=journey&&p===1?"✓":"✈";$("journeyTarget").textContent=journey?new Date(journey.target).toLocaleDateString(langLocale(),{month:"short",day:"numeric"}):tr("Goal");
-    $("journeyEdit").textContent=tr(journey?"Edit goal":"Set goal");
+    $("journeyEdit").textContent=tr(journey?"Edit goal":"Set goal");$("journeyReset").disabled=!journey;
   }
   function localDateValue(ms){const d=new Date(ms);return dateKey(d)+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
   $("journeyEdit").onclick=()=>{const form=$("journeyForm");form.hidden=!form.hidden;if(!form.hidden){$("journeyLabel").value=journey?.name||"";$("journeyDate").min=localDateValue(Date.now());$("journeyDate").value=localDateValue(journey?.target>Date.now()?journey.target:Date.now()+86400000);$("journeyError").textContent="";$("journeyLabel").focus();}};
+  $("journeyReset").onclick=()=>{if(!journey||!confirm(tr("Reset this countdown?")))return;try{localStorage.removeItem(journeyKey);}catch{toast("Could not save widget data.");return;}journey=null;$("journeyForm").hidden=true;$("journeyLabel").value="";$("journeyDate").value="";$("journeyError").textContent="";renderJourney();$("journeyEdit").focus();toast("Countdown reset.");};
   $("journeyCancel").onclick=()=>{$("journeyForm").hidden=true;$("journeyEdit").focus();};
   $("journeyForm").onsubmit=e=>{e.preventDefault();const name=$("journeyLabel").value.trim(),target=new Date($("journeyDate").value).getTime(),now=Date.now();if(!name||!Number.isFinite(target)||target<=now){$("journeyError").textContent=tr("Enter a name and a future date.");return;}journey={name:name.slice(0,48),target,start:now};try{localStorage.setItem(journeyKey,JSON.stringify(journey));}catch{toast("Could not save widget data.");}$("journeyForm").hidden=true;renderJourney();$("journeyEdit").focus();};
   function activity(){

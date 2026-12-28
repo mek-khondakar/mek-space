@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.5.0"><script src="i18n.js?v=3.5.0" defer></script><script src="app.js?v=3.5.0" defer></script><script src="widgets.js?v=3.5.0" defer></script><script src="calendar.js?v=3.5.0" defer></script><script src="weather.js?v=3.5.0" defer></script><script src="motion.js?v=3.5.0" defer></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.6.0"><script src="i18n.js?v=3.6.0" defer></script><script src="app.js?v=3.6.0" defer></script><script src="widgets.js?v=3.6.0" defer></script><script src="calendar.js?v=3.6.0" defer></script><script src="weather.js?v=3.6.0" defer></script><script src="motion.js?v=3.6.0" defer></script></head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
 <div id="dashboardShell">
 <header class="topbar">
-  <a class="brand" href="index.html"><span class="brand-mark">M<span>.</span></span><span>MEK<small>Space</small></span></a>
+  <a class="brand" href="index.html"><span class="brand-mark brand-mark-custom" aria-hidden="true"><span class="brand-monogram"></span></span><span>MEK<small>Space</small></span></a>
   <div class="header-actions"><div class="language-switch" id="langSwitch" role="group" aria-label="Language" data-language="en">
       <button id="langEn" type="button" aria-pressed="true" lang="en"><span>English</span></button><button id="langBn" type="button" aria-pressed="false" lang="bn"><span>বাংলা</span></button>
     </div><button class="tool-button theme-quick" id="themeBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span class="theme-orb" id="themeOrb" aria-hidden="true">☾</span></button><span id="connection" class="connection"><i></i> Online</span><button class="tool-button" id="fullscreenBtn" title="Full screen" aria-label="Full screen">⛶</button></div>
@@ -81,11 +81,11 @@
     </article>
     <article class="widget glass motion-widget lunar-widget" data-widget="moon">
       <div class="widget-head"><h3><span class="widget-symbol motion-lunar">☾</span> <span data-i18n="Moon phase">Moon phase</span></h3><span class="tiny muted" data-i18n="Calculated">Calculated</span></div>
-      <div class="lunar-body"><div class="moon-orbit"><i></i><i></i><i></i><canvas id="moonDisc" width="144" height="144" aria-hidden="true"></canvas></div><div class="lunar-info"><strong id="moonPhase">—</strong><span id="moonPercent">—</span><small class="muted" data-i18n="Approximate illumination">Approximate illumination</small></div></div>
+      <div class="lunar-body"><div class="moon-orbit"><i></i><i></i><i></i><canvas id="moonDisc" width="256" height="256" aria-hidden="true"></canvas></div><div class="lunar-info"><strong id="moonPhase">—</strong><span id="moonPercent">—</span><small class="muted" data-i18n="Approximate illumination">Approximate illumination</small></div></div>
       <div class="lunar-track" aria-hidden="true"><span id="moonProgress"></span></div><div class="motion-ends tiny muted"><span data-i18n="New moon">New moon</span><span data-i18n="Full moon">Full moon</span><span data-i18n="New moon">New moon</span></div>
     </article>
     <article class="widget glass motion-widget milestone-widget" data-widget="countdown">
-      <div class="widget-head"><h3><span class="widget-symbol motion-journey">↗</span> <span data-i18n="Countdown journey">Countdown journey</span></h3><button class="text-button" id="journeyEdit" type="button" data-i18n="Set goal">Set goal</button></div>
+      <div class="widget-head"><h3><span class="widget-symbol motion-journey">↗</span> <span data-i18n="Countdown journey">Countdown journey</span></h3><div class="journey-head-actions"><button class="text-button" id="journeyReset" type="button" title="Reset countdown" data-i18n="Reset" disabled>Reset</button><button class="text-button" id="journeyEdit" type="button" data-i18n="Set goal">Set goal</button></div></div>
       <div class="motion-stat"><strong id="journeyRemaining">—</strong><span class="motion-chip" id="journeyPercent">0%</span></div>
       <div id="journeyName" class="muted journey-name" data-i18n="Set a date to begin">Set a date to begin</div>
       <div class="journey-track" id="journeyTrack" aria-hidden="true"><div class="journey-line"><span id="journeyProgress"></span><b id="journeyMarker">✈</b></div><div class="journey-points"><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -111,7 +111,7 @@
     </article>
   </div>
 </section>
-<footer><span>MEK Space · v3.5</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
+<footer><span>MEK Space · v3.6</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
 </main>
 </div>
 <button class="floating-settings" id="settingsBtn" title="Settings" aria-label="Settings" aria-controls="settingsDialog" aria-expanded="false"><span aria-hidden="true">⚙</span></button>

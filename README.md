@@ -20,7 +20,7 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 - **Bilingual interface** — switch between English and বাংলা, including localized dates and clock numerals, with an animated glass language selector.
 - **Live weather** — current conditions, feels-like temperature, humidity, wind, sunrise and sunset from Open-Meteo. Select a city; updates run every 15 minutes while the tab is open.
 - **Productivity widgets** — tasks, focus timer, quick notes, animated week/month calendar with local events and world clock.
-- **Motion widgets (v3.5)** — daylight arc using the selected city’s sunrise and sunset, approximate lunar phase, goal countdown with moving milestone marker, seven-day local task activity, multilingual animated phrasebook with optional device speech, and a rollable dice. The focus ring, online indicator and real weather temperature range have motion feedback. Enable/disable each card in Settings → Widgets. No fabricated flight, health, market, delivery or payment feeds.
+- **Motion widgets (v3.6)** — daylight arc using the selected city’s sunrise and sunset, approximate lunar phase with a cratered procedural lunar disc, goal countdown with moving milestone marker and reset, seven-day local task activity, multilingual animated phrasebook with optional device speech, and a rollable dice. The focus ring, online indicator and real weather temperature range have motion feedback. Enable/disable each card in Settings → Widgets. No fabricated flight, health, market, delivery or payment feeds.
 - **Personalization** — a searchable right-side settings drawer with themes, custom wallpaper, widget visibility and settings backup. The gear is always accessible from the bottom-right corner.
 - **Responsive layout** — adaptive phone, tablet and desktop layouts, touch-friendly controls and a full-width settings drawer on narrow phones; respects reduced-motion preferences.
 - **Privacy-friendly** — no account registration or tracking; settings and calendar events are stored locally.
@@ -76,6 +76,8 @@ weather.js          Live weather and city search
 widgets.js          Tasks, timer, notes and clocks
 calendar.js         Animated week/month calendar and local event planner
 motion.js           Daylight, moon, countdown, activity, phrases and dice
+brand-logo.png      Original user-provided transparent monogram
+tests/responsive.html  Viewport layout checks for the web dashboard
 logos/              Bundled website icons
 fonts/              English and Bengali fonts
 icons/              Extension icons
@@ -84,7 +86,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 3.5.0. Motion widgets use local state or weather measurements and support reduced motion. JavaScript syntax and simulated widget flows checked; full Chrome visual testing depends on browser availability.
+Version 3.6.0. Motion widgets use local state or weather measurements and support reduced motion. JavaScript syntax and simulated widget flows checked; full Chrome visual testing depends on browser availability.
 
 ---
 
