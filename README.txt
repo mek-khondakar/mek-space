@@ -1,4 +1,4 @@
-MEK SPACE — v3.2
+MEK SPACE — v3.3
 ================
 Designed for Emran: a centered, bilingual Chrome New Tab dashboard.
 
@@ -10,7 +10,7 @@ INSTALL (Desktop Chrome on Windows, macOS, Linux)
 5. Click Load unpacked and choose the extracted repository folder containing manifest.json.
 6. Open a new tab; accept the browser's Keep it prompt, if shown.
    Keep the extracted folder in place.
-7. The বাংলা / English button switches the dashboard language. Settings also has a language selector.
+7. The English / বাংলা glass selector switches the dashboard language. Settings also has a language selector.
 8. Click Location in the Weather card, enter a city, and select the correct region.
    Default location is Dhaka, Bangladesh. No automatic GPS location access.
 

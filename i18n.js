@@ -1,5 +1,7 @@
 "use strict";
 const bn={
+ "Switch to light mode":"লাইট মোড চালু করুন","Switch to dark mode":"ডার্ক মোড চালু করুন","Shortcut categories":"শর্টকাটের বিভাগ",
+
  "Events":"ইভেন্ট","Week":"সপ্তাহ","Month":"মাস","Calendar view":"ক্যালেন্ডার ভিউ","Previous period":"আগের সময়কাল","Next period":"পরের সময়কাল","Previous week":"আগের সপ্তাহ","Next week":"পরের সপ্তাহ","Previous month":"আগের মাস","Next month":"পরের মাস","Choose a date":"তারিখ বাছুন","Add event":"ইভেন্ট যোগ করুন","Edit event":"ইভেন্ট সম্পাদনা","Event title":"ইভেন্টের নাম","What are you planning?":"কী পরিকল্পনা করছেন?","Time (optional)":"সময় (ঐচ্ছিক)","Save event":"ইভেন্ট সেভ করুন","Nothing planned":"কোনো পরিকল্পনা নেই","All day":"সারাদিন","Event saved.":"ইভেন্ট সেভ হয়েছে।","Event deleted.":"ইভেন্ট মুছে ফেলা হয়েছে।","Delete this event?":"ইভেন্টটি মুছে ফেলবেন?","Enter an event title.":"ইভেন্টের নাম লিখুন।","Event limit reached.":"ইভেন্টের সর্বোচ্চ সীমা পূর্ণ হয়েছে।",
 
  "Settings":"সেটিংস","Find a setting…":"সেটিংস খুঁজুন…","Language & identity":"ভাষা ও পরিচয়","Name and interface language":"নাম ও ইন্টারফেসের ভাষা","Theme and color style":"থিম ও রঙের ধরন","Wallpaper":"ওয়ালপেপার","Choose your background image":"ব্যাকগ্রাউন্ডের ছবি নির্বাচন","Time format and link behavior":"সময় ও লিংক খোলার ধরন","Choose which dashboard cards appear":"ড্যাশবোর্ডে কোন উইজেট থাকবে","Export or import your settings":"সেটিংস এক্সপোর্ট বা ইমপোর্ট","No matching settings":"কোনো সেটিংস পাওয়া যায়নি","Saved on this device":"এই ডিভাইসে সেভ হয়",
@@ -17,7 +19,10 @@ function applyLanguage(lang){
  localeCode=lang==="bn"?"bn":"en";document.documentElement.lang=localeCode;
  document.querySelectorAll("[data-i18n]").forEach(n=>n.textContent=tr(n.dataset.i18n));
  document.querySelectorAll("[data-i18n-placeholder]").forEach(n=>n.placeholder=tr(n.dataset.i18nPlaceholder));
- const button=document.getElementById("langBtn");button.textContent=localeCode==="bn"?"English":"বাংলা";
+ const switcher=document.getElementById("langSwitch");
+ switcher.dataset.language=localeCode;switcher.setAttribute("aria-label",tr("Language"));
+ document.getElementById("langEn").setAttribute("aria-pressed",String(localeCode==="en"));
+ document.getElementById("langBn").setAttribute("aria-pressed",String(localeCode==="bn"));
  document.dispatchEvent(new Event("mek-language"));
 }
 

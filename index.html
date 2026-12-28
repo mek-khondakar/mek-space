@@ -5,12 +5,14 @@
 <div id="dashboardShell">
 <header class="topbar">
   <a class="brand" href="index.html"><span class="brand-mark">M<span>.</span></span><span>MEK<small>Space</small></span></a>
-  <div class="header-actions"><button class="lang-switch" id="langBtn" title="Change language" aria-label="Change language">বাংলা</button><span id="connection" class="connection"><i></i> Online</span><button class="tool-button" id="fullscreenBtn" title="Full screen" aria-label="Full screen">⛶</button></div>
+  <div class="header-actions"><div class="language-switch" id="langSwitch" role="group" aria-label="Language" data-language="en">
+      <button id="langEn" type="button" aria-pressed="true" lang="en"><span>English</span></button><button id="langBn" type="button" aria-pressed="false" lang="bn"><span>বাংলা</span></button>
+    </div><button class="tool-button theme-quick" id="themeBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span class="theme-orb" id="themeOrb" aria-hidden="true">☾</span></button><span id="connection" class="connection"><i></i> Online</span><button class="tool-button" id="fullscreenBtn" title="Full screen" aria-label="Full screen">⛶</button></div>
 </header>
 <main class="dashboard">
 <section class="hero">
   <div class="hero-top">
-    <div class="time-block"><div class="date-pill"><span id="date" class="date"></span><span class="date-separator"></span><span id="hijri"></span></div><div class="clock" id="clock">--:--</div><h1 id="greeting">Hello, Emran.</h1></div>
+    <div class="time-block"><div class="clock" id="clock">--:--</div><h1 id="greeting">Hello, Emran.</h1><div class="date-pill"><span id="date" class="date"></span><span class="date-separator" aria-hidden="true"></span><span id="hijri"></span></div></div>
   </div>
   <form id="searchForm" class="search-form">
     <span class="search-glyph" aria-hidden="true"></span><input id="webSearch" type="search" autocomplete="off" placeholder="Search the web or enter a URL…" data-i18n-placeholder="Search the web or enter a URL…" aria-label="Search the web or enter a URL" required>
@@ -72,7 +74,7 @@
     </article>
   </div>
 </section>
-<footer><span>MEK Space · v3.2</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
+<footer><span>MEK Space · v3.3</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
 </main>
 </div>
 <button class="floating-settings" id="settingsBtn" title="Settings" aria-label="Settings" aria-controls="settingsDialog" aria-expanded="false"><span aria-hidden="true">⚙</span></button>

@@ -83,7 +83,20 @@ function save(){try{localStorage.setItem(key,JSON.stringify(state));return true;
 function toast(message){$("toast").textContent=tr(message);$("toast").classList.add("active");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("active"),2500);}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function initials(name){return name.trim().split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]).join("").toUpperCase()||"↗";}
-function theme(){document.documentElement.dataset.theme=state.settings.theme==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):state.settings.theme;
+const motionPreference=matchMedia("(prefers-reduced-motion: reduce)");
+const popAnimations=new WeakMap();
+function glassPop(ornament){
+ if(!ornament||motionPreference.matches||typeof ornament.animate!=="function")return;
+ popAnimations.get(ornament)?.cancel();
+ popAnimations.set(ornament,ornament.animate([{transform:"scale(.85)",opacity:.75},{transform:"scale(1.15)",opacity:1,offset:.43},{transform:"scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.7,.3,1)"}));
+}
+function syncThemeButton(){
+ const light=document.documentElement.dataset.theme==="light",button=$("themeBtn");
+ button.setAttribute("aria-pressed",String(light));
+ const label=tr(light?"Switch to dark mode":"Switch to light mode");
+ button.setAttribute("aria-label",label);button.title=label;$("themeOrb").textContent=light?"☀":"☾";
+}
+function theme(){document.documentElement.dataset.theme=state.settings.theme==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):state.settings.theme;syncThemeButton();
 const wall=document.querySelector(".wallpaper");wall.classList.toggle("custom",Boolean(state.settings.wallpaper));
 if(state.settings.wallpaper)wall.style.setProperty("--custom-wallpaper",'url("'+state.settings.wallpaper+'")');else wall.style.removeProperty("--custom-wallpaper");
 document.querySelectorAll("[data-widget]").forEach(w=>w.hidden=!state.settings.widgets.includes(w.dataset.widget));}
@@ -93,13 +106,50 @@ function tick(){
  const clock=$("clock");clock.replaceChildren(document.createTextNode(parts.find(p=>p.type==="hour").value+":"+parts.find(p=>p.type==="minute").value+(state.settings.showSeconds?":"+parts.find(p=>p.type==="second").value:"")));
  const dayPart=parts.find(p=>p.type==="dayPeriod");if(dayPart)clock.append(el("small",null,dayPart.value));
  $("date").textContent=now.toLocaleDateString(langLocale(),{weekday:"long",month:"long",day:"numeric",year:"numeric"});
- $("hijri").textContent=new Intl.DateTimeFormat(localeCode==="bn"?"bn-BD-u-ca-islamic-civil":"en-US-u-ca-islamic-civil",{day:"numeric",month:"short",year:"numeric"}).format(now)+" "+tr("(calc.)");
+ // Some browser/locale combinations silently fall back to Gregorian dates. Only show a genuine civil Hijri date.
+ const hijri=new Intl.DateTimeFormat(langLocale(),{calendar:"islamic-civil",day:"numeric",month:"short",year:"numeric"});
+ const validHijri=hijri.resolvedOptions().calendar==="islamic-civil";
+ $("hijri").textContent=validHijri?hijri.format(now)+" "+tr("(calc.)"):"";
+ $("hijri").hidden=!validHijri;document.querySelector(".date-separator").hidden=!validHijri;
  const hour=now.getHours();$("greeting").textContent=tr(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+", "+state.settings.name+".";
 }
+/* A persistent indicator follows the active category, even across wrapped rows. */
+const tabNav=$("tabs"),tabIndicator=el("span","tab-indicator");
+tabIndicator.setAttribute("aria-hidden","true");tabIndicator.hidden=true;tabNav.append(tabIndicator);
+const tabButtons=new Map();
+let tabAnimation=null,indicatorReady=false,indicatorTarget=null,resizeFrame=0;
+function tabRect(node){const parent=tabNav.getBoundingClientRect(),rect=node.getBoundingClientRect();return {x:rect.left-parent.left-tabNav.clientLeft,y:rect.top-parent.top-tabNav.clientTop,w:rect.width,h:rect.height};}
+function tabFrame(r){return {transform:"translate3d("+r.x+"px,"+r.y+"px,0)",width:r.w+"px",height:r.h+"px"};}
+function syncTabIndicator(animate=false){
+ const target=tabButtons.get(active);if(!target)return;
+ const to=tabRect(target);if(!to.w||!to.h)return;
+ // Resize and language changes reposition the indicator without overshooting a row.
+ if(!animate&&indicatorTarget&&["x","y","w","h"].every(k=>Math.abs(indicatorTarget[k]-to[k])<.25))return;
+ const from=indicatorReady?tabRect(tabIndicator):to;
+ tabAnimation?.cancel();tabAnimation=null;
+ tabIndicator.hidden=false;Object.assign(tabIndicator.style,tabFrame(to));indicatorTarget=to;
+ if(indicatorReady&&animate&&!motionPreference.matches&&typeof tabIndicator.animate==="function"){
+  const sameRow=Math.abs(from.y-to.y)<5;
+  const width=sameRow?Math.min(tabNav.clientWidth,Math.max(from.w,to.w)+Math.min(Math.abs(from.x-to.x)*.24,32)):(from.w+to.w)/2;
+  const midX=Math.max(0,Math.min(tabNav.clientWidth-width,(from.x+from.w/2+to.x+to.w/2)/2-width/2));
+  const mid={x:midX,y:(from.y+to.y)/2,w:width,h:(from.h+to.h)/2};
+  tabAnimation=tabIndicator.animate([tabFrame(from),{...tabFrame(mid),offset:.5},tabFrame(to)],{duration:430,easing:"cubic-bezier(.22,.75,.28,1)"});
+ }
+ indicatorReady=true;tabNav.classList.add("has-indicator");
+}
+function queueTabResize(){
+ if(resizeFrame)return;resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;syncTabIndicator(false);});
+}
+for(const c of [categories.find(x=>x.id==="daily"),...categories.filter(x=>x.id!=="daily"),{id:"all",name:"All links"}]){
+ const b=el("button","category-button"),icon=el("span","group-icon",groupIcons[c.id]);icon.setAttribute("aria-hidden","true");icon.style.setProperty("--group-color",groupColors[c.id]);b.append(icon,el("span","category-label",tr(c.name)));b.type="button";b.dataset.category=c.id;b.dataset.label=c.name;
+ b.onclick=()=>{if(active===c.id)return;active=c.id;render(true);glassPop(icon);};tabNav.append(b);tabButtons.set(c.id,b);
+}
+if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(queueTabResize);observer.observe(tabNav);for(const b of tabButtons.values())observer.observe(b);}
+window.addEventListener("resize",queueTabResize,{passive:true});document.fonts?.ready.then(queueTabResize);
 function render(animate=false){
- const tabs=$("tabs");tabs.replaceChildren();
- for(const c of [categories.find(x=>x.id==="daily"),...categories.filter(x=>x.id!=="daily"),{id:"all",name:"All links"}]){
- const b=el("button");const icon=el("span","group-icon",groupIcons[c.id]);icon.style.setProperty("--group-color",groupColors[c.id]);b.append(icon,el("span",null,tr(c.name)));b.type="button";b.setAttribute("aria-pressed",String(active===c.id));b.onclick=()=>{active=c.id;render(true);};tabs.append(b);}
+ tabNav.setAttribute("aria-label",tr("Shortcut categories"));
+ for(const [id,b] of tabButtons){b.querySelector(".category-label").textContent=tr(b.dataset.label);b.setAttribute("aria-pressed",String(active===id));}
+ syncTabIndicator(animate===true);
  $("groupTitle").textContent=tr(active==="all"?"All shortcuts":categories.find(c=>c.id===active).name);
  const filter=$("filter").value.toLowerCase().trim();
  const matches=state.shortcuts.filter(s=>(active==="all"||s.category===active)&&(!filter||[s.name,s.url,categories.find(c=>c.id===s.category).name,tr(categories.find(c=>c.id===s.category).name)].join(" ").toLowerCase().includes(filter)));
@@ -176,7 +226,7 @@ settingsGear.onclick=()=>{if(settingsPanel.open)settingsPanel.close();else openS
 $("widgetSettings").onclick=()=>openSettings($("widgetSettings"),"widgetsGroup");
 settingsSearch.addEventListener("input",filterSettings);
 settingsPanel.addEventListener("close",()=>{document.body.classList.remove("settings-open");settingsGear.setAttribute("aria-expanded","false");settingsTrigger?.focus({preventScroll:true});settingsTrigger=null;});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.open&&!document.querySelector("#shortcutDialog[open], #weatherDialog[open]")){e.preventDefault();settingsPanel.close();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.open&&!document.querySelector("#shortcutDialog[open], #weatherDialog[open], #calDialog[open]")){e.preventDefault();settingsPanel.close();}});
 
 $("settingsForm").onsubmit=e=>{e.preventDefault();const name=$("displayName").value.trim();if(!name){$("settingsStatus").textContent=tr("Please enter a name.");settingsSearch.value="";filterSettings();$("identityGroup").open=true;$("displayName").focus();return;}Object.assign(state.settings,{name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper});const ok=save();applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();if(ok)toast("Settings saved.");};
 document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
@@ -197,5 +247,15 @@ window.addEventListener("storage",e=>{
 function reflectConnection(){const online=navigator.onLine;const c=$("connection");c.classList.toggle("offline",!online);c.replaceChildren(el("i"),document.createTextNode(" "+tr(online?"Online":"Offline")));}
 window.addEventListener("online",reflectConnection);window.addEventListener("offline",reflectConnection);reflectConnection();
 $("fullscreenBtn").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast("Full screen is unavailable.");}};
-$("langBtn").onclick=()=>{state.settings.language=state.settings.language==="en"?"bn":"en";save();applyLanguage(state.settings.language);tick();render();reflectConnection();};
+function changeLanguage(language,button){
+ if(state.settings.language===language)return;
+ state.settings.language=language;save();applyLanguage(language);syncThemeButton();tick();render();reflectConnection();if($("settingsDialog").open)$("language").value=language;glassPop(button.querySelector("span"));
+}
+$("langEn").onclick=()=>changeLanguage("en",$("langEn"));
+$("langBn").onclick=()=>changeLanguage("bn",$("langBn"));
+$("themeBtn").onclick=()=>{
+ state.settings.theme=document.documentElement.dataset.theme==="light"?"dark":"light";save();theme();glassPop($("themeOrb"));
+ if($("settingsDialog").open)$("theme").value=state.settings.theme;
+};
 applyLanguage(state.settings.language);theme();tick();setInterval(tick,1000);render();reflectConnection();
+

@@ -16,8 +16,8 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 
 ## Features
 
-- **Quick access** — 34 recognizable website icons with staggered entry animations when switching groups, organized into AI tools, everyday essentials, development, study, entertainment, and personal shortcuts.
-- **Bilingual interface** — switch between English and বাংলা, including localized dates and clock numerals.
+- **Quick access** — 34 recognizable website icons with a sliding category highlight and staggered entry animations when switching groups, organized into AI tools, everyday essentials, development, study, entertainment, and personal shortcuts.
+- **Bilingual interface** — switch between English and বাংলা, including localized dates and clock numerals, with an animated glass language selector.
 - **Live weather** — current conditions, feels-like temperature, humidity, wind, sunrise and sunset from Open-Meteo. Select a city; updates run every 15 minutes while the tab is open.
 - **Productivity widgets** — tasks, focus timer, quick notes, animated week/month calendar with local events and world clock.
 - **Personalization** — a searchable right-side settings drawer with themes, custom wallpaper, widget visibility and settings backup. The gear is always accessible from the bottom-right corner.
@@ -82,7 +82,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 3.2.0. Calendar JavaScript syntax, DOM references, simulated navigation and event-management flows were checked. Full Chrome runtime and visual testing were unavailable in this build environment.
+Version 3.3.0. Calendar JavaScript syntax, DOM references, simulated navigation and event-management flows were checked. Full Chrome runtime and visual testing were unavailable in this build environment.
 
 ---
 
