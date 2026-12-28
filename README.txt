@@ -1,4 +1,4 @@
-MEK SPACE — v3.3
+MEK SPACE — v3.4
 ================
 Designed for Emran: a centered, bilingual Chrome New Tab dashboard.
 
@@ -23,6 +23,7 @@ FEATURES
   15 minutes while a tab is open. Offline cached readings are explicitly marked.
 - Task list, 15/25/50-minute focus timer, quick notes, animated week/month calendar with local events, world clock.
 - Themes, custom wallpaper, widget visibility, shortcut/settings export/import.
+- Settings > Manage apps: select a category, add/edit/remove apps, and choose rounded square, circle, hexagon or triangle shapes. Individual apps can override their category shape. App/shape changes save immediately.
 
 PRIVACY AND LIMITATIONS
 The extension stores settings and widget data on the local browser. It requests

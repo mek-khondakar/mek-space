@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.3.1"><script src="i18n.js?v=3.3.1" defer></script><script src="app.js?v=3.3.1" defer></script><script src="widgets.js?v=3.3.1" defer></script><script src="calendar.js?v=3.3.1" defer></script><script src="weather.js?v=3.3.1" defer></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.4.0"><script src="i18n.js?v=3.4.0" defer></script><script src="app.js?v=3.4.0" defer></script><script src="widgets.js?v=3.4.0" defer></script><script src="calendar.js?v=3.4.0" defer></script><script src="weather.js?v=3.4.0" defer></script></head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
 <div id="dashboardShell">
@@ -21,7 +21,7 @@
   </form>
 </section>
 <section class="launcher glass">
-  <div class="launcher-top"><nav id="tabs" aria-label="Shortcut categories" class="tabs"></nav><button class="quiet add-shortcut" id="addBtn" title="Add shortcut"><b>＋</b><span data-i18n="Add link">Add link</span></button></div>
+  <div class="launcher-top"><nav id="tabs" aria-label="Shortcut categories" class="tabs"></nav></div>
   <div class="library-head"><div><h2 id="groupTitle">Daily essentials</h2><p id="shortcutCount"></p></div><label class="filter-wrap"><span class="search-glyph" aria-hidden="true"></span><input id="filter" type="search" placeholder="Find a shortcut" data-i18n-placeholder="Find a shortcut" aria-label="Find a shortcut"></label></div>
   <div id="sections" class="sections"></div>
 </section>
@@ -74,11 +74,10 @@
     </article>
   </div>
 </section>
-<footer><span>MEK Space · v3.3.1</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
+<footer><span>MEK Space · v3.4</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
 </main>
 </div>
 <button class="floating-settings" id="settingsBtn" title="Settings" aria-label="Settings" aria-controls="settingsDialog" aria-expanded="false"><span aria-hidden="true">⚙</span></button>
-<dialog id="shortcutDialog"><form id="shortcutForm" class="dialog-form"><div class="dialog-head"><h2 id="shortcutTitle">Add shortcut</h2><button class="tool-button close" type="button" aria-label="Close">×</button></div><label><span data-i18n="Name">Name</span><input id="shortcutName" maxlength="40" required placeholder="e.g. My portfolio"></label><label><span data-i18n="Website URL">Website URL</span><input id="shortcutUrl" required placeholder="https://example.com" inputmode="url"></label><label><span data-i18n="Category">Category</span><select id="shortcutCategory"></select></label><div class="form-error" id="formError" role="alert"></div><div class="dialog-actions"><button id="deleteBtn" class="danger" type="button" data-i18n="Delete">Delete</button><button class="secondary close" type="button" data-i18n="Cancel">Cancel</button><button class="primary" type="submit" data-i18n="Save shortcut">Save shortcut</button></div></form></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsHeading" aria-modal="false">
   <form id="settingsForm" class="settings-drawer-form" novalidate>
     <div class="settings-drawer-header"><div class="drawer-heading"><div class="drawer-title-icon" aria-hidden="true">⚙</div><div><h2 id="settingsHeading" data-i18n="Settings">Settings</h2><p class="muted" data-i18n="Personalize your space">Personalize your space</p></div></div><button class="tool-button close drawer-close" type="button" aria-label="Close settings">×</button></div>
@@ -91,6 +90,31 @@
       <details class="setting-group" id="themeGroup" data-keywords="appearance color glass theme dark light থিম রং ডিজাইন">
         <summary><span class="setting-icon appearance" aria-hidden="true">◈</span><span class="setting-summary"><strong data-i18n="Appearance">Appearance</strong><small data-i18n="Theme and color style">Theme and color style</small></span><span class="setting-chevron" aria-hidden="true">›</span></summary>
         <div class="setting-fields"><label><span data-i18n="Theme">Theme</span><select id="theme"><option value="dark" data-i18n="Aurora night">Aurora night</option><option value="ocean" data-i18n="Deep blue">Deep blue</option><option value="light" data-i18n="Soft daylight">Soft daylight</option><option value="system" data-i18n="Follow system">Follow system</option></select></label></div>
+      </details>
+      <details class="setting-group" id="appsGroup" data-keywords="apps manage shortcuts edit add remove delete icon shapes daily essential ai developer study social personal অ্যাপ শর্টকাট যোগ মুছুন এডিট আইকন শেপ">
+        <summary><span class="setting-icon apps-symbol" aria-hidden="true">▦</span><span class="setting-summary"><strong data-i18n="Manage apps">Manage apps</strong><small data-i18n="Manage shortcuts and icon shapes by category">Manage shortcuts and icon shapes by category</small></span><span class="setting-chevron" aria-hidden="true">›</span></summary>
+        <div class="setting-fields manager-fields">
+          <p class="manager-hint muted" data-i18n="App and shape changes save immediately.">App and shape changes save immediately.</p>
+          <div id="managerBrowse" class="manager-browse">
+            <label><span data-i18n="Category">Category</span><select id="managerCategory" aria-label="Category"></select></label>
+            <div class="manager-shapes">
+              <strong data-i18n="Category icon shape">Category icon shape</strong>
+              <div class="shape-options" id="categoryShapes" role="group" aria-label="Category icon shape"></div>
+            </div>
+            <div class="manager-list-head"><strong id="managerCount"></strong><button class="primary manager-add" id="managerAdd" type="button"><span aria-hidden="true">+</span> <span data-i18n="Add app">Add app</span></button></div>
+            <div id="managerList" class="manager-list" role="group" aria-label="Apps in this category"></div>
+          </div>
+          <div class="manager-editor" id="managerEditor" hidden>
+            <div class="manager-editor-head"><button type="button" class="secondary" id="managerBack"><span aria-hidden="true">‹</span> <span data-i18n="Back">Back</span></button><strong id="shortcutTitle"></strong></div>
+            <div class="editor-preview" id="editorPreview"></div>
+            <label><span data-i18n="Name">Name</span><input id="shortcutName" maxlength="40" placeholder="e.g. My portfolio" autocomplete="off"></label>
+            <label><span data-i18n="Website URL">Website URL</span><input id="shortcutUrl" placeholder="https://example.com" inputmode="url" autocomplete="off"></label>
+            <label><span data-i18n="Category">Category</span><select id="shortcutCategory"></select></label>
+            <label><span data-i18n="App icon shape">App icon shape</span><select id="shortcutShape"></select></label>
+            <div id="formError" class="form-error" role="alert"></div>
+            <div class="manager-editor-actions"><button id="deleteBtn" class="danger" type="button" data-i18n="Remove app" hidden>Remove app</button><button class="primary" id="saveAppBtn" type="button" data-i18n="Save app">Save app</button></div>
+          </div>
+        </div>
       </details>
       <details class="setting-group" id="wallpaperGroup" data-keywords="wallpaper background image photo ওয়ালপেপার ছবি">
         <summary><span class="setting-icon scenery" aria-hidden="true">▧</span><span class="setting-summary"><strong data-i18n="Wallpaper">Wallpaper</strong><small data-i18n="Choose your background image">Choose your background image</small></span><span class="setting-chevron" aria-hidden="true">›</span></summary>

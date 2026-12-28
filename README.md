@@ -16,7 +16,7 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 
 ## Features
 
-- **Quick access** — 34 recognizable website icons with a sliding category highlight and staggered entry animations when switching groups, organized into AI tools, everyday essentials, development, study, entertainment, and personal shortcuts.
+- **Quick access** — 34 recognizable website icons with a sliding category highlight and staggered entry animations when switching groups, organized into AI tools, everyday essentials, development, study, entertainment, and personal shortcuts. Manage all apps only in Settings → Manage apps, with category-specific or individual rounded square, circle, hexagon and triangle icon shapes.
 - **Bilingual interface** — switch between English and বাংলা, including localized dates and clock numerals, with an animated glass language selector.
 - **Live weather** — current conditions, feels-like temperature, humidity, wind, sunrise and sunset from Open-Meteo. Select a city; updates run every 15 minutes while the tab is open.
 - **Productivity widgets** — tasks, focus timer, quick notes, animated week/month calendar with local events and world clock.
@@ -57,7 +57,7 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 
 ## Privacy
 
-Calendar events stay in this browser; they are not synchronized with Google Calendar, do not send notifications, and are not included in the shortcuts/settings export. Click a date, then + to add an event; click an event to edit or delete it. The calendar starts in Week view and supports Month view.
+App edits and category/app shape selections are saved locally immediately and included in settings/shortcuts backups. Older backups default to rounded-square icons. Calendar events stay in this browser; they are not synchronized with Google Calendar, do not send notifications, and are not included in the shortcuts/settings export. Click a date, then + to add an event; click an event to edit or delete it. The calendar starts in Week view and supports Month view.
 
 Weather and city searches use [Open-Meteo](https://open-meteo.com/). The extension requests host access only to those APIs; it does not use GPS or collect personal account data. The 34 default site icons are bundled locally. New public shortcuts may use Google's favicon service for their domain; private and local hostnames use initials instead.
 
@@ -82,7 +82,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 3.3.1. Calendar JavaScript syntax, DOM references, simulated navigation and event-management flows were checked. Full Chrome runtime and visual testing were unavailable in this build environment.
+Version 3.4.0. Calendar JavaScript syntax, DOM references, simulated navigation and event-management flows were checked. Full Chrome runtime and visual testing were unavailable in this build environment.
 
 ---
 
