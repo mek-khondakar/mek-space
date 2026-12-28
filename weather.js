@@ -9,12 +9,15 @@
  function weatherType(code,day){
   if(code===0)return ["Clear sky",day?"☀️":"🌙"];if(code===1)return ["Mainly clear",day?"🌤️":"🌙"];if(code===2)return ["Partly cloudy","⛅"];if(code===3)return ["Overcast","☁️"];if([45,48].includes(code))return ["Fog","🌫️"];if([51,53,55,56,57].includes(code))return ["Drizzle","🌦️"];if([61,63,65,66,67].includes(code))return ["Rain","🌧️"];if([71,73,75,77,85,86].includes(code))return ["Snow","🌨️"];if([80,81,82].includes(code))return ["Rain showers","🌧️"];if([95,96,99].includes(code))return ["Thunderstorm","⛈️"];return ["Condition unavailable","☁️"];
  }
+ window.mekWeatherSnapshot=()=>cache;
  function render(){
   $("weatherCity").textContent=tr(city.name);$("weatherStatus").textContent=loading?tr("Updating…"):cache?(error||!navigator.onLine||Date.now()-cache.fetchedAt>20*60*1000?tr("Cached"):tr("Live")):error?tr("Weather unavailable"):"";
-  $("weatherRefresh").disabled=loading;
-  if(!cache){$("weatherTemp").textContent="—°";$("weatherCondition").textContent=error?tr("Weather unavailable"):tr("Loading weather…");$("weatherIcon").textContent="☁";["weatherFeels","weatherHumidity","weatherWind","weatherSun"].forEach(id=>$(id).textContent="—");return;}
+  $("weatherRefresh").disabled=loading;document.dispatchEvent(new Event("mek-weather-update"));
+  if(!cache){$("tempRange").hidden=true;$("weatherTemp").textContent="—°";$("weatherCondition").textContent=error?tr("Weather unavailable"):tr("Loading weather…");$("weatherIcon").textContent="☁";["weatherFeels","weatherHumidity","weatherWind","weatherSun"].forEach(id=>$(id).textContent="—");return;}
   const c=cache.data.current,[condition,icon]=weatherType(c.weather_code,c.is_day===1);
-  $("weatherTemp").textContent=numeral(Math.round(c.temperature_2m))+"°";
+  const temp=numeral(Math.round(c.temperature_2m))+"°",tempNode=$("weatherTemp");if(tempNode.textContent!==temp){tempNode.textContent=temp;tempNode.classList.remove("temp-change");void tempNode.offsetWidth;tempNode.classList.add("temp-change");}
+  const lo=cache.data.daily?.temperature_2m_min?.[0],hi=cache.data.daily?.temperature_2m_max?.[0],range=$("tempRange");range.hidden=!(Number.isFinite(lo)&&Number.isFinite(hi));if(!range.hidden){$("tempMin").textContent=numeral(Math.round(lo))+"°";$("tempMax").textContent=numeral(Math.round(hi))+"°";$("tempCurrent").style.left=(hi>lo?Math.max(0,Math.min(100,(c.temperature_2m-lo)/(hi-lo)*100)):50)+"%";}
+
   $("weatherCondition").textContent=tr(condition);$("weatherIcon").textContent=icon;
   $("weatherFeels").textContent=numeral(Math.round(c.apparent_temperature))+"°";$("weatherHumidity").textContent=numeral(Math.round(c.relative_humidity_2m))+"%";$("weatherWind").textContent=numeral(Math.round(c.wind_speed_10m))+" "+tr("km/h");
   const daily=cache.data.daily;
@@ -44,3 +47,4 @@
  if(cache&&Date.now()-cache.fetchedAt<15*60*1000)render();else fetchWeather();
  setInterval(fetchWeather,15*60*1000);
 })();
+

@@ -47,8 +47,8 @@ const defaults = [
 const iconShapes=[["rounded","Rounded square"],["circle","Circle"],["hexagon","Hexagon"],["triangle","Triangle"]];
 const isShape=value=>iconShapes.some(([id])=>id===value);
 const defaultIconShapes=()=>Object.fromEntries(categories.map(c=>[c.id,"rounded"]));
-const widgetNames={weather:"Weather",tasks:"Tasks",focus:"Focus session",notes:"Quick notes",calendar:"Calendar",world:"World clock"};
-const defaultSettings={name:"Emran",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),wallpaper:"",iconShapes:defaultIconShapes()};
+const widgetNames={weather:"Weather",tasks:"Tasks",focus:"Focus session",notes:"Quick notes",calendar:"Calendar",world:"World clock",daylight:"Daylight",moon:"Moon phase",countdown:"Countdown journey",activity:"Task activity",phrases:"Phrase of the moment",dice:"Quick dice"};
+const defaultSettings={name:"Emran",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),widgetVersion:2,wallpaper:"",iconShapes:defaultIconShapes()};
 const groupIcons={all:"▦",ai:"✦",daily:"⌂",dev:"‹/›",study:"✎",social:"♫",personal:"◉"};
 const groupColors={all:"#747fba",daily:"#4daaa1",ai:"#9264cf",dev:"#5e91d4",study:"#d1985b",social:"#cb719e",personal:"#5caa7e"};
 
@@ -76,7 +76,7 @@ function sanitize(data){
  for(const [prop,allowed] of Object.entries({theme:["dark","light","ocean","system"],clockFormat:["12","24"],openMode:["same","new"],engine:["google","bing","duckduckgo"]}))if(allowed.includes(d[prop]))settings[prop]=d[prop];
  settings.language=d.language==="bn"?"bn":"en";
  settings.showSeconds=typeof d.showSeconds==="boolean"?d.showSeconds:true;
- if(Array.isArray(d.widgets))settings.widgets=Object.keys(widgetNames).filter(w=>d.widgets.includes(w)||w==="weather"&&d.language===undefined);
+ if(Array.isArray(d.widgets)){const added=["daylight","moon","countdown","activity","phrases","dice"];settings.widgets=Object.keys(widgetNames).filter(w=>d.widgets.includes(w)||(d.widgetVersion!==2&&added.includes(w))||w==="weather"&&d.language===undefined);}
  if(typeof d.wallpaper==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.wallpaper)&&d.wallpaper.length<=2800000)settings.wallpaper=d.wallpaper;
  return {shortcuts,settings};
 }
@@ -333,4 +333,5 @@ $("themeBtn").onclick=()=>{
  if($("settingsDialog").open)$("theme").value=state.settings.theme;
 };
 applyLanguage(state.settings.language);theme();tick();setInterval(tick,1000);render();reflectConnection();
+
 

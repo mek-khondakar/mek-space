@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.4.0"><script src="i18n.js?v=3.4.0" defer></script><script src="app.js?v=3.4.0" defer></script><script src="widgets.js?v=3.4.0" defer></script><script src="calendar.js?v=3.4.0" defer></script><script src="weather.js?v=3.4.0" defer></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.5.0"><script src="i18n.js?v=3.5.0" defer></script><script src="app.js?v=3.5.0" defer></script><script src="widgets.js?v=3.5.0" defer></script><script src="calendar.js?v=3.5.0" defer></script><script src="weather.js?v=3.5.0" defer></script><script src="motion.js?v=3.5.0" defer></script></head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
 <div id="dashboardShell">
@@ -32,7 +32,7 @@
       <div class="widget-head"><h3><span class="widget-symbol weather-symbol">☁</span> <span data-i18n="Weather">Weather</span></h3><button class="text-button" id="weatherLocation" aria-label="Choose weather location" data-i18n="Location">Location</button></div>
       <div class="weather-top"><div class="weather-main"><span id="weatherCity">Dhaka</span><div id="weatherTemp">--°</div><span id="weatherCondition" class="muted" data-i18n="Loading weather…">Loading weather…</span></div><div id="weatherIcon" class="weather-icon" aria-hidden="true">☁</div></div>
       <div class="weather-details"><div><small data-i18n="Feels like">Feels like</small><strong id="weatherFeels">—</strong></div><div><small data-i18n="Humidity">Humidity</small><strong id="weatherHumidity">—</strong></div><div><small data-i18n="Wind">Wind</small><strong id="weatherWind">—</strong></div></div>
-      <div id="weatherSun" class="weather-sun muted tiny">—</div><div class="weather-footer"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span id="weatherStatus" class="muted tiny" aria-live="polite"></span><button class="text-button" id="weatherRefresh" aria-label="Refresh weather">↻</button></div>
+      <div class="temp-range" id="tempRange" hidden><span id="tempMin">—</span><div><i id="tempCurrent"></i></div><span id="tempMax">—</span></div><div id="weatherSun" class="weather-sun muted tiny">—</div><div class="weather-footer"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><span id="weatherStatus" class="muted tiny" aria-live="polite"></span><button class="text-button" id="weatherRefresh" aria-label="Refresh weather">↻</button></div>
     </article>
     <article class="widget glass" data-widget="tasks">
       <div class="widget-head"><h3><span class="widget-symbol tasks-symbol">☑</span> <span data-i18n="Tasks">Tasks</span></h3><span id="taskCount" class="tiny muted">0 / 0</span></div>
@@ -42,7 +42,7 @@
     </article>
     <article class="widget focus glass" data-widget="focus">
       <div class="widget-head"><h3><span class="widget-symbol focus-symbol">◷</span> <span data-i18n="Focus session">Focus session</span></h3><button class="text-button" id="timerReset" title="Reset timer" aria-label="Reset timer">↻</button></div>
-      <div class="timer-ring" id="timerRing"><div class="timer-inner"><strong id="timerDisplay">25:00</strong><span id="timerCaption">Focus time</span></div></div>
+      <div class="timer-ring" id="timerRing"><span class="timer-marker" aria-hidden="true"></span><div class="timer-inner"><strong id="timerDisplay">25:00</strong><span id="timerCaption">Focus time</span></div></div>
       <div class="timer-actions"><select id="timerDuration" aria-label="Focus duration"><option value="15" data-i18n="15 min">15 min</option><option value="25" selected data-i18n="25 min">25 min</option><option value="50" data-i18n="50 min">50 min</option></select><button class="primary" id="timerToggle">▶ Start</button></div>
     </article>
     <article class="widget glass" data-widget="notes">
@@ -72,9 +72,46 @@
       <div class="widget-head"><h3><span class="widget-symbol world-symbol">◎</span> <span data-i18n="World clock">World clock</span></h3><span class="tiny muted" data-i18n="Local times">Local times</span></div>
       <div id="worldClocks"></div>
     </article>
+    <article class="widget glass motion-widget solar-widget" data-widget="daylight">
+      <div class="widget-head"><h3><span class="widget-symbol motion-solar">☀</span> <span data-i18n="Daylight">Daylight</span></h3><span class="tiny muted" id="solarCity">—</span></div>
+      <div class="motion-stat"><strong id="solarTime">—</strong><span class="motion-chip" id="solarStatus">—</span></div>
+      <div class="solar-plot" aria-hidden="true"><div class="solar-horizon"></div><div class="solar-arc"></div><div class="solar-orb" id="solarOrb" hidden>☀</div></div>
+      <div class="motion-ends"><span><small data-i18n="Sunrise">Sunrise</small><strong id="solarRise">—</strong></span><span><small data-i18n="Sunset">Sunset</small><strong id="solarSet">—</strong></span></div>
+      <p class="tiny muted motion-foot" data-i18n="Illustrative path · Open-Meteo times">Illustrative path · Open-Meteo times</p>
+    </article>
+    <article class="widget glass motion-widget lunar-widget" data-widget="moon">
+      <div class="widget-head"><h3><span class="widget-symbol motion-lunar">☾</span> <span data-i18n="Moon phase">Moon phase</span></h3><span class="tiny muted" data-i18n="Calculated">Calculated</span></div>
+      <div class="lunar-body"><div class="moon-orbit"><i></i><i></i><i></i><canvas id="moonDisc" width="144" height="144" aria-hidden="true"></canvas></div><div class="lunar-info"><strong id="moonPhase">—</strong><span id="moonPercent">—</span><small class="muted" data-i18n="Approximate illumination">Approximate illumination</small></div></div>
+      <div class="lunar-track" aria-hidden="true"><span id="moonProgress"></span></div><div class="motion-ends tiny muted"><span data-i18n="New moon">New moon</span><span data-i18n="Full moon">Full moon</span><span data-i18n="New moon">New moon</span></div>
+    </article>
+    <article class="widget glass motion-widget milestone-widget" data-widget="countdown">
+      <div class="widget-head"><h3><span class="widget-symbol motion-journey">↗</span> <span data-i18n="Countdown journey">Countdown journey</span></h3><button class="text-button" id="journeyEdit" type="button" data-i18n="Set goal">Set goal</button></div>
+      <div class="motion-stat"><strong id="journeyRemaining">—</strong><span class="motion-chip" id="journeyPercent">0%</span></div>
+      <div id="journeyName" class="muted journey-name" data-i18n="Set a date to begin">Set a date to begin</div>
+      <div class="journey-track" id="journeyTrack" aria-hidden="true"><div class="journey-line"><span id="journeyProgress"></span><b id="journeyMarker">✈</b></div><div class="journey-points"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="motion-ends tiny muted"><span data-i18n="Start">Start</span><span id="journeyTarget" data-i18n="Goal">Goal</span></div>
+      <form id="journeyForm" class="journey-form" hidden><label><span data-i18n="Goal name">Goal name</span><input id="journeyLabel" maxlength="48" required placeholder="Exam, project, birthday" data-i18n-placeholder="Exam, project, birthday"></label><label><span data-i18n="Target date and time">Target date and time</span><input id="journeyDate" type="datetime-local" required></label><div><button type="button" id="journeyCancel" class="secondary" data-i18n="Cancel">Cancel</button><button type="submit" class="primary" data-i18n="Save goal">Save goal</button></div><p id="journeyError" class="form-error" role="alert"></p></form>
+    </article>
+    <article class="widget glass motion-widget activity-widget" data-widget="activity">
+      <div class="widget-head"><h3><span class="widget-symbol motion-activity">▥</span> <span data-i18n="Task activity">Task activity</span></h3><span class="tiny muted" data-i18n="Last 7 days">Last 7 days</span></div>
+      <div class="motion-stat"><strong id="activityTotal">0</strong><span class="motion-chip" id="activityRate">0%</span></div><p class="tiny muted" data-i18n="Task completions logged">Task completions logged</p>
+      <div id="activityBars" class="activity-bars" role="group" aria-label="Task completions by day"></div>
+      <div class="task-meter" aria-hidden="true"><span id="activityProgress"></span></div><div class="motion-ends tiny muted"><span data-i18n="Current tasks">Current tasks</span><span id="activityCount">0 / 0</span></div>
+    </article>
+    <article class="widget glass motion-widget phrase-widget" data-widget="phrases">
+      <div class="widget-head"><h3><span class="widget-symbol motion-language">文</span> <span data-i18n="Phrase of the moment">Phrase of the moment</span></h3><button class="text-button" id="phraseNext" type="button" data-i18n="Next">Next</button></div>
+      <div class="phrase-controls"><select id="phraseLanguage" aria-label="Phrase language"><option value="bn">বাংলা</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option></select><span class="tiny muted" data-i18n="Phrasebook">Phrasebook</span></div>
+      <div class="phrase-source" id="phraseSource">Good morning</div><div class="phrase-output" id="phraseOutput" aria-hidden="true"></div><span id="phraseAccessible" class="visually-hidden" aria-live="polite"></span>
+      <div class="phrase-actions"><button class="secondary" id="phraseSpeak" type="button" data-i18n="Listen">Listen</button><a class="text-button" href="https://translate.google.com/" target="_blank" rel="noopener noreferrer" data-i18n="Translate text">Translate text</a></div>
+    </article>
+    <article class="widget glass motion-widget dice-widget" data-widget="dice">
+      <div class="widget-head"><h3><span class="widget-symbol motion-dice">⚄</span> <span data-i18n="Quick dice">Quick dice</span></h3><span class="tiny muted" data-i18n="Random choice">Random choice</span></div>
+      <div class="dice-stage"><button type="button" id="diceRoll" class="dice-face" aria-label="Roll dice" data-value="1"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></button><div><strong id="diceValue" aria-live="polite">1</strong><small class="muted" data-i18n="Tap to roll">Tap to roll</small></div></div>
+      <button class="secondary dice-action" type="button" id="diceButton" data-i18n="Roll dice">Roll dice</button>
+    </article>
   </div>
 </section>
-<footer><span>MEK Space · v3.4</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
+<footer><span>MEK Space · v3.5</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
 </main>
 </div>
 <button class="floating-settings" id="settingsBtn" title="Settings" aria-label="Settings" aria-controls="settingsDialog" aria-expanded="false"><span aria-hidden="true">⚙</span></button>
@@ -149,4 +186,5 @@
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </body></html>
+
 
