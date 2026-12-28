@@ -1,7 +1,7 @@
 "use strict";
 (() => {
  const $=id=>document.getElementById(id),key="mek-widgets-v2";
- let data=MekData.widgetRead(localStorage),noteBaseline=data.note,noteUnsaved=false;
+ let data=MekData.widgetRead(localStorage),noteBaseline=data.note,noteUnsaved=false,lastTimerSecond=null;
  function read(){data=MekData.widgetRead(localStorage);}
  function persist(next=data){try{localStorage.setItem(key,JSON.stringify(next));data=next;return true;}catch{toast("Could not save widget data.");return false;}}
  function mutate(change){const next=MekData.widgetRead(localStorage);change(next);const ok=persist(next);if(!ok)read();return ok;}
@@ -31,7 +31,7 @@
  $("copyNote").onclick=async()=>{try{await navigator.clipboard.writeText($("note").value);toast("Note copied.");}catch{$("note").focus();$("note").select();toast("Select and copy your note.");}};
  function remaining(){return data.timer.end!==null?Math.min(data.timer.duration*60,Math.max(0,Math.ceil((data.timer.end-Date.now())/1000))):data.timer.remaining;}
  function renderTimer(){let r=remaining();if(r===0&&data.timer.end!==null){const end=data.timer.end;let completed=false;mutate(next=>{if(next.timer.end===end&&next.timer.end<=Date.now()){next.timer.end=null;next.timer.remaining=0;completed=true;}});if(completed)toast("Focus session complete!");r=remaining();}
- $("timerDisplay").textContent=numeral(String(Math.floor(r/60)).padStart(2,"0")+":"+String(r%60).padStart(2,"0"));$("timerRing").style.setProperty("--progress",(r/(data.timer.duration*60)*100)+"%");$("timerRing").style.setProperty("--timer-angle",(r/(data.timer.duration*60)*360)+"deg");$("timerCaption").textContent=tr(r===0?"Complete":data.timer.end!==null?"Stay focused":"Focus time");$("timerToggle").textContent=data.timer.end!==null?"Ⅱ "+tr("Pause"):r===0?"↻ "+tr("Restart"):"▶ "+tr("Start");if($("timerDuration").value!==String(data.timer.duration))$("timerDuration").value=String(data.timer.duration);}
+ lastTimerSecond=r;$("timerDisplay").textContent=numeral(String(Math.floor(r/60)).padStart(2,"0")+":"+String(r%60).padStart(2,"0"));$("timerRing").style.setProperty("--progress",(r/(data.timer.duration*60)*100)+"%");$("timerRing").style.setProperty("--timer-angle",(r/(data.timer.duration*60)*360)+"deg");$("timerCaption").textContent=tr(r===0?"Complete":data.timer.end!==null?"Stay focused":"Focus time");$("timerToggle").textContent=data.timer.end!==null?"Ⅱ "+tr("Pause"):r===0?"↻ "+tr("Restart"):"▶ "+tr("Start");if($("timerDuration").value!==String(data.timer.duration))$("timerDuration").value=String(data.timer.duration);}
  $("timerToggle").onclick=()=>{mutate(next=>{const t=next.timer,r=t.end!==null?Math.min(t.duration*60,Math.max(0,Math.ceil((t.end-Date.now())/1000))):t.remaining;if(t.end!==null){t.remaining=r;t.end=null;}else{t.remaining=r||t.duration*60;t.end=Date.now()+t.remaining*1000;}});renderTimer();};
  $("timerReset").onclick=()=>{mutate(next=>{next.timer.end=null;next.timer.remaining=next.timer.duration*60;});renderTimer();};
  $("timerDuration").onchange=()=>{const duration=Number($("timerDuration").value);mutate(next=>{next.timer={duration,remaining:duration*60,end:null};});renderTimer();};
@@ -41,7 +41,7 @@
  window.addEventListener("storage",e=>{if(e.key===key||e.key===null)refreshWidgets();});
  document.addEventListener("mek-data-restored",()=>{noteUnsaved=false;refreshWidgets();});
  document.addEventListener("mek-language",()=>{renderTasks();renderNote();renderTimer();clocks();});
- renderTasks();renderNote();renderTimer();clocks();setInterval(()=>{if(!document.hidden)renderTimer();},1000);setInterval(()=>{if(!document.hidden)clocks();},10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshWidgets();clocks();}});
+ renderTasks();renderNote();renderTimer();clocks();setInterval(()=>{if(!document.hidden&&data.timer.end!==null&&remaining()!==lastTimerSecond)renderTimer();},200);setInterval(()=>{if(!document.hidden)clocks();},10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshWidgets();clocks();}});
 })();
 
 
