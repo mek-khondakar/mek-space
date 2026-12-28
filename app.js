@@ -48,8 +48,8 @@ const defaults = [
 const iconShapes=[["rounded","Rounded square"],["circle","Circle"],["hexagon","Hexagon"],["triangle","Triangle"]];
 const isShape=value=>iconShapes.some(([id])=>id===value);
 const defaultIconShapes=(list=categories)=>Object.fromEntries(list.map(c=>[c.id,"rounded"]));
-const widgetNames={weather:"Weather",tasks:"Tasks",focus:"Focus session",notes:"Quick notes",calendar:"Calendar",world:"World clock",daylight:"Daylight",moon:"Moon phase",countdown:"Countdown journey",activity:"Task activity",phrases:"Phrase of the moment",dice:"Quick dice",reminders:"Reminders"};
-const defaultSettings={name:"",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),widgetVersion:3,wallpaper:"",iconShapes:defaultIconShapes(),...MekStudio.settings({},Object.keys(widgetNames))};
+const widgetNames={weather:"Weather",audio:"Audio Orbit",tasks:"Tasks",focus:"Focus session",notes:"Quick notes",calendar:"Calendar",world:"World clock",daylight:"Daylight",moon:"Moon phase",countdown:"Countdown journey",activity:"Task activity",phrases:"Phrase of the moment",dice:"Quick dice",reminders:"Reminders"};
+const defaultSettings={name:"",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),widgetVersion:4,wallpaper:"",iconShapes:defaultIconShapes(),...MekStudio.settings({},Object.keys(widgetNames))};
 const groupIcons={all:"▦",ai:"✦",daily:"⌂",dev:"‹/›",study:"✎",social:"♫",personal:"◉"};
 const groupColors={all:"#747fba",daily:"#4daaa1",ai:"#9264cf",dev:"#5e91d4",study:"#d1985b",social:"#cb719e",personal:"#5caa7e"};
 
@@ -78,7 +78,7 @@ function sanitize(data){
  for(const [prop,allowed] of Object.entries({theme:["dark","light","ocean","system"],clockFormat:["12","24"],openMode:["same","new"],engine:["google","bing","duckduckgo"]}))if(allowed.includes(d[prop]))settings[prop]=d[prop];
  settings.language=d.language==="bn"?"bn":"en";
  settings.showSeconds=typeof d.showSeconds==="boolean"?d.showSeconds:true;
- if(Array.isArray(d.widgets)){const added=["daylight","moon","countdown","activity","phrases","dice"];settings.widgets=Object.keys(widgetNames).filter(w=>d.widgets.includes(w)||((d.widgetVersion??0)<2&&added.includes(w))||w==="weather"&&d.language===undefined||w==="reminders"&&d.widgetVersion!==3);}
+ if(Array.isArray(d.widgets)){const added=["daylight","moon","countdown","activity","phrases","dice"];settings.widgets=Object.keys(widgetNames).filter(w=>d.widgets.includes(w)||((d.widgetVersion??0)<2&&added.includes(w))||w==="weather"&&d.language===undefined||w==="reminders"&&(d.widgetVersion??0)<3||w==="audio"&&(d.widgetVersion??0)<4);}
  if(typeof d.wallpaper==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.wallpaper)&&d.wallpaper.length<=2800000)settings.wallpaper=d.wallpaper;
  return {shortcuts,settings};
 }

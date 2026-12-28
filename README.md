@@ -91,7 +91,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 4.1.0. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
+Version 4.2.0. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
 
 ---
 
@@ -123,3 +123,9 @@ QA: `node --test tests/*.test.cjs`; `tests/features.html`, `tests/responsive.htm
 ## v4.1.0 — MEK Audio Orbit
 
 An automatically appearing, theme-aware Now Playing card for audible Chrome tabs, with an animated organic orb and circular sound bars, open-source-tab and dismiss controls. Settings → Now playing enables/disables the card and provides a silent animation preview. Optional tab-title permission lets the card display the source tab's title; the permission can be removed in settings. No audio is captured, recorded or transmitted, and no titles are persisted. Bars are decorative, not audio amplitude measurements. The installed extension detects Chrome tab audio only (not operating-system audio or native music apps); GitHub Pages supports the silent preview only.
+
+## v4.2.0 — Persistent Audio Orbit and ambient sound
+
+Audio Orbit now appears directly in the widget grid beside Weather by default, even with no media playing. It respects the dashboard theme, widget visibility, layout and reduced-motion preferences. Chrome-tab audio continues to trigger an illustrative animation without capturing that tab's audio.
+
+Click **Enable microphone** on the card to request explicit browser permission and visualize real local sound levels with a Web Audio analyser. No audio is recorded, saved, transmitted, transcribed or played back. Microphone access is off by default and is never automatically restarted, not even after a reload. A visible Mic on badge and Stop microphone control indicate live access. Microphone tracks and audio context are released when the dashboard is hidden, the card is hidden, battery saver is enabled, the page closes, or permission is revoked. Native system audio is not directly captured; a microphone can react to sound reaching it.

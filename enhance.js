@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
  const root=document.documentElement,atmosphere=$("weatherAtmosphere"),fields=["clockFont","background","weatherEffects","layout","iconSize","iconSpacing","motionSpeed","batterySaver","accent","glassOpacity","showAudioPopup"];
- const presets={minimal:["weather","tasks","focus"],standard:Object.keys(widgetNames),productivity:["tasks","focus","notes","calendar","reminders","weather","countdown","activity","world"]};
+ const presets={minimal:["weather","audio","tasks","focus"],standard:Object.keys(widgetNames),productivity:["tasks","focus","notes","calendar","reminders","weather","countdown","activity","world","audio"]};
  const isExtension=!!(globalThis.chrome?.runtime?.id&&chrome.storage?.sync);
  let editingReminder=null,arranging=false,dragged=null,activeEffect="",lastDue=new Set();
  const val=id=>$(id).type==="checkbox"?$(id).checked:$(id).type==="range"?Number($(id).value):$(id).value;

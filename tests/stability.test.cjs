@@ -46,7 +46,7 @@ test("new install uses neutral greeting and general profile links; saved names a
  const script=src("app.js");const begin=script.indexOf("const baseCategories"),end=script.indexOf("let state=");
  const sandbox={MekStudio:require("../studio.js"),crypto:require("node:crypto").webcrypto,URL,console};vm.createContext(sandbox);vm.runInContext(script.slice(begin,end)+"\nthis.result={defaults,defaultSettings,sanitize};",sandbox);
  const {defaults,defaultSettings,sanitize}=sandbox.result;assert.equal(defaultSettings.name,"");assert.equal(defaults.length,34);assert(!defaults.some(s=>/mek-khondakar|mek-emran/.test(s.url)));
- assert.equal(sanitize({shortcuts:defaults,settings:{name:"Emran"}}).settings.name,"Emran");assert.equal(sanitize({shortcuts:defaults,settings:{name:""}}).settings.name,"");
+ assert.equal(sanitize({shortcuts:defaults,settings:{name:"Emran"}}).settings.name,"Emran");assert.equal(sanitize({shortcuts:defaults,settings:{name:""}}).settings.name,"");assert.ok(sanitize({shortcuts:defaults,settings:{widgetVersion:3,widgets:["weather"]}}).settings.widgets.includes("audio"));assert.ok(!sanitize({shortcuts:defaults,settings:{widgetVersion:4,widgets:["weather"]}}).settings.widgets.includes("audio"));
 });
 test("category navigation clears its old search only on category change",()=>{
  const snippet=src("app.js").match(/b\.onclick=\(\)=>\{if\(active!==c\.id\)[^\n]+?\};/)[0];const input={value:"gmail"};const ctx={b:{},c:{id:"ai"},active:"daily",$:()=>input,render:()=>{},glassPop:()=>{},icon:{}};
@@ -55,11 +55,11 @@ test("category navigation clears its old search only on category change",()=>{
 test("all translated static HTML labels are defined and scripts load in order",()=>{
  const html=src("index.html"),i18n=src("i18n.js");const ctx={};vm.createContext(ctx);vm.runInContext(i18n+"\nthis.dictionary=bn;",ctx);
  for(const [,key] of html.matchAll(/\bdata-i18n(?:-placeholder|-aria-label|-title)?="([^"]+)"/g)){if(key.startsWith("https://"))continue;assert.ok(ctx.dictionary[key],"Missing "+key);}
- const scripts=[...html.matchAll(/<script src="([^"?]+)\?v=4\.1\.0"/g)].map(m=>m[1]);assert.deepEqual(scripts,["i18n.js","data.js","studio.js","app.js","widgets.js","calendar.js","weather.js","lunar-renderer.js","motion.js","enhance.js","audio.js"]);for(const x of scripts)assert.ok(fs.existsSync(path.join(root,x)));
+ const scripts=[...html.matchAll(/<script src="([^"?]+)\?v=4\.2\.0"/g)].map(m=>m[1]);assert.deepEqual(scripts,["i18n.js","data.js","studio.js","app.js","widgets.js","calendar.js","weather.js","lunar-renderer.js","motion.js","enhance.js","audio.js"]);for(const x of scripts)assert.ok(fs.existsSync(path.join(root,x)));
 });
 test("all widget modules refresh in the current tab after full import",()=>{
  for(const file of ["widgets.js","calendar.js","weather.js","motion.js"])assert.match(src(file),/addEventListener\("mek-data-restored"/);
 });
 test("manifest and every declared icon exist",()=>{
- const m=JSON.parse(src("manifest.json"));assert.equal(m.version,"4.1.0");assert.equal(m.manifest_version,3);assert.ok(fs.existsSync(path.join(root,m.chrome_url_overrides.newtab)));for(const icon of Object.values(m.icons))assert.ok(fs.existsSync(path.join(root,icon)));
+ const m=JSON.parse(src("manifest.json"));assert.equal(m.version,"4.2.0");assert.equal(m.manifest_version,3);assert.ok(fs.existsSync(path.join(root,m.chrome_url_overrides.newtab)));for(const icon of Object.values(m.icons))assert.ok(fs.existsSync(path.join(root,icon)));
 });
