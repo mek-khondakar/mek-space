@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const root=document.documentElement,atmosphere=$("weatherAtmosphere"),fields=["clockFont","background","weatherEffects","layout","iconSize","iconSpacing","motionSpeed","batterySaver","accent","glassOpacity"];
+ const root=document.documentElement,atmosphere=$("weatherAtmosphere"),fields=["clockFont","background","weatherEffects","layout","iconSize","iconSpacing","motionSpeed","batterySaver","accent","glassOpacity","showAudioPopup"];
  const presets={minimal:["weather","tasks","focus"],standard:Object.keys(widgetNames),productivity:["tasks","focus","notes","calendar","reminders","weather","countdown","activity","world"]};
  const isExtension=!!(globalThis.chrome?.runtime?.id&&chrome.storage?.sync);
  let editingReminder=null,arranging=false,dragged=null,activeEffect="",lastDue=new Set();

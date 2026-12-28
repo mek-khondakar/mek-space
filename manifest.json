@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MEK New Tab",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "A bilingual personal new tab with original website icons, live weather and productivity tools.",
   "chrome_url_overrides": {
     "newtab": "index.html"
@@ -22,7 +22,8 @@
   ],
   "optional_permissions": [
     "bookmarks",
-    "notifications"
+    "notifications",
+    "tabs"
   ],
   "background": {
     "service_worker": "background.js"

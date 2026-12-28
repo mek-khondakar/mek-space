@@ -91,7 +91,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 3.8.3. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
+Version 4.1.0. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
 
 ---
 
@@ -119,3 +119,7 @@ Lunar color and elevation maps adapted from [NASA Scientific Visualization Studi
 - First-run setup can be skipped or reopened from Settings. No existing user data is cleared by the upgrade.
 
 QA: `node --test tests/*.test.cjs`; `tests/features.html`, `tests/responsive.html`, `tests/lunar.html`.
+
+## v4.1.0 — MEK Audio Orbit
+
+An automatically appearing, theme-aware Now Playing card for audible Chrome tabs, with an animated organic orb and circular sound bars, open-source-tab and dismiss controls. Settings → Now playing enables/disables the card and provides a silent animation preview. Optional tab-title permission lets the card display the source tab's title; the permission can be removed in settings. No audio is captured, recorded or transmitted, and no titles are persisted. Bars are decorative, not audio amplitude measurements. The installed extension detects Chrome tab audio only (not operating-system audio or native music apps); GitHub Pages supports the silent preview only.
