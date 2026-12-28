@@ -17,10 +17,10 @@
   const gear=rect(get("settingsBtn")),gearFits=gear.right<=client+1&&gear.left>=-1&&gear.bottom<=win.innerHeight+1;
   const logo=d.querySelector(".brand-monogram"),logoStyle=win.getComputedStyle(logo),logoOK=logoStyle.maskImage!=="none"&&rect(logo).width>0;
   const mainOK=outerFits&&headerFits&&gearFits&&overflowing.length===0&&logoOK;
-  get("settingsBtn").click();await frameWait(400);const drawer=get("settingsDialog"),box=rect(drawer),body=d.querySelector(".settings-drawer-body");
+  const drawer=get("settingsDialog");get("settingsBtn").click();await frameWait(100);await Promise.race([Promise.allSettled(drawer.getAnimations().map(a=>a.finished)),frameWait(2200)]);await frameWait(100);const box=rect(drawer),body=d.querySelector(".settings-drawer-body");
   const settingsOK=drawer.open&&box.left>=-1&&box.right<=client+1&&box.bottom<=win.innerHeight+1&&body.scrollWidth<=body.clientWidth+2;
-  drawer.close();await frameWait(60);
-  const notes=[...(!outerFits?["horizontal overflow "+(root.scrollWidth-client)+"px"]:[]),...(!headerFits?["header overlap"]:[]),...(!gearFits?["gear outside viewport"]:[]),...(!logoOK?["logo missing"]:[]),...overflowing.map(x=>x+" overflow"),...(!settingsOK?["drawer overflow"]:[])];
+  const drawerWasOpen=drawer.open,bodyScroll=body.scrollWidth,bodyClient=body.clientWidth;drawer.close();await frameWait(60);
+  const notes=[...(!outerFits?["horizontal overflow "+(root.scrollWidth-client)+"px"]:[]),...(!headerFits?["header overlap"]:[]),...(!gearFits?["gear outside viewport"]:[]),...(!logoOK?["logo missing"]:[]),...overflowing.map(x=>x+" overflow"),...(!settingsOK?["drawer open="+drawerWasOpen+", x="+Math.round(box.left)+"…"+Math.round(box.right)+"/"+client+", bottom="+Math.round(box.bottom)+"/"+win.innerHeight+", content="+bodyScroll+"/"+bodyClient]:[])];
   return {mainOK,settingsOK,cols,notes,client};
  }
  async function run(){if(running)return;running=true;$("run").disabled=true;$("results").replaceChildren();let passed=0;
