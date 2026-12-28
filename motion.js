@@ -158,7 +158,7 @@
   $("diceRoll").onclick=$("diceButton").onclick=roll;
   document.addEventListener("mek-weather-update",()=>{solar();moonWeather();});document.addEventListener("mek-task-update",activity);
   document.addEventListener("mek-language",()=>{solar();moon();renderJourney();activity();renderPhrase(false);showDice(dice);});
-  function refreshMotion(){readJourney();renderJourney();try{phraseSelect.value=MekData.phrase(localStorage.getItem(MekData.keys.phrase))||"en";}catch{phraseSelect.value="en";}renderPhrase(false);}
+  function refreshMotion(){readJourney();renderJourney();try{phraseSelect.value=MekData.phrase(localStorage.getItem(MekData.keys.phrase))||"bn";}catch{phraseSelect.value="bn";}renderPhrase(false);}
   window.addEventListener("storage",e=>{if(e.key===journeyKey||e.key===MekData.keys.phrase||e.key===null)refreshMotion();});
   document.addEventListener("mek-data-restored",refreshMotion);
   solar();moon();renderJourney();activity();renderPhrase();showDice(dice);

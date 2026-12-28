@@ -1,12 +1,12 @@
 "use strict";
 (() => {
- const sizes=[[320,568],[390,844],[600,800],[768,1024],[844,390],[1024,768],[1440,900],[1920,1080]];
+ const sizes=[[280,653],[320,568],[360,800],[390,844],[600,800],[768,1024],[820,1180],[844,390],[1024,768],[1280,720],[1440,900],[1920,1080],[2560,1440]];
  const $=id=>document.getElementById(id), frameWait=ms=>new Promise(r=>setTimeout(r,ms));
  let running=false;
  const add=(row,value,ok)=>{let cell=document.createElement("td");cell.textContent=value;if(ok!==undefined)cell.className=ok?"pass":"fail";row.append(cell);};
  async function test(w,h){
   const frame=document.createElement("iframe");frame.width=w;frame.height=h;frame.title=w+" × "+h+" sample";const ready=new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error("Dashboard frame timed out")),18000);frame.onload=()=>{clearTimeout(timeout);resolve();};});
-  frame.src="../index.html?qa=3.8.1";$("preview").replaceChildren(frame);$("previewSize").textContent="Current frame: "+w+" × "+h;await ready;frame.scrollIntoView({block:"nearest"});
+  frame.src="../index.html?qa=3.8.2";$("preview").replaceChildren(frame);$("previewSize").textContent="Current frame: "+w+" × "+h;await ready;frame.scrollIntoView({block:"nearest"});
   const d=frame.contentDocument,win=frame.contentWindow;await d.fonts.ready;await frameWait(180);
   const root=d.documentElement,client=root.clientWidth,get=id=>d.getElementById(id),rect=e=>e.getBoundingClientRect();
   if(!get("clock").textContent.includes(":")||get("clock").textContent==="--:--")throw Error("Dashboard failed to initialize");

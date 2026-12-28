@@ -340,11 +340,14 @@ $("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;
 
 $("engine").value=state.settings.engine;
 $("engine").onchange=()=>{state.settings.engine=$("engine").value;save();};
-$("searchForm").onsubmit=e=>{e.preventDefault();const query=$("webSearch").value.trim();if(!query)return;let target;
+function buildSearchTarget(raw,engine){
+ const query=raw.trim();if(!query)return null;let target;
  if(/^https?:\/\//i.test(query)||/^(?:localhost|[a-z\d-]+(?:\.[a-z\d-]+)+)(?::\d+)?(?:[/?#]\S*)?$/i.test(query)){try{target=validUrl(query);}catch{}}
- if(!target){const engines={google:"https://www.google.com/search?q=",bing:"https://www.bing.com/search?q=",duckduckgo:"https://duckduckgo.com/?q="};target=engines[state.settings.engine]+encodeURIComponent(query);}
- location.assign(target);
-};
+ if(!target){const engines={google:"https://www.google.com/search?q=",bing:"https://www.bing.com/search?q=",duckduckgo:"https://duckduckgo.com/?q="};target=(engines[engine]||engines.google)+encodeURIComponent(query);}
+ return target;
+}
+$("searchForm").onsubmit=e=>{e.preventDefault();const target=buildSearchTarget($("webSearch").value,state.settings.engine);if(target)location.assign(target);};
+
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)&&!document.querySelector("dialog[open]")){e.preventDefault();$("webSearch").focus();}});
 window.addEventListener("storage",e=>{
  if(e.key!==key||!e.newValue)return;
