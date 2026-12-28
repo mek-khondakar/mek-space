@@ -6,7 +6,7 @@
  const add=(row,value,ok)=>{let cell=document.createElement("td");cell.textContent=value;if(ok!==undefined)cell.className=ok?"pass":"fail";row.append(cell);};
  async function test(w,h){
   const frame=document.createElement("iframe");frame.width=w;frame.height=h;frame.title=w+" × "+h+" sample";const ready=new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error("Dashboard frame timed out")),18000);frame.onload=()=>{clearTimeout(timeout);resolve();};});
-  frame.src="../index.html?qa=3.7.0";$("preview").replaceChildren(frame);$("previewSize").textContent="Current frame: "+w+" × "+h;await ready;frame.scrollIntoView({block:"nearest"});
+  frame.src="../index.html?qa=3.8.0";$("preview").replaceChildren(frame);$("previewSize").textContent="Current frame: "+w+" × "+h;await ready;frame.scrollIntoView({block:"nearest"});
   const d=frame.contentDocument,win=frame.contentWindow;await d.fonts.ready;await frameWait(180);
   const root=d.documentElement,client=root.clientWidth,get=id=>d.getElementById(id),rect=e=>e.getBoundingClientRect();
   if(!get("clock").textContent.includes(":")||get("clock").textContent==="--:--")throw Error("Dashboard failed to initialize");
@@ -57,15 +57,34 @@
    categories.find(b=>b.dataset.category==="daily")?.click();
    d.querySelectorAll("#sections .app-icon,#sections .app-text").forEach(e=>e.getAnimations().forEach(a=>{try{a.finish();}catch{}}));
   }
+  // The bundled texture must load, without a remote request or a tainted canvas.
+  for(let i=0;i<30&&get("moonDisc").dataset.surface!=="nasa-lro";i++)await frameWait(100);
+  const moon=get("moonDisc"),explore=get("moonExplore"),orbit=get("moonOrbit");
+  let lunarOK=moon.dataset.surface==="nasa-lro"&&!explore.disabled;
+  if(lunarOK){
+   const pixel=moon.getContext("2d").getImageData(Math.floor(moon.width/2),Math.floor(moon.height/2),1,1).data;
+   lunarOK=pixel[3]===255&&moon.getBoundingClientRect().width<=orbit.clientWidth+1;
+  }
+  if(w===1440&&lunarOK){
+   const snapshot=win.mekWeatherSnapshot;
+   try{
+    const simulate=code=>{win.mekWeatherSnapshot=()=>({fetchedAt:Date.now(),data:{current:{weather_code:code,is_day:0}}});d.dispatchEvent(new win.Event("mek-weather-update"));};
+    simulate(0);lunarOK&&=orbit.style.getPropertyValue("--moon-haze")==="0";
+    simulate(3);lunarOK&&=Number(orbit.style.getPropertyValue("--moon-haze"))>.5;
+    explore.click();lunarOK&&=explore.getAttribute("aria-pressed")==="true"&&orbit.style.getPropertyValue("--moon-haze")==="0";
+    if(reduced){for(let i=0;i<7;i++)explore.click();}else explore.click();
+    lunarOK&&=explore.getAttribute("aria-pressed")==="false";
+   }finally{win.mekWeatherSnapshot=snapshot;d.dispatchEvent(new win.Event("mek-weather-update"));}
+  }
   const drawer=get("settingsDialog");get("settingsBtn").click();await frameWait(100);drawer.getAnimations().forEach(a=>{try{a.finish();}catch{}});await frameWait(160);const box=rect(drawer),body=d.querySelector(".settings-drawer-body");
   const drawerClient=root.clientWidth,settingsOK=drawer.open&&box.left>=-1&&box.right<=drawerClient+1&&box.bottom<=win.innerHeight+1&&body.scrollWidth<=body.clientWidth+2;
   const drawerWasOpen=drawer.open,bodyScroll=body.scrollWidth,bodyClient=body.clientWidth;drawer.close();await frameWait(60);
-  const notes=[...(!flightsOK?["icon flight origin or stagger failed"]:[]),...(!controlsOK?["language or offline header failed"]:[]),...(!outerFits?["horizontal overflow "+(root.scrollWidth-client)+"px"]:[]),...(!headerFits?["header overlap"]:[]),...(!gearFits?["gear outside viewport"]:[]),...(!logoOK?["logo missing"]:[]),...overflowing.map(x=>x+" overflow"),...(!settingsOK?["drawer open="+drawerWasOpen+", x="+Math.round(box.left)+"…"+Math.round(box.right)+"/"+drawerClient+", bottom="+Math.round(box.bottom)+"/"+win.innerHeight+", content="+bodyScroll+"/"+bodyClient]:[])];
-  return {mainOK:mainOK&&flightsOK&&controlsOK,settingsOK,cols,notes,client};
+  const notes=[...(!lunarOK?["lunar texture or weather/rotation controls failed"]:[]),...(!flightsOK?["icon flight origin or stagger failed"]:[]),...(!controlsOK?["language or offline header failed"]:[]),...(!outerFits?["horizontal overflow "+(root.scrollWidth-client)+"px"]:[]),...(!headerFits?["header overlap"]:[]),...(!gearFits?["gear outside viewport"]:[]),...(!logoOK?["logo missing"]:[]),...overflowing.map(x=>x+" overflow"),...(!settingsOK?["drawer open="+drawerWasOpen+", x="+Math.round(box.left)+"…"+Math.round(box.right)+"/"+drawerClient+", bottom="+Math.round(box.bottom)+"/"+win.innerHeight+", content="+bodyScroll+"/"+bodyClient]:[])];
+  return {mainOK:mainOK&&flightsOK&&controlsOK&&lunarOK,settingsOK,cols,notes,client};
  }
  async function run(){if(running)return;running=true;$("run").disabled=true;$("results").replaceChildren();let passed=0;
  for(const [w,h] of sizes){$("status").textContent="Checking "+w+" × "+h+"…";const row=document.createElement("tr");$("results").append(row);add(row,w+" × "+h);
-  try{const result=await test(w,h);add(row,result.mainOK?"PASS":"FAIL",result.mainOK);add(row,result.settingsOK?"PASS":"FAIL",result.settingsOK);add(row,result.cols+" columns");add(row,result.notes.join("; ")||"Layout, icon flights, language and offline controls passed");if(result.mainOK&&result.settingsOK)passed++;}
+  try{const result=await test(w,h);add(row,result.mainOK?"PASS":"FAIL",result.mainOK);add(row,result.settingsOK?"PASS":"FAIL",result.settingsOK);add(row,result.cols+" columns");add(row,result.notes.join("; ")||"Layout, motion, header and lunar texture passed");if(result.mainOK&&result.settingsOK)passed++;}
   catch(e){add(row,"ERROR",false);add(row,"—");add(row,"—");add(row,e.message);}
  }$("status").textContent=passed+" of "+sizes.length+" viewport checks passed";$("run").disabled=false;running=false;}
  $("run").onclick=run;run();

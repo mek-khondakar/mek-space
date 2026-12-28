@@ -20,7 +20,7 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 - **Bilingual interface** — switch between English and বাংলা, including localized dates and clock numerals, with an rounded sliding glass language selector.
 - **Live weather** — current conditions, feels-like temperature, humidity, wind, sunrise and sunset from Open-Meteo. Select a city; updates run every 15 minutes while the tab is open.
 - **Productivity widgets** — tasks, focus timer, quick notes, animated week/month calendar with local events and world clock.
-- **Motion widgets (v3.6)** — daylight arc using the selected city’s sunrise and sunset, approximate lunar phase with a cratered procedural lunar disc, goal countdown with moving milestone marker and reset, seven-day local task activity, multilingual animated phrasebook with optional device speech, and a rollable dice. The focus ring and real weather temperature range have motion feedback. The header shows a compact Offline badge only when the browser reports a disconnected network; normal Chrome controls handle full screen and zoom. Enable/disable each card in Settings → Widgets. No fabricated flight, health, market, delivery or payment feeds.
+- **Motion widgets (v3.6)** — daylight arc using the selected city’s sunrise and sunset, approximate lunar phase with NASA LRO global surface imagery, elevation-derived relief, slow illustrative motion and optional 360° exploration, goal countdown with moving milestone marker and reset, seven-day local task activity, multilingual animated phrasebook with optional device speech, and a rollable dice. The focus ring and real weather temperature range have motion feedback. The header shows a compact Offline badge only when the browser reports a disconnected network; normal Chrome controls handle full screen and zoom. Enable/disable each card in Settings → Widgets. No fabricated flight, health, market, delivery or payment feeds.
 - **Personalization** — a searchable right-side settings drawer with themes, custom wallpaper, widget visibility and settings backup. The gear is always accessible from the bottom-right corner.
 - **Responsive layout** — adaptive phone, tablet and desktop layouts, touch-friendly controls and a full-width settings drawer on narrow phones; respects reduced-motion preferences.
 - **Privacy-friendly** — no account registration or tracking; settings and calendar events are stored locally.
@@ -58,7 +58,7 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 
 ## Privacy
 
-App edits and category/app shape selections are saved locally immediately and included in settings/shortcuts backups. Older backups default to rounded-square icons. Countdown goals and task completion history are stored in this browser. The moon uses an approximate mean lunar cycle, and the daylight curve is an illustration rather than an astronomical position. Phrasebook translations are bundled examples, not machine translation; the translate link opens Google Translate. Speech availability depends on device voices. Calendar events stay in this browser; they are not synchronized with Google Calendar, do not send notifications, and are not included in the shortcuts/settings export. Click a date, then + to add an event; click an event to edit or delete it. The calendar starts in Week view and supports Month view.
+App edits and category/app shape selections are saved locally immediately and included in settings/shortcuts backups. Older backups default to rounded-square icons. Countdown goals and task completion history are stored in this browser. The moon uses an approximate mean lunar cycle, with a bundled NASA SVS/LRO color and elevation map projected onto a sphere. Local weather adds separate illustrative clouds; weather does not determine the Moon's phase. The standard view keeps the Earth-facing side with a subtle illustrative wobble; Explore 360° is a simulation, not a live telescope feed. The daylight curve is an illustration rather than an astronomical position. Phrasebook translations are bundled examples, not machine translation; the translate link opens Google Translate. Speech availability depends on device voices. Calendar events stay in this browser; they are not synchronized with Google Calendar, do not send notifications, and are not included in the shortcuts/settings export. Click a date, then + to add an event; click an event to edit or delete it. The calendar starts in Week view and supports Month view.
 
 Weather and city searches use [Open-Meteo](https://open-meteo.com/). The extension requests host access only to those APIs; it does not use GPS or collect personal account data. The 34 default site icons are bundled locally. New public shortcuts may use Google's favicon service for their domain; private and local hostnames use initials instead.
 
@@ -76,6 +76,8 @@ weather.js          Live weather and city search
 widgets.js          Tasks, timer, notes and clocks
 calendar.js         Animated week/month calendar and local event planner
 motion.js           Daylight, moon, countdown, activity, phrases and dice
+lunar-renderer.js   Local NASA texture projection and phase shading
+assets/             Lunar color and elevation maps; see attribution below
 brand-logo.png      Original user-provided transparent monogram
 tests/responsive.html  Viewport layout checks for the web dashboard
 logos/              Bundled website icons
@@ -97,3 +99,7 @@ Created for **[MD. Emran Khondakar](https://github.com/mek-khondakar)**.
 </div>
 
 
+
+## Lunar imagery credit
+
+Lunar color and elevation maps adapted from [NASA Scientific Visualization Studio — CGI Moon Kit](https://science.nasa.gov/svs/cgi-moon-kit/) (Ernie Wright; NASA/LRO, LROC and LOLA instrument teams). Bundled JPEG previews of the official maps are used for the local 3D-style visualization, with approximate shading and elevation relief. See [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). NASA does not endorse this project.

@@ -23,7 +23,7 @@
   // Mean synodic month, not a source of exact astronomical observation times.
   const lunarEpoch=Date.UTC(2000,0,6,18,14),lunarPeriod=29.530588853*86400000;
   const phases=["New moon","Waxing crescent","First quarter","Waxing gibbous","Full moon","Waning gibbous","Last quarter","Waning crescent"];
-  let lastMoon=-1, lunarTerrain=null;
+  let lastMoon=-1, lunarTerrain=null, phaseAngle=0, moonRotation=0, exploring=false, moonVisible=true, moonRAF=0, lastDraw=0, lastTimestamp=0;
   const hash=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
   const smooth=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
   function noise(x,y){const ix=Math.floor(x),iy=Math.floor(y),tx=smooth(x-ix),ty=smooth(y-iy);return mix(mix(hash(ix,iy),hash(ix+1,iy),tx),mix(hash(ix,iy+1),hash(ix+1,iy+1),tx),ty);}
@@ -42,15 +42,73 @@
       tiles.push({nx,z,albedo:clamp(albedo,.22,.94),alpha:Math.round(255*clamp((1-Math.sqrt(q))*r+.5))});
     }return tiles;
   }
+  const moonCanvas=$("moonDisc"),moonOrbit=$("moonOrbit"),moonExplore=$("moonExplore");
+  let renderer=null;moonCanvas.dataset.surface="illustration";
+  if(window.MekLunarRenderer){
+   renderer=window.MekLunarRenderer.globe(moonCanvas,()=>{ $("moonSource").hidden=false;moonExplore.disabled=false;drawMoon(true);startMoon(); });
+   renderer.ready.then(ok=>{if(!ok){moonExplore.disabled=true;updateMoonControls();}});
+  }
+  moonExplore.disabled=true;
+  function updateMoonControls(){
+   moonExplore.setAttribute("aria-pressed",String(exploring));
+   moonExplore.textContent=tr(reduced.matches?"Rotate 45°":exploring?"Return to Moon":"Explore 360°");
+   $("moonViewLabel").textContent=tr(exploring?"Illustrative 360° view":"Earth-facing view");
+   if(renderer?.failed)$("moonViewLabel").textContent=tr("Illustrative surface");
+  }
+  function moonWeather(){
+   const cache=window.mekWeatherSnapshot?.(),c=cache?.data?.current;
+   const code=c?.weather_code,age=Date.now()-(cache?.fetchedAt||0),known=Number.isFinite(code)&&age<60*60*1000;
+   let condition="Weather unavailable",haze=0;
+   if(known){
+    if(code===0){condition="Clear sky";haze=0;}
+    else if(code===1){condition="Mainly clear";haze=.07;}
+    else if(code===2){condition="Partly cloudy";haze=.34;}
+    else if(code===3){condition="Overcast";haze=.7;}
+    else if([45,48].includes(code)){condition="Fog";haze=.72;}
+    else if([51,53,55,56,57].includes(code)){condition="Drizzle";haze=.55;}
+    else if([61,63,65,66,67,80,81,82].includes(code)){condition="Rain";haze=.7;}
+    else if([71,73,75,77,85,86].includes(code)){condition="Snow";haze=.65;}
+    else if([95,96,99].includes(code)){condition="Thunderstorm";haze=.8;}
+   }
+   moonOrbit.style.setProperty("--moon-haze",String(exploring?0:haze));
+   const cached=known&&(age>20*60*1000||navigator.onLine===false);
+   $("moonSky").textContent=tr(condition)+(known&&c.is_day===1?" · "+tr("Daylight"):"")+(cached?" · "+tr("Cached"):"");
+  }
+  function drawMoon(force=false){
+   if(renderer?.available){renderer.draw(phaseAngle,moonRotation);return;}
+   const key=Math.round(phaseAngle*3600);if(!force&&key===lastMoon)return;
+   const canvas=moonCanvas,ctx=canvas.getContext("2d");if(!ctx)return;lastMoon=key;
+   const w=canvas.width,h=canvas.height,img=ctx.createImageData(w,h);if(!lunarTerrain||lunarTerrain.length!==w*h)lunarTerrain=surface(w,h);
+   const sx=Math.sin(phaseAngle),sz=-Math.cos(phaseAngle);
+   for(let k=0;k<lunarTerrain.length;k++){const t=lunarTerrain[k];if(!t)continue;const sun=Math.max(0,t.nx*sx+t.z*sz),ambient=.065+.035*t.z;const shade=clamp(t.albedo*(ambient+1.15*Math.pow(sun,.36))*(.82+.18*t.z));const i=k*4;img.data[i]=Math.round(255*shade);img.data[i+1]=Math.round(249*shade);img.data[i+2]=Math.round(239*shade+8*(1-sun));img.data[i+3]=t.alpha;}
+   ctx.putImageData(img,0,0);
+  }
+  function stopMoon(){if(moonRAF)cancelAnimationFrame(moonRAF);moonRAF=0;lastTimestamp=0;}
+  function moonFrame(t){
+   moonRAF=0;
+   if(document.hidden||!moonVisible||reduced.matches||!renderer?.available)return;
+   const delta=lastTimestamp?Math.min(150,t-lastTimestamp):0;lastTimestamp=t;
+   if(exploring)moonRotation=(moonRotation+delta*Math.PI*2/80000)%(2*Math.PI);
+   else moonRotation=.055*Math.sin(t/12000);
+   if(t-lastDraw>90){lastDraw=t;drawMoon();}
+   startMoon();
+  }
+  function startMoon(){if(!moonRAF&&!document.hidden&&moonVisible&&!reduced.matches&&renderer?.available)moonRAF=requestAnimationFrame(moonFrame);}
+  moonExplore.onclick=()=>{
+   if(!renderer?.available)return;
+   if(reduced.matches){moonRotation=(moonRotation+Math.PI/4)%(Math.PI*2);exploring=moonRotation>.001&&moonRotation<Math.PI*2-.001;if(!exploring)moonRotation=0;}
+   else{exploring=!exploring;if(!exploring)moonRotation=0;}
+   updateMoonControls();moonWeather();drawMoon(true);startMoon();
+  };
+  if(typeof IntersectionObserver==="function"){
+   const observer=new IntersectionObserver(entries=>{moonVisible=entries.some(e=>e.isIntersecting);if(moonVisible){drawMoon(true);startMoon();}else stopMoon();},{rootMargin:"60px"});
+   observer.observe(moonOrbit);
+  }
+  reduced.addEventListener?.("change",()=>{stopMoon();exploring=false;moonRotation=0;updateMoonControls();moonWeather();drawMoon(true);startMoon();});
   function moon(){
     const f=((Date.now()-lunarEpoch)%lunarPeriod+lunarPeriod)%lunarPeriod/lunarPeriod,angle=f*Math.PI*2,lit=(1-Math.cos(angle))/2;
     $("moonPhase").textContent=tr(phases[Math.round(f*8)%8]);$("moonPercent").textContent=fmt(lit*100)+"%";$("moonProgress").style.width=(f*100)+"%";
-    const key=Math.round(f*3600);if(key===lastMoon)return;
-    const canvas=$("moonDisc"),ctx=canvas.getContext("2d");if(!ctx)return;lastMoon=key;
-    const w=canvas.width,h=canvas.height,img=ctx.createImageData(w,h);if(!lunarTerrain||lunarTerrain.length!==w*h)lunarTerrain=surface(w,h);
-    const sx=Math.sin(angle),sz=-Math.cos(angle);
-    for(let k=0;k<lunarTerrain.length;k++){const t=lunarTerrain[k];if(!t)continue;const sun=Math.max(0,t.nx*sx+t.z*sz),ambient=.065+.035*t.z;const shade=clamp(t.albedo*(ambient+1.15*Math.pow(sun,.36))*(.82+.18*t.z));const i=k*4;img.data[i]=Math.round(255*shade);img.data[i+1]=Math.round(249*shade);img.data[i+2]=Math.round(239*shade+8*(1-sun));img.data[i+3]=t.alpha;}
-    ctx.putImageData(img,0,0);
+    phaseAngle=angle;updateMoonControls();moonWeather();drawMoon();startMoon();
   }
   const journeyKey="mek-journey-v1";let journey=null;
   function readJourney(){try{const j=JSON.parse(localStorage.getItem(journeyKey));journey=j&&typeof j.name==="string"&&Number.isFinite(j.start)&&Number.isFinite(j.target)&&j.target>j.start?j:null;}catch{journey=null;}}
@@ -98,7 +156,7 @@
   function showDice(n){$("diceRoll").dataset.value=String(n);$("diceValue").textContent=numeral(n);}
   function roll(){if(rolling)return;const result=diceNumber();if(reduced.matches){dice=result;showDice(dice);return;}rolling=true;$("diceRoll").classList.add("rolling");$("diceButton").disabled=true;$("diceRoll").disabled=true;rollTimer=setInterval(()=>{$("diceRoll").dataset.value=String(diceNumber());},90);rollDone=setTimeout(()=>{clearInterval(rollTimer);dice=result;showDice(dice);$("diceRoll").classList.remove("rolling");$("diceButton").disabled=false;$("diceRoll").disabled=false;rolling=false;},550);}
   $("diceRoll").onclick=$("diceButton").onclick=roll;
-  document.addEventListener("mek-weather-update",solar);document.addEventListener("mek-task-update",activity);
+  document.addEventListener("mek-weather-update",()=>{solar();moonWeather();});document.addEventListener("mek-task-update",activity);
   document.addEventListener("mek-language",()=>{solar();moon();renderJourney();activity();renderPhrase(false);showDice(dice);});
   window.addEventListener("storage",e=>{if(e.key===journeyKey){readJourney();renderJourney();}});
   solar();moon();renderJourney();activity();renderPhrase();showDice(dice);
@@ -106,5 +164,5 @@
   setInterval(()=>{if(!document.hidden)renderJourney();},1000);
   setInterval(()=>{if(!document.hidden)activity();},60000);
   setInterval(()=>{if(!document.hidden&&!document.querySelector('[data-widget="phrases"]').hidden&&!document.querySelector('[data-widget="phrases"]').contains(document.activeElement)){phraseIndex=(phraseIndex+1)%phrases.length;renderPhrase();}},30000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){solar();moon();renderJourney();activity();renderPhrase(false);}});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){solar();moon();renderJourney();activity();renderPhrase(false);}else stopMoon();});
 })();

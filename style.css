@@ -432,3 +432,20 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 @container (max-width:600px){.language-switch button{min-height:35px;padding:6px 9px;font-size:10px}#connection:not([hidden]){padding:7px 9px}}
 @media(pointer:coarse){.language-switch button{min-height:39px}}
 @media(prefers-reduced-motion:reduce){#connection:not([hidden]){animation:none!important}}
+
+/* v3.8 · photographically mapped lunar globe and separate local-weather haze. */
+.moon-orbit{isolation:isolate;overflow:hidden;width:134px;height:134px;background:radial-gradient(circle,#7786b21c,transparent 72%);--moon-haze:0}
+.moon-orbit canvas{width:128px;height:128px;position:relative;z-index:1;filter:drop-shadow(0 0 10px #8a9fcb32)}
+.moon-haze{pointer-events:none;position:absolute;inset:7px;border-radius:50%;overflow:hidden;z-index:2;opacity:var(--moon-haze);transition:opacity .6s}
+.moon-haze:before,.moon-haze:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 17% at 33% 42%,#c4d2edba,transparent 100%),radial-gradient(ellipse 58% 13% at 73% 53%,#b6c8e59c,transparent 100%),radial-gradient(ellipse 53% 18% at 45% 70%,#c4cfea9e,transparent 100%);filter:blur(3px);animation:moon-cloud-drift 24s ease-in-out infinite alternate}
+.moon-haze:after{transform:translateX(18%) translateY(-15%);animation-duration:33s;animation-direction:alternate-reverse;opacity:.72}
+@keyframes moon-cloud-drift{from{translate:-14% 0}to{translate:14% 0}}
+.moon-attribution{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:0}
+.moon-attribution a{color:var(--accent);font-weight:600}
+.moon-explore{font-size:10px;white-space:nowrap;min-height:28px;padding:4px 6px;border-radius:12px}
+.moon-explore[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.moon-explore:disabled{opacity:.45;cursor:default}
+.lunar-info{min-width:0;flex:1}.moon-sky-status{color:var(--text);font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:360px){.moon-orbit{width:106px;height:106px}.moon-orbit canvas{width:100px;height:100px}.lunar-body{gap:8px}}
+@media(prefers-reduced-motion:reduce){.moon-haze,.moon-haze:before,.moon-haze:after{animation:none!important;transition:none!important}}
+#moonSource[hidden]{display:none!important}

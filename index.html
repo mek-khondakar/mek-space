@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.7.0"><script src="i18n.js?v=3.7.0" defer></script><script src="app.js?v=3.7.0" defer></script><script src="widgets.js?v=3.7.0" defer></script><script src="calendar.js?v=3.7.0" defer></script><script src="weather.js?v=3.7.0" defer></script><script src="motion.js?v=3.7.0" defer></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEK • New Tab</title><link rel="stylesheet" href="style.css?v=3.8.0"><script src="i18n.js?v=3.8.0" defer></script><script src="app.js?v=3.8.0" defer></script><script src="widgets.js?v=3.8.0" defer></script><script src="calendar.js?v=3.8.0" defer></script><script src="weather.js?v=3.8.0" defer></script><script src="lunar-renderer.js?v=3.8.0" defer></script><script src="motion.js?v=3.8.0" defer></script></head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
 <div id="dashboardShell">
@@ -80,8 +80,8 @@
       <p class="tiny muted motion-foot" data-i18n="Illustrative path · Open-Meteo times">Illustrative path · Open-Meteo times</p>
     </article>
     <article class="widget glass motion-widget lunar-widget" data-widget="moon">
-      <div class="widget-head"><h3><span class="widget-symbol motion-lunar">☾</span> <span data-i18n="Moon phase">Moon phase</span></h3><span class="tiny muted" data-i18n="Calculated">Calculated</span></div>
-      <div class="lunar-body"><div class="moon-orbit"><i></i><i></i><i></i><canvas id="moonDisc" width="256" height="256" aria-hidden="true"></canvas></div><div class="lunar-info"><strong id="moonPhase">—</strong><span id="moonPercent">—</span><small class="muted" data-i18n="Approximate illumination">Approximate illumination</small></div></div>
+      <div class="widget-head"><h3><span class="widget-symbol motion-lunar">☾</span> <span data-i18n="Moon phase">Moon phase</span></h3><button class="text-button moon-explore" id="moonExplore" type="button" aria-pressed="false" data-i18n="Explore 360°">Explore 360°</button></div>
+      <div class="lunar-body"><div class="moon-orbit" id="moonOrbit"><i></i><i></i><i></i><canvas id="moonDisc" width="256" height="256" aria-hidden="true"></canvas><span class="moon-haze" aria-hidden="true"></span></div><div class="lunar-info"><strong id="moonPhase">—</strong><span id="moonPercent">—</span><small class="muted" data-i18n="Approximate illumination">Approximate illumination</small><small class="moon-sky-status" id="moonSky">—</small></div></div><div class="moon-attribution"><span id="moonViewLabel" data-i18n="Earth-facing view">Earth-facing view</span><a id="moonSource" href="https://science.nasa.gov/svs/cgi-moon-kit/" target="_blank" rel="noopener noreferrer" hidden>NASA · LRO</a></div>
       <div class="lunar-track" aria-hidden="true"><span id="moonProgress"></span></div><div class="motion-ends tiny muted"><span data-i18n="New moon">New moon</span><span data-i18n="Full moon">Full moon</span><span data-i18n="New moon">New moon</span></div>
     </article>
     <article class="widget glass motion-widget milestone-widget" data-widget="countdown">
@@ -111,7 +111,7 @@
     </article>
   </div>
 </section>
-<footer><span>MEK Space · v3.7</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
+<footer><span>MEK Space · v3.8</span><span><kbd>/</kbd> <span data-i18n="Search">Search</span> <span class="dot">·</span> <kbd>Esc</kbd> <span data-i18n="Close dialog">Close dialog</span></span></footer>
 </main>
 </div>
 <button class="floating-settings" id="settingsBtn" title="Settings" aria-label="Settings" aria-controls="settingsDialog" aria-expanded="false"><span aria-hidden="true">⚙</span></button>
