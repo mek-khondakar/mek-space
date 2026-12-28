@@ -4,7 +4,8 @@
  const locationKey="mek-weather-location-v3",cacheKey="mek-weather-cache-v3";
  const dhaka={name:"Dhaka",country:"Bangladesh",latitude:23.8103,longitude:90.4125};
  let city=dhaka,cache=null,loading=false,error=false,sequence=0,searchSequence=0;
- try{const c=JSON.parse(localStorage.getItem(locationKey));if(c&&typeof c.name==="string"&&Number.isFinite(c.latitude)&&Number.isFinite(c.longitude)&&Math.abs(c.latitude)<=90&&Math.abs(c.longitude)<=180)city=c;const saved=JSON.parse(localStorage.getItem(cacheKey));if(saved?.city?.latitude===city.latitude&&saved?.city?.longitude===city.longitude&&validWeather(saved.data)&&Number.isFinite(saved.fetchedAt))cache=saved;}catch{}
+ const connectivity=unverified=>document.dispatchEvent(new CustomEvent("mek-connectivity",{detail:{unverified}}));
+ try{const c=JSON.parse(localStorage.getItem(locationKey));if(c)city=MekData.city(c)||dhaka;const saved=JSON.parse(localStorage.getItem(cacheKey));if(saved?.city?.latitude===city.latitude&&saved?.city?.longitude===city.longitude&&validWeather(saved.data)&&Number.isFinite(saved.fetchedAt))cache=saved;}catch{}
  function validWeather(d){return Boolean(d?.current&&["temperature_2m","relative_humidity_2m","apparent_temperature","weather_code","wind_speed_10m"].every(k=>Number.isFinite(d.current[k])));}
  function weatherType(code,day){
   if(code===0)return ["Clear sky",day?"☀️":"🌙"];if(code===1)return ["Mainly clear",day?"🌤️":"🌙"];if(code===2)return ["Partly cloudy","⛅"];if(code===3)return ["Overcast","☁️"];if([45,48].includes(code))return ["Fog","🌫️"];if([51,53,55,56,57].includes(code))return ["Drizzle","🌦️"];if([61,63,65,66,67].includes(code))return ["Rain","🌧️"];if([71,73,75,77,85,86].includes(code))return ["Snow","🌨️"];if([80,81,82].includes(code))return ["Rain showers","🌧️"];if([95,96,99].includes(code))return ["Thunderstorm","⛈️"];return ["Condition unavailable","☁️"];
@@ -25,10 +26,10 @@
   $("weatherSun").textContent="☀ "+localTime(daily?.sunrise?.[0])+" · ☾ "+localTime(daily?.sunset?.[0]);
  }
  async function fetchWeather(){
-  const id=++sequence;loading=true;error=false;render();
+  const id=++sequence;if(navigator.onLine===false){loading=false;error=true;render();return;}loading=true;error=false;render();
   const q=new URLSearchParams({latitude:String(city.latitude),longitude:String(city.longitude),current:"temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day",daily:"sunrise,sunset,temperature_2m_max,temperature_2m_min",timezone:"auto",forecast_days:"1"});
-  try{const res=await fetch("https://api.open-meteo.com/v1/forecast?"+q,{signal:AbortSignal.timeout(12000),credentials:"omit"});if(!res.ok)throw Error("Weather request failed");const d=await res.json();if(!validWeather(d))throw Error("Weather response invalid");if(id!==sequence)return;cache={city:{...city},data:d,fetchedAt:Date.now()};try{localStorage.setItem(cacheKey,JSON.stringify(cache));}catch{}}
-  catch{if(id!==sequence)return;error=true;}finally{if(id===sequence){loading=false;render();}}
+  try{const res=await fetch("https://api.open-meteo.com/v1/forecast?"+q,{signal:AbortSignal.timeout(12000),credentials:"omit"});if(id!==sequence)return;connectivity(false);if(!res.ok)throw Error("Weather request failed");const d=await res.json();if(!validWeather(d))throw Error("Weather response invalid");if(id!==sequence)return;cache={city:{...city},data:d,fetchedAt:Date.now()};try{localStorage.setItem(cacheKey,JSON.stringify(cache));}catch{}}
+  catch(err){if(id!==sequence)return;error=true;if(err instanceof TypeError||err?.name==="TimeoutError"||err?.name==="AbortError")connectivity(true);}finally{if(id===sequence){loading=false;render();}}
  }
  $("weatherLocation").onclick=()=>{$("weatherQuery").value="";$("weatherResults").replaceChildren();$("weatherError").textContent="";$("weatherDialog").showModal();$("weatherQuery").focus();};
  $("weatherSearchForm").onsubmit=async e=>{
@@ -43,8 +44,12 @@
  $("weatherRefresh").onclick=fetchWeather;
  document.addEventListener("mek-language",render);
  window.addEventListener("online",fetchWeather);window.addEventListener("offline",()=>{error=true;render();});
- window.addEventListener("storage",e=>{if(e.key===locationKey&&e.newValue){try{const c=JSON.parse(e.newValue);if(c&&Number.isFinite(c.latitude)&&Number.isFinite(c.longitude)&&typeof c.name==="string"){city=c;cache=null;fetchWeather();}}catch{}}});
+ function restoreWeather(){try{city=MekData.city(JSON.parse(localStorage.getItem(locationKey)))||dhaka;}catch{city=dhaka;}cache=null;fetchWeather();}
+ window.addEventListener("storage",e=>{if(e.key===locationKey||e.key===null)restoreWeather();});
+ document.addEventListener("mek-data-restored",restoreWeather);
  if(cache&&Date.now()-cache.fetchedAt<15*60*1000)render();else fetchWeather();
- setInterval(fetchWeather,15*60*1000);
+ setInterval(()=>{if(!document.hidden)fetchWeather();},15*60*1000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!loading&&(!cache||Date.now()-cache.fetchedAt>=15*60*1000))fetchWeather();});
 })();
+
 

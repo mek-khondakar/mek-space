@@ -1,5 +1,46 @@
 "use strict";
 const bn={
+ "Optional name":"নাম (ঐচ্ছিক)",
+ "Export all data":"সব তথ্য এক্সপোর্ট",
+ "Export or import your dashboard and widgets":"ড্যাশবোর্ড ও উইজেটের তথ্য এক্সপোর্ট বা ইমপোর্ট",
+ "Replace your dashboard settings and widget data with this backup?":"এই ব্যাকআপ দিয়ে ড্যাশবোর্ডের সেটিংস ও উইজেটের তথ্য পরিবর্তন করবেন?",
+ "Invalid widget data in backup.":"ব্যাকআপের উইজেটের তথ্য সঠিক নয়।",
+ "Backup restore failed; previous data retained.":"ব্যাকআপ রিস্টোর হয়নি; আগের তথ্য রাখা হয়েছে।",
+ "Backup restore failed; some data could not be rolled back.":"ব্যাকআপ রিস্টোর ব্যর্থ; কিছু তথ্য ফেরানো যায়নি।",
+ "Backup is too large.":"ব্যাকআপের আকার বেশি।",
+ "This is not a valid MEK backup.":"এটি সঠিক MEK ব্যাকআপ নয়।",
+ "A shortcut in this backup is invalid.":"ব্যাকআপে একটি শর্টকাট সঠিক নয়।",
+ "Backup exceeds the 1,000 shortcut limit.":"ব্যাকআপে ১,০০০টির বেশি শর্টকাট আছে।",
+ "Shortcut limit reached.":"শর্টকাটের সর্বোচ্চ সীমা হয়েছে।",
+ "Shortcut no longer exists.":"শর্টকাটটি আর নেই।",
+ "Connection unverified":"সংযোগ অনিশ্চিত",
+ "Weather service could not verify internet access.":"আবহাওয়া সেবা ইন্টারনেট সংযোগ যাচাই করতে পারেনি।",
+ "Previous note available":"আগের নোট পাওয়া যাবে",
+ "Recover previous note":"আগের নোট ফেরান",
+ "Restore the previous note? Your current note will be kept for recovery.":"আগের নোট ফেরাবেন? বর্তমান নোট পুনরুদ্ধারের জন্য রাখা হবে।",
+ "Complete task":"কাজ সম্পন্ন করুন",
+ "GitHub profile settings":"GitHub প্রোফাইল সেটিংস",
+ "LinkedIn network":"LinkedIn নেটওয়ার্ক",
+ "New task":"নতুন কাজ",
+ "Add task":"কাজ যোগ করুন",
+ "Choose weather location":"আবহাওয়ার স্থান নির্বাচন",
+ "Refresh weather":"আবহাওয়া আপডেট করুন",
+ "Reset timer":"টাইমার রিসেট",
+ "Reset countdown":"কাউন্টডাউন রিসেট",
+ "Focus duration":"ফোকাসের সময়কাল",
+ "Close settings":"সেটিংস বন্ধ করুন",
+ "Close":"বন্ধ করুন",
+ "Find a setting":"সেটিংস খুঁজুন",
+ "Search engine":"সার্চ ইঞ্জিন",
+ "Search the web or enter a URL":"ওয়েবে খুঁজুন অথবা লিংক লিখুন",
+ "Task completions by day":"দিন অনুযায়ী সম্পন্ন কাজ",
+ "Phrase language":"বাক্যের ভাষা",
+ "e.g. Dhaka, Feni, London":"যেমন ঢাকা, ফেনী, লন্ডন",
+ "e.g. My portfolio":"যেমন আমার পোর্টফোলিও",
+ "Good morning":"শুভ সকাল",
+ "Good afternoon":"শুভ দুপুর",
+ "Good evening":"শুভ সন্ধ্যা",
+
  "Explore 360°":"৩৬০° দেখুন","Return to Moon":"চাঁদে ফিরুন","Rotate 45°":"৪৫° ঘোরান","Earth-facing view":"পৃথিবীমুখী দৃশ্য","Illustrative 360° view":"চিত্রিত ৩৬০° দৃশ্য","Illustrative surface":"চিত্রিত পৃষ্ঠ",
  "Reset":"রিসেট","Reset this countdown?":"এই কাউন্টডাউনটি রিসেট করবেন?","Countdown reset.":"কাউন্টডাউন রিসেট হয়েছে।",
  "Daylight":"দিনের আলো","Sunrise":"সূর্যোদয়","Sunset":"সূর্যাস্ত","Illustrative path · Open-Meteo times":"চিত্রিত গতিপথ · Open-Meteo সময়","Moon phase":"চাঁদের দশা","Calculated":"গণনাভিত্তিক","Approximate illumination":"আনুমানিক আলোকিত অংশ","New moon":"অমাবস্যা","Waxing crescent":"বর্ধমান অর্ধচন্দ্র","First quarter":"প্রথম চতুর্থাংশ","Waxing gibbous":"বর্ধমান প্রায় পূর্ণ চাঁদ","Full moon":"পূর্ণিমা","Waning gibbous":"ক্ষয়মান প্রায় পূর্ণ চাঁদ","Last quarter":"শেষ চতুর্থাংশ","Waning crescent":"ক্ষয়মান অর্ধচন্দ্র","Countdown journey":"লক্ষ্যের কাউন্টডাউন","Set goal":"লক্ষ্য নির্ধারণ","Set a date to begin":"শুরু করতে তারিখ নির্ধারণ করুন","Goal":"লক্ষ্য","Goal name":"লক্ষ্যের নাম","Target date and time":"লক্ষ্যের তারিখ ও সময়","Save goal":"লক্ষ্য সংরক্ষণ","Exam, project, birthday":"পরীক্ষা, প্রজেক্ট, জন্মদিন","Task activity":"কাজের অগ্রগতি","Last 7 days":"গত ৭ দিন","Task completions logged":"সম্পন্ন কাজের রেকর্ড","Current tasks":"বর্তমান কাজ","Phrase of the moment":"ভাষা শেখা","Next":"পরবর্তী","Phrasebook":"বাক্যভান্ডার","Listen":"শুনুন","Translate text":"অনুবাদ করুন","Quick dice":"ডাইস","Random choice":"এলোমেলো নির্বাচন","Tap to roll":"ট্যাপ করে ঘোরান","Roll dice":"ডাইস ঘোরান","Awaiting weather":"আবহাওয়ার অপেক্ষায়","Before sunrise":"সূর্যোদয়ের আগে","After sunset":"সূর্যাস্তের পরে","In daylight":"দিনের আলোতে","days":"দিন","hrs":"ঘণ্টা","Arrived!":"লক্ষ্যে পৌঁছেছেন!","Edit goal":"লক্ষ্য সম্পাদনা","Enter a name and a future date.":"নাম ও ভবিষ্যতের তারিখ দিন।",
@@ -24,11 +65,13 @@ function applyLanguage(lang){
  localeCode=lang==="bn"?"bn":"en";document.documentElement.lang=localeCode;
  document.querySelectorAll("[data-i18n]").forEach(n=>n.textContent=tr(n.dataset.i18n));
  document.querySelectorAll("[data-i18n-placeholder]").forEach(n=>n.placeholder=tr(n.dataset.i18nPlaceholder));
+ for(const attr of ["aria-label","title"]){document.querySelectorAll("[data-i18n-"+attr+"]").forEach(n=>n.setAttribute(attr,tr(n.getAttribute("data-i18n-"+attr))));}
  const switcher=document.getElementById("langSwitch");
  switcher.dataset.language=localeCode;switcher.setAttribute("aria-label",tr("Language"));
  document.getElementById("langEn").setAttribute("aria-pressed",String(localeCode==="en"));
  document.getElementById("langBn").setAttribute("aria-pressed",String(localeCode==="bn"));
  document.dispatchEvent(new Event("mek-language"));
 }
+
 
 

@@ -126,7 +126,7 @@
   $("journeyEdit").onclick=()=>{const form=$("journeyForm");form.hidden=!form.hidden;if(!form.hidden){$("journeyLabel").value=journey?.name||"";$("journeyDate").min=localDateValue(Date.now());$("journeyDate").value=localDateValue(journey?.target>Date.now()?journey.target:Date.now()+86400000);$("journeyError").textContent="";$("journeyLabel").focus();}};
   $("journeyReset").onclick=()=>{if(!journey||!confirm(tr("Reset this countdown?")))return;try{localStorage.removeItem(journeyKey);}catch{toast("Could not save widget data.");return;}journey=null;$("journeyForm").hidden=true;$("journeyLabel").value="";$("journeyDate").value="";$("journeyError").textContent="";renderJourney();$("journeyEdit").focus();toast("Countdown reset.");};
   $("journeyCancel").onclick=()=>{$("journeyForm").hidden=true;$("journeyEdit").focus();};
-  $("journeyForm").onsubmit=e=>{e.preventDefault();const name=$("journeyLabel").value.trim(),target=new Date($("journeyDate").value).getTime(),now=Date.now();if(!name||!Number.isFinite(target)||target<=now){$("journeyError").textContent=tr("Enter a name and a future date.");return;}journey={name:name.slice(0,48),target,start:now};try{localStorage.setItem(journeyKey,JSON.stringify(journey));}catch{toast("Could not save widget data.");}$("journeyForm").hidden=true;renderJourney();$("journeyEdit").focus();};
+  $("journeyForm").onsubmit=e=>{e.preventDefault();const name=$("journeyLabel").value.trim(),target=new Date($("journeyDate").value).getTime(),now=Date.now();if(!name||!Number.isFinite(target)||target<=now){$("journeyError").textContent=tr("Enter a name and a future date.");return;}let next;try{readJourney();next=MekData.updateJourney(journey,name.slice(0,48),target,now);localStorage.setItem(journeyKey,JSON.stringify(next));journey=next;}catch{ $("journeyError").textContent=tr("Could not save widget data.");return;}$("journeyForm").hidden=true;renderJourney();$("journeyEdit").focus();};
   function activity(){
     const snapshot=window.mekTaskSnapshot?.()||{total:0,done:0,activity:{}},days=[];
     for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({date:d,count:new Set(snapshot.activity[dateKey(d)]||[]).size});}
@@ -158,7 +158,9 @@
   $("diceRoll").onclick=$("diceButton").onclick=roll;
   document.addEventListener("mek-weather-update",()=>{solar();moonWeather();});document.addEventListener("mek-task-update",activity);
   document.addEventListener("mek-language",()=>{solar();moon();renderJourney();activity();renderPhrase(false);showDice(dice);});
-  window.addEventListener("storage",e=>{if(e.key===journeyKey){readJourney();renderJourney();}});
+  function refreshMotion(){readJourney();renderJourney();try{phraseSelect.value=MekData.phrase(localStorage.getItem(MekData.keys.phrase))||"en";}catch{phraseSelect.value="en";}renderPhrase(false);}
+  window.addEventListener("storage",e=>{if(e.key===journeyKey||e.key===MekData.keys.phrase||e.key===null)refreshMotion();});
+  document.addEventListener("mek-data-restored",refreshMotion);
   solar();moon();renderJourney();activity();renderPhrase();showDice(dice);
   setInterval(()=>{if(!document.hidden){solar();moon();}},60000);
   setInterval(()=>{if(!document.hidden)renderJourney();},1000);
@@ -166,3 +168,4 @@
   setInterval(()=>{if(!document.hidden&&!document.querySelector('[data-widget="phrases"]').hidden&&!document.querySelector('[data-widget="phrases"]').contains(document.activeElement)){phraseIndex=(phraseIndex+1)%phrases.length;renderPhrase();}},30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){solar();moon();renderJourney();activity();renderPhrase(false);}else stopMoon();});
 })();
+

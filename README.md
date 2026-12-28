@@ -20,7 +20,7 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 - **Bilingual interface** — switch between English and বাংলা, including localized dates and clock numerals, with an rounded sliding glass language selector.
 - **Live weather** — current conditions, feels-like temperature, humidity, wind, sunrise and sunset from Open-Meteo. Select a city; updates run every 15 minutes while the tab is open.
 - **Productivity widgets** — tasks, focus timer, quick notes, animated week/month calendar with local events and world clock.
-- **Motion widgets (v3.6)** — daylight arc using the selected city’s sunrise and sunset, approximate lunar phase with NASA LRO global surface imagery, elevation-derived relief, slow illustrative motion and optional 360° exploration, goal countdown with moving milestone marker and reset, seven-day local task activity, multilingual animated phrasebook with optional device speech, and a rollable dice. The focus ring and real weather temperature range have motion feedback. The header shows a compact Offline badge only when the browser reports a disconnected network; normal Chrome controls handle full screen and zoom. Enable/disable each card in Settings → Widgets. No fabricated flight, health, market, delivery or payment feeds.
+- **Motion widgets (v3.6)** — daylight arc using the selected city’s sunrise and sunset, approximate lunar phase with NASA LRO global surface imagery, elevation-derived relief, slow illustrative motion and optional 360° exploration, goal countdown with moving milestone marker and reset, seven-day local task activity, multilingual animated phrasebook with optional device speech, and a rollable dice. The focus ring and real weather temperature range have motion feedback. The header shows Offline when the browser reports a disconnected network, or Connection unverified if the weather fetch fails at the network layer (which can also indicate a service outage); normal Chrome controls handle full screen and zoom. Enable/disable each card in Settings → Widgets. No fabricated flight, health, market, delivery or payment feeds.
 - **Personalization** — a searchable right-side settings drawer with themes, custom wallpaper, widget visibility and settings backup. The gear is always accessible from the bottom-right corner.
 - **Responsive layout** — adaptive phone, tablet and desktop layouts, touch-friendly controls and a full-width settings drawer on narrow phones; respects reduced-motion preferences.
 - **Privacy-friendly** — no account registration or tracking; settings and calendar events are stored locally.
@@ -58,11 +58,11 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 
 ## Privacy
 
-App edits and category/app shape selections are saved locally immediately and included in settings/shortcuts backups. Older backups default to rounded-square icons. Countdown goals and task completion history are stored in this browser. The moon uses an approximate mean lunar cycle, with a bundled NASA SVS/LRO color and elevation map projected onto a sphere. Local weather adds separate illustrative clouds; weather does not determine the Moon's phase. The standard view keeps the Earth-facing side with a subtle illustrative wobble; Explore 360° is a simulation, not a live telescope feed. The daylight curve is an illustration rather than an astronomical position. Phrasebook translations are bundled examples, not machine translation; the translate link opens Google Translate. Speech availability depends on device voices. Calendar events stay in this browser; they are not synchronized with Google Calendar, do not send notifications, and are not included in the shortcuts/settings export. Click a date, then + to add an event; click an event to edit or delete it. The calendar starts in Week view and supports Month view.
+App edits and category/app shape selections are saved locally immediately and included in complete backups. New installs use a neutral greeting and generic Personal shortcuts; existing user preferences are preserved. Older backups default to rounded-square icons. Countdown goals and task completion history are stored in this browser. The moon uses an approximate mean lunar cycle, with a bundled NASA SVS/LRO color and elevation map projected onto a sphere. Local weather adds separate illustrative clouds; weather does not determine the Moon's phase. The standard view keeps the Earth-facing side with a subtle illustrative wobble; Explore 360° is a simulation, not a live telescope feed. The daylight curve is an illustration rather than an astronomical position. Phrasebook translations are bundled examples, not machine translation; the translate link opens Google Translate. Speech availability depends on device voices. Calendar events stay in this browser; they are not synchronized with Google Calendar, do not send notifications, and are included in the complete dashboard backup. Click a date, then + to add an event; click an event to edit or delete it. The calendar starts in Week view and supports Month view.
 
 Weather and city searches use [Open-Meteo](https://open-meteo.com/). The extension requests host access only to those APIs; it does not use GPS or collect personal account data. The 34 default site icons are bundled locally. New public shortcuts may use Google's favicon service for their domain; private and local hostnames use initials instead.
 
-Notes, tasks, settings, and timer state are stored in this browser. The settings export covers shortcuts and settings only, not widget data. All third-party brand marks belong to their respective owners; see [logo sources](LOGO-SOURCES.txt) and the bundled font notices.
+Notes, tasks, settings, and timer state are stored in this browser. The versioned dashboard backup covers shortcuts, settings, tasks, notes (including recoverable note conflicts), focus timer, task history, calendar, countdown, chosen weather city and phrase language. Older settings-only exports remain importable without overwriting widget data. Transient weather cache is excluded. All third-party brand marks belong to their respective owners; see [logo sources](LOGO-SOURCES.txt) and the bundled font notices.
 
 ## Project structure
 
@@ -72,6 +72,7 @@ index.html          New-tab interface
 style.css           Responsive glass-inspired design
 app.js              Shortcuts, search and settings
 i18n.js             English / Bangla localization
+data.js             Versioned backup schema and storage utilities
 weather.js          Live weather and city search
 widgets.js          Tasks, timer, notes and clocks
 calendar.js         Animated week/month calendar and local event planner
@@ -88,7 +89,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 3.6.1. Motion widgets use local state or weather measurements and support reduced motion. JavaScript syntax and simulated widget flows checked; full Chrome visual testing depends on browser availability.
+Version 3.8.1. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Full installed-Chrome and physical-device verification remains pending.
 
 ---
 

@@ -128,6 +128,8 @@
   };
   window.addEventListener("storage",e=>{if(e.key===key||e.key===null){events=read();renderCalendar();}});
   document.addEventListener("mek-language",()=>renderCalendar({animate:false}));
+  document.addEventListener("mek-data-restored",()=>{events=read();renderCalendar({animate:false});});
   setInterval(()=>{const today=keyFor(civil());if(today!==lastToday){if(keyFor(selected)===lastToday)selected=civil();lastToday=today;renderCalendar({animate:false});}},30000);
   renderCalendar({animate:false});
 })();
+

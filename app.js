@@ -41,14 +41,14 @@ const defaults = [
  ["social","Instagram","https://www.instagram.com/","IG","#f6cbe0","#9f315f"],
  ["social","Messenger","https://www.messenger.com/","M","#decfff","#6335ae"],
  ["social","Spotify","https://open.spotify.com/","♫","#ccf5d9","#1a6540"],
- ["personal","My GitHub","https://github.com/mek-khondakar","MEK","#c6e8d3","#24513b"],
- ["personal","My LinkedIn","https://www.linkedin.com/in/mek-emran","in","#c5ddfa","#17589f"]
+ ["personal","GitHub profile settings","https://github.com/settings/profile","MEK","#c6e8d3","#24513b"],
+ ["personal","LinkedIn network","https://www.linkedin.com/mynetwork/","in","#c5ddfa","#17589f"]
 ].map(([category,name,url,icon,bg,fg],i)=>({id:"default-"+i,category,name,url,icon,bg,fg}));
 const iconShapes=[["rounded","Rounded square"],["circle","Circle"],["hexagon","Hexagon"],["triangle","Triangle"]];
 const isShape=value=>iconShapes.some(([id])=>id===value);
 const defaultIconShapes=()=>Object.fromEntries(categories.map(c=>[c.id,"rounded"]));
 const widgetNames={weather:"Weather",tasks:"Tasks",focus:"Focus session",notes:"Quick notes",calendar:"Calendar",world:"World clock",daylight:"Daylight",moon:"Moon phase",countdown:"Countdown journey",activity:"Task activity",phrases:"Phrase of the moment",dice:"Quick dice"};
-const defaultSettings={name:"Emran",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),widgetVersion:2,wallpaper:"",iconShapes:defaultIconShapes()};
+const defaultSettings={name:"",language:"en",theme:"dark",clockFormat:"12",openMode:"same",engine:"google",showSeconds:true,widgets:Object.keys(widgetNames),widgetVersion:2,wallpaper:"",iconShapes:defaultIconShapes()};
 const groupIcons={all:"▦",ai:"✦",daily:"⌂",dev:"‹/›",study:"✎",social:"♫",personal:"◉"};
 const groupColors={all:"#747fba",daily:"#4daaa1",ai:"#9264cf",dev:"#5e91d4",study:"#d1985b",social:"#cb719e",personal:"#5caa7e"};
 
@@ -62,7 +62,7 @@ function validUrl(raw) {
   return url.href;
 }
 function sanitize(data){
- if(!data||!Array.isArray(data.shortcuts)||!data.settings||typeof data.settings!=="object")throw Error("This is not a valid MEK backup.");
+ if(!data||!Array.isArray(data.shortcuts)||!data.settings||typeof data.settings!=="object"||Array.isArray(data.settings))throw Error("This is not a valid MEK backup.");
  const seen=new Set();
  const shortcuts=data.shortcuts.map((s,i)=>{
   if(!s||typeof s.name!=="string"||!s.name.trim()||typeof s.url!=="string"||!categories.some(c=>c.id===s.category))throw Error("A shortcut in this backup is invalid.");
@@ -72,7 +72,7 @@ function sanitize(data){
  if(shortcuts.length>1000)throw Error("Backup exceeds the 1,000 shortcut limit.");
  const d=data.settings, settings={...defaultSettings,iconShapes:defaultIconShapes()};
  if(d.iconShapes&&typeof d.iconShapes==="object")for(const c of categories){if(isShape(d.iconShapes[c.id]))settings.iconShapes[c.id]=d.iconShapes[c.id];}
- if(typeof d.name==="string"&&d.name.trim())settings.name=d.name.trim().slice(0,40);
+ if(typeof d.name==="string")settings.name=d.name.trim().slice(0,40);
  for(const [prop,allowed] of Object.entries({theme:["dark","light","ocean","system"],clockFormat:["12","24"],openMode:["same","new"],engine:["google","bing","duckduckgo"]}))if(allowed.includes(d[prop]))settings[prop]=d[prop];
  settings.language=d.language==="bn"?"bn":"en";
  settings.showSeconds=typeof d.showSeconds==="boolean"?d.showSeconds:true;
@@ -115,7 +115,7 @@ function tick(){
  const validHijri=hijri.resolvedOptions().calendar==="islamic-civil";
  $("hijri").textContent=validHijri?hijri.format(now)+" "+tr("(calc.)"):"";
  $("hijri").hidden=!validHijri;document.querySelector(".date-separator").hidden=!validHijri;
- const hour=now.getHours();$("greeting").textContent=tr(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+", "+state.settings.name+".";
+ const hour=now.getHours();$("greeting").textContent=tr(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+(state.settings.name?", "+state.settings.name:"")+".";
 }
 /* A persistent indicator follows the active category, even across wrapped rows. */
 const tabNav=$("tabs"),tabIndicator=el("span","tab-indicator");
@@ -146,7 +146,7 @@ function queueTabResize(){
 }
 for(const c of [categories.find(x=>x.id==="daily"),...categories.filter(x=>x.id!=="daily"),{id:"all",name:"All links"}]){
  const b=el("button","category-button"),icon=el("span","group-icon",groupIcons[c.id]);icon.setAttribute("aria-hidden","true");icon.style.setProperty("--group-color",groupColors[c.id]);b.append(icon,el("span","category-label",tr(c.name)));b.type="button";b.dataset.category=c.id;b.dataset.label=c.name;
- b.onclick=()=>{active=c.id;render(true);glassPop(icon);};tabNav.append(b);tabButtons.set(c.id,b);
+ b.onclick=()=>{if(active!==c.id) $("filter").value="";active=c.id;render(true);glassPop(icon);};tabNav.append(b);tabButtons.set(c.id,b);
 }
 if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(queueTabResize);observer.observe(tabNav);for(const b of tabButtons.values())observer.observe(b);}
 window.addEventListener("resize",queueTabResize,{passive:true});document.fonts?.ready.then(queueTabResize);
@@ -156,7 +156,7 @@ function makeAppIcon(s,allowRemote=true){
  const icon=el("span","app-icon"+(s.icon.length>2?" wide":""),s.icon);
  icon.dataset.shape=effectiveShape(s);icon.setAttribute("aria-hidden","true");icon.style.setProperty("--ibg",s.bg);icon.style.setProperty("--ifg",s.fg);
  const hostname=new URL(s.url).hostname;
- const original=defaults.find(d=>d.url===s.url||new URL(d.url).hostname===hostname);
+ const original=defaults.find(d=>d.url===s.url)||defaults.find(d=>new URL(d.url).hostname===hostname);
  const img=el("img","app-logo");img.alt="";img.loading="eager";img.decoding="async";
  img.onload=()=>{icon.textContent="";icon.classList.add("logo-ready");icon.append(img);};
  img.onerror=()=>img.remove();
@@ -199,19 +199,19 @@ function render(animate=false){
  syncTabIndicator(animate===true);
  $("groupTitle").textContent=tr(active==="all"?"All shortcuts":categories.find(c=>c.id===active).name);
  const filter=$("filter").value.toLowerCase().trim();
- const matches=state.shortcuts.filter(s=>(active==="all"||s.category===active)&&(!filter||[s.name,s.url,categories.find(c=>c.id===s.category).name,tr(categories.find(c=>c.id===s.category).name)].join(" ").toLowerCase().includes(filter)));
+ const matches=state.shortcuts.filter(s=>(active==="all"||s.category===active)&&(!filter||[s.name,tr(s.name),s.url,categories.find(c=>c.id===s.category).name,tr(categories.find(c=>c.id===s.category).name)].join(" ").toLowerCase().includes(filter)));
  $("shortcutCount").textContent=localeCode==="bn"?numeral(matches.length)+"টি শর্টকাট"+(matches.length!==state.shortcuts.length?" / "+numeral(state.shortcuts.length):""):matches.length+" shortcut"+(matches.length===1?"":"s")+(matches.length!==state.shortcuts.length?" of "+state.shortcuts.length:"");
  const sections=$("sections");sections.replaceChildren();
  if(!matches.length){sections.append(el("div","empty",tr("No shortcuts here. Manage apps in Settings or try another search.")));return;}
  for(const c of categories){
   const items=matches.filter(s=>s.category===c.id);if(!items.length)continue;
-  const section=el("section"), h=el("h3","section-title"), dot=el("span","category-dot");dot.style.setProperty("--category-color",c.color);h.append(dot,document.createTextNode(tr(c.name)),el("small",null,String(items.length)));if(active==="all")section.append(h);
+  const section=el("section"), h=el("h3","section-title"), dot=el("span","category-dot");dot.style.setProperty("--category-color",c.color);h.append(dot,document.createTextNode(tr(c.name)),el("small",null,numeral(items.length)));if(active==="all")section.append(h);
   const grid=el("div","app-grid");grid.style.setProperty("--cols",String(Math.max(4,Math.min(8,items.length))));
   for(const s of items){
    const card=el("div","app-card"), a=el("a","app-link");
-   a.href=s.url;a.target=state.settings.openMode==="new"?"_blank":"_self";a.rel="noopener noreferrer";a.title=s.name;
+   a.href=s.url;a.target=state.settings.openMode==="new"?"_blank":"_self";a.rel="noopener noreferrer";a.title=tr(s.name);
    const icon=makeAppIcon(s),desc=el("span","app-text");
-   desc.append(el("strong",null,s.name),el("small",null,new URL(s.url).hostname.replace(/^www\./,"")));a.append(icon,desc);card.append(a);grid.append(card);
+   desc.append(el("strong",null,tr(s.name)),el("small",null,new URL(s.url).hostname.replace(/^www\./,"")));a.append(icon,desc);card.append(a);grid.append(card);
   }section.append(grid);sections.append(section);
  }
  if(animate===true)launchShortcuts(sections);
@@ -245,7 +245,7 @@ function renderManager(){
  if(!apps.length)list.append(el("p","manager-empty",tr("No apps in this category.")));
  for(const app of apps){
   const row=el("button","manager-app");row.type="button";row.setAttribute("aria-label",tr("Edit app")+": "+app.name);
-  const info=el("span","manager-app-info");info.append(el("strong",null,app.name),el("small",null,new URL(app.url).hostname));
+  const info=el("span","manager-app-info");info.append(el("strong",null,tr(app.name)),el("small",null,new URL(app.url).hostname));
   row.append(makeAppIcon(app),info,el("span","manager-edit-chevron","›"));row.onclick=()=>openShortcut(app);list.append(row);
  }
 }
@@ -333,10 +333,11 @@ settingsSearch.addEventListener("input",filterSettings);
 settingsPanel.addEventListener("close",()=>{closeShortcutEditor();document.body.classList.remove("settings-open");settingsGear.setAttribute("aria-expanded","false");settingsTrigger?.focus({preventScroll:true});settingsTrigger=null;});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.open&&!document.querySelector("#weatherDialog[open], #calDialog[open]")){e.preventDefault();if(!managerEditor.hidden){closeShortcutEditor();$("managerAdd").focus({preventScroll:true});}else settingsPanel.close();}});
 
-$("settingsForm").onsubmit=e=>{e.preventDefault();if(e.submitter!==$("settingsForm").querySelector(".settings-drawer-footer button[type=submit]")&&!managerEditor.hidden){$("saveAppBtn").click();return;}const name=$("displayName").value.trim();if(!name){$("settingsStatus").textContent=tr("Please enter a name.");settingsSearch.value="";filterSettings();$("identityGroup").open=true;$("displayName").focus();return;}Object.assign(state.settings,{name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper});const ok=save();applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();if(ok)toast("Settings saved.");};
+$("settingsForm").onsubmit=e=>{e.preventDefault();if(e.submitter!==$("settingsForm").querySelector(".settings-drawer-footer button[type=submit]")&&!managerEditor.hidden){$("saveAppBtn").click();return;}const name=$("displayName").value.trim();const previous=state.settings;state.settings={...previous,name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper};const ok=save();if(!ok){state.settings=previous;$("settingsStatus").textContent=tr("Could not save settings in this browser.");return;}applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();toast("Settings saved.");};
 document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
-$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="MEK-New-Tab-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>4e6)throw Error("Backup is too large.");const imported=sanitize(JSON.parse(await file.text()));if(!confirm(tr("Replace your current shortcuts and settings with this backup?")))return;state=imported;const ok=save();active="all";$("filter").value="";$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();fillSettings();$("settingsStatus").textContent=tr(ok?"Backup imported.":"Imported for this session only.");}catch(err){$("settingsStatus").textContent=tr(err.message);}finally{e.target.value="";}};
+$("exportBtn").onclick=()=>{try{const backup=MekData.exportBackup(localStorage,state),blob=new Blob([JSON.stringify(backup)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="MEK-Space-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$("settingsStatus").textContent=tr(e.message);}};
+$("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>8e6)throw Error("Backup is too large.");const imported=MekData.validateBackup(JSON.parse(await file.text()),sanitize);if(!confirm(tr(imported.legacy?"Replace your current shortcuts and settings with this backup?":"Replace your dashboard settings and widget data with this backup?")))return;MekData.restore(localStorage,imported);state=imported.settings;active="all";$("filter").value="";$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();fillSettings();if(!imported.legacy)document.dispatchEvent(new Event("mek-data-restored"));$("settingsStatus").textContent=tr("Backup imported.");}catch(err){$("settingsStatus").textContent=tr(err.message);}finally{e.target.value="";}};
+
 $("engine").value=state.settings.engine;
 $("engine").onchange=()=>{state.settings.engine=$("engine").value;save();};
 $("searchForm").onsubmit=e=>{e.preventDefault();const query=$("webSearch").value.trim();if(!query)return;let target;
@@ -349,8 +350,10 @@ window.addEventListener("storage",e=>{
  if(e.key!==key||!e.newValue)return;
  try{state=sanitize(JSON.parse(e.newValue));$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();renderManager();}catch{}
 });
-function reflectConnection(){const offline=navigator.onLine===false;const c=$("connection");$("connectionLabel").textContent=tr("Offline");c.hidden=!offline;}
-window.addEventListener("online",reflectConnection);window.addEventListener("offline",reflectConnection);reflectConnection();
+let connectionUnverified=false;
+function reflectConnection(){const status=MekData.connection(navigator.onLine,connectionUnverified),c=$("connection");$("connectionLabel").textContent=tr(status);c.hidden=!status;c.dataset.status=status==="Offline"?"offline":"unverified";c.title=tr(status==="Connection unverified"?"Weather service could not verify internet access.":"Offline");}
+document.addEventListener("mek-connectivity",e=>{connectionUnverified=Boolean(e.detail?.unverified);reflectConnection();});
+window.addEventListener("online",()=>{connectionUnverified=false;reflectConnection();});window.addEventListener("offline",reflectConnection);reflectConnection();
 function changeLanguage(language,button){
  if(state.settings.language===language)return;
  state.settings.language=language;save();applyLanguage(language);syncThemeButton();tick();render();reflectConnection();if($("settingsDialog").open)$("language").value=language;glassPop(button.querySelector("span"));
@@ -361,6 +364,7 @@ $("themeBtn").onclick=()=>{
  state.settings.theme=document.documentElement.dataset.theme==="light"?"dark":"light";save();theme();glassPop($("themeOrb"));
  if($("settingsDialog").open)$("theme").value=state.settings.theme;
 };
-applyLanguage(state.settings.language);theme();tick();setInterval(tick,1000);render();reflectConnection();
+applyLanguage(state.settings.language);theme();tick();let lastClockMinute=Math.floor(Date.now()/60000);setInterval(()=>{if(document.hidden)return;const minute=Math.floor(Date.now()/60000);if(state.settings.showSeconds||minute!==lastClockMinute){lastClockMinute=minute;tick();}},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){lastClockMinute=Math.floor(Date.now()/60000);tick();}});render();reflectConnection();
+
 
 

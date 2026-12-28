@@ -449,3 +449,12 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 @media(max-width:360px){.moon-orbit{width:106px;height:106px}.moon-orbit canvas{width:100px;height:100px}.lunar-body{gap:8px}}
 @media(prefers-reduced-motion:reduce){.moon-haze,.moon-haze:before,.moon-haze:after{animation:none!important;transition:none!important}}
 #moonSource[hidden]{display:none!important}
+
+
+/* v3.8.1: distinguish a failed connectivity check from browser-reported offline. */
+#connection[data-status="unverified"]{color:#f7d28c;border-color:#d8a64b70;background:#ba852219}
+#connection[data-status="unverified"] i{background:#f3c46b;box-shadow:0 0 0 3px #f3c46223}
+:root[data-theme="light"] #connection[data-status="unverified"]{color:#81560e;background:#fff6df;border-color:#c18a36}
+@media(max-width:480px){#connection:not([hidden]){white-space:normal;max-width:108px;line-height:1.2;text-align:center;font-size:10px}}
+#recoverNote:not([hidden]){margin-top:6px;text-align:left;color:var(--accent)}
+.note-footer{gap:8px;flex-wrap:wrap}
