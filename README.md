@@ -82,7 +82,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 3.3.0. Calendar JavaScript syntax, DOM references, simulated navigation and event-management flows were checked. Full Chrome runtime and visual testing were unavailable in this build environment.
+Version 3.3.1. Calendar JavaScript syntax, DOM references, simulated navigation and event-management flows were checked. Full Chrome runtime and visual testing were unavailable in this build environment.
 
 ---
 
