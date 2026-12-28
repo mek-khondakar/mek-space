@@ -6,7 +6,7 @@
  const add=(row,value,ok)=>{let cell=document.createElement("td");cell.textContent=value;if(ok!==undefined)cell.className=ok?"pass":"fail";row.append(cell);};
  async function test(w,h){
   const frame=document.createElement("iframe");frame.width=w;frame.height=h;frame.title=w+" × "+h+" sample";const ready=new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error("Dashboard frame timed out")),18000);frame.onload=()=>{clearTimeout(timeout);resolve();};});
-  frame.src="../index.html?qa=3.6.0";$("preview").replaceChildren(frame);$("previewSize").textContent="Current frame: "+w+" × "+h;await ready;
+  frame.src="../index.html?qa=3.6.0";$("preview").replaceChildren(frame);$("previewSize").textContent="Current frame: "+w+" × "+h;await ready;frame.scrollIntoView({block:"nearest"});
   const d=frame.contentDocument,win=frame.contentWindow;await d.fonts.ready;await frameWait(180);
   const root=d.documentElement,client=root.clientWidth,get=id=>d.getElementById(id),rect=e=>e.getBoundingClientRect();
   if(!get("clock").textContent.includes(":")||get("clock").textContent==="--:--")throw Error("Dashboard failed to initialize");
@@ -17,10 +17,10 @@
   const gear=rect(get("settingsBtn")),gearFits=gear.right<=client+1&&gear.left>=-1&&gear.bottom<=win.innerHeight+1;
   const logo=d.querySelector(".brand-monogram"),logoStyle=win.getComputedStyle(logo),logoOK=logoStyle.maskImage!=="none"&&rect(logo).width>0;
   const mainOK=outerFits&&headerFits&&gearFits&&overflowing.length===0&&logoOK;
-  const drawer=get("settingsDialog");get("settingsBtn").click();await frameWait(100);await Promise.race([Promise.allSettled(drawer.getAnimations().map(a=>a.finished)),frameWait(2200)]);await frameWait(100);const box=rect(drawer),body=d.querySelector(".settings-drawer-body");
-  const settingsOK=drawer.open&&box.left>=-1&&box.right<=client+1&&box.bottom<=win.innerHeight+1&&body.scrollWidth<=body.clientWidth+2;
+  const drawer=get("settingsDialog");get("settingsBtn").click();await frameWait(100);drawer.getAnimations().forEach(a=>{try{a.finish();}catch{}});await frameWait(160);const box=rect(drawer),body=d.querySelector(".settings-drawer-body");
+  const drawerClient=root.clientWidth,settingsOK=drawer.open&&box.left>=-1&&box.right<=drawerClient+1&&box.bottom<=win.innerHeight+1&&body.scrollWidth<=body.clientWidth+2;
   const drawerWasOpen=drawer.open,bodyScroll=body.scrollWidth,bodyClient=body.clientWidth;drawer.close();await frameWait(60);
-  const notes=[...(!outerFits?["horizontal overflow "+(root.scrollWidth-client)+"px"]:[]),...(!headerFits?["header overlap"]:[]),...(!gearFits?["gear outside viewport"]:[]),...(!logoOK?["logo missing"]:[]),...overflowing.map(x=>x+" overflow"),...(!settingsOK?["drawer open="+drawerWasOpen+", x="+Math.round(box.left)+"…"+Math.round(box.right)+"/"+client+", bottom="+Math.round(box.bottom)+"/"+win.innerHeight+", content="+bodyScroll+"/"+bodyClient]:[])];
+  const notes=[...(!outerFits?["horizontal overflow "+(root.scrollWidth-client)+"px"]:[]),...(!headerFits?["header overlap"]:[]),...(!gearFits?["gear outside viewport"]:[]),...(!logoOK?["logo missing"]:[]),...overflowing.map(x=>x+" overflow"),...(!settingsOK?["drawer open="+drawerWasOpen+", x="+Math.round(box.left)+"…"+Math.round(box.right)+"/"+drawerClient+", bottom="+Math.round(box.bottom)+"/"+win.innerHeight+", content="+bodyScroll+"/"+bodyClient]:[])];
   return {mainOK,settingsOK,cols,notes,client};
  }
  async function run(){if(running)return;running=true;$("run").disabled=true;$("results").replaceChildren();let passed=0;

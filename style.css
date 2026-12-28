@@ -408,3 +408,9 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 .milestone-widget .journey-form input{max-width:100%;box-sizing:border-box}
 @media(max-width:440px){.brand-mark.brand-mark-custom{width:34px;height:34px;flex-basis:34px}.brand-mark.brand-mark-custom .brand-monogram{width:26px;height:27px}.topbar{gap:6px}.brand{gap:5px}.header-actions{gap:5px}}
 @media(max-width:360px){.brand-mark.brand-mark-custom{width:32px;height:32px;flex-basis:32px}.brand-mark.brand-mark-custom .brand-monogram{width:24px;height:25px}.moon-orbit{width:106px;height:106px}.moon-orbit canvas{width:100px;height:100px}.lunar-body{gap:9px}.lunar-info strong{overflow-wrap:anywhere}}
+/* Light mode keeps category labels and selected states legible after theme switches. */
+:root[data-theme="light"] .tabs button.category-button{color:#31435c;background:#edf2f9df;border-color:#52648238}
+:root[data-theme="light"] .tabs button.category-button:hover{background:#fff}
+:root[data-theme="light"] .tabs button.category-button[aria-pressed=true]{color:#30305d;background:#e2def8;border-color:#7563c982}
+:root[data-theme="light"] .tab-indicator{background:#e1dcfa;border-color:#7563c982;box-shadow:0 0 12px #6559ae25}
+.settings-drawer-body,.setting-group,.setting-fields{min-width:0;max-width:100%}

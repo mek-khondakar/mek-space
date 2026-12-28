@@ -86,7 +86,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 3.6.0. Motion widgets use local state or weather measurements and support reduced motion. JavaScript syntax and simulated widget flows checked; full Chrome visual testing depends on browser availability.
+Version 3.6.1. Motion widgets use local state or weather measurements and support reduced motion. JavaScript syntax and simulated widget flows checked; full Chrome visual testing depends on browser availability.
 
 ---
 
