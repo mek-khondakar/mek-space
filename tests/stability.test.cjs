@@ -55,11 +55,24 @@ test("category navigation clears its old search only on category change",()=>{
 test("all translated static HTML labels are defined and scripts load in order",()=>{
  const html=src("index.html"),i18n=src("i18n.js");const ctx={};vm.createContext(ctx);vm.runInContext(i18n+"\nthis.dictionary=bn;",ctx);
  for(const [,key] of html.matchAll(/\bdata-i18n(?:-placeholder|-aria-label|-title)?="([^"]+)"/g)){if(key.startsWith("https://"))continue;assert.ok(ctx.dictionary[key],"Missing "+key);}
- const scripts=[...html.matchAll(/<script src="([^"?]+)\?v=4\.2\.0"/g)].map(m=>m[1]);assert.deepEqual(scripts,["i18n.js","data.js","studio.js","app.js","widgets.js","calendar.js","weather.js","lunar-renderer.js","motion.js","enhance.js","audio.js"]);for(const x of scripts)assert.ok(fs.existsSync(path.join(root,x)));
+ const scripts=[...html.matchAll(/<script src="([^"?]+)\?v=4\.2\.1"/g)].map(m=>m[1]);assert.deepEqual(scripts,["i18n.js","data.js","studio.js","app.js","widgets.js","calendar.js","weather.js","lunar-renderer.js","motion.js","enhance.js","audio.js"]);for(const x of scripts)assert.ok(fs.existsSync(path.join(root,x)));
 });
 test("all widget modules refresh in the current tab after full import",()=>{
  for(const file of ["widgets.js","calendar.js","weather.js","motion.js"])assert.match(src(file),/addEventListener\("mek-data-restored"/);
 });
 test("manifest and every declared icon exist",()=>{
- const m=JSON.parse(src("manifest.json"));assert.equal(m.version,"4.2.0");assert.equal(m.manifest_version,3);assert.ok(fs.existsSync(path.join(root,m.chrome_url_overrides.newtab)));for(const icon of Object.values(m.icons))assert.ok(fs.existsSync(path.join(root,icon)));
+ const m=JSON.parse(src("manifest.json"));assert.equal(m.version,"4.2.1");assert.equal(m.manifest_version,3);assert.ok(fs.existsSync(path.join(root,m.chrome_url_overrides.newtab)));for(const icon of Object.values(m.icons))assert.ok(fs.existsSync(path.join(root,icon)));
+});
+
+test("header uses the exact supplied local PNG with no CSS mask or external image dependency",()=>{
+ const html=src("index.html"), match=html.match(/<img class="brand-monogram" src="data:image\/png;base64,([A-Za-z0-9+/=]+)"/);
+ assert.ok(match,"embedded logo missing");assert.deepEqual(Buffer.from(match[1],"base64"),fs.readFileSync(path.join(root,"brand-logo.png")));
+ assert.ok(!/mask\s*:\s*url\(["']?brand-logo\.png/.test(src("style.css")));assert.match(src("style.css"),/\.brand-monogram\{[^}]*object-fit:contain/);
+});
+test("fresh installation bundles every required resource without inline scripts or event handlers",()=>{
+ const html=src("index.html"),m=JSON.parse(src("manifest.json"));
+ assert.equal(m.name,"MEK Space — New Tab");
+ assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html));assert.ok(!/<[^>]+\son(?:click|load|error|submit|change)=/i.test(html));
+ const required=[m.chrome_url_overrides.newtab,m.background.service_worker,"style.css","brand-logo.png","wallpaper.png","assets/moon-color.jpg","assets/moon-elevation.jpg","fonts/Inter_400Regular.ttf","fonts/Inter_700Bold.ttf","fonts/NotoSansBengali-Regular.ttf","fonts/NotoSansBengali-Bold.ttf",...Object.values(m.icons),...Array.from({length:34},(_,i)=>"logos/default-"+i+".png")];
+ for(const f of required){assert.ok(fs.statSync(path.join(root,f)).size>0,f+" missing or empty");}
 });

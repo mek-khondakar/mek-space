@@ -340,7 +340,7 @@ settingsGear.onclick=()=>{if(settingsPanel.open)settingsPanel.close();else openS
 $("widgetSettings").onclick=()=>openSettings($("widgetSettings"),"widgetsGroup");
 settingsSearch.addEventListener("input",filterSettings);
 settingsPanel.addEventListener("close",()=>{closeShortcutEditor();document.body.classList.remove("settings-open");settingsGear.setAttribute("aria-expanded","false");settingsTrigger?.focus({preventScroll:true});settingsTrigger=null;theme();tick();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.open&&!document.querySelector("#weatherDialog[open], #calDialog[open]")){e.preventDefault();if(!managerEditor.hidden){closeShortcutEditor();$("managerAdd").focus({preventScroll:true});}else settingsPanel.close();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.open&&!document.querySelector("dialog[open]:not(#settingsDialog)")){e.preventDefault();if(!managerEditor.hidden){closeShortcutEditor();$("managerAdd").focus({preventScroll:true});}else settingsPanel.close();}});
 
 $("settingsForm").onsubmit=e=>{e.preventDefault();if(e.submitter!==$("settingsForm").querySelector(".settings-drawer-footer button[type=submit]")&&!managerEditor.hidden){$("saveAppBtn").click();return;}const name=$("displayName").value.trim();const previous=state.settings;state.settings={...previous,name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper,...(window.mekStudioDraft?.()||{})};const ok=save();if(!ok){state.settings=previous;$("settingsStatus").textContent=tr("Could not save settings in this browser.");return;}applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();toast("Settings saved.");};
 document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
@@ -377,6 +377,7 @@ $("themeBtn").onclick=()=>{
  if($("settingsDialog").open)$("theme").value=state.settings.theme;
 };
 applyLanguage(state.settings.language);theme();tick();let lastClockMinute=Math.floor(Date.now()/60000);setInterval(()=>{if(document.hidden)return;const minute=Math.floor(Date.now()/60000);if(state.settings.showSeconds||minute!==lastClockMinute){lastClockMinute=minute;tick();}},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){lastClockMinute=Math.floor(Date.now()/60000);tick();}});render();reflectConnection();
+
 
 
 

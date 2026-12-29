@@ -71,7 +71,7 @@
     if(ticket!==micEpoch||phase!=="mic")return;
     if(!visible()||battery()){stopMic(!visible()?"Microphone stopped when this tab was hidden.":"Microphone paused for battery saver.");return;}
     if(now-lastFrame>=32){
-     lastFrame=now;analyser.getFloatTimeDomainData(samples);analyser.getByteFrequencyData(bins);
+     lastFrame=now;try{analyser.getFloatTimeDomainData(samples);analyser.getByteFrequencyData(bins);}catch{stopMic("Microphone unavailable.");return;}
      const raw=soundLevel(samples);level=level*.63+raw*.37;widget.style.setProperty("--level",level.toFixed(3));
      for(let i=0;i<bars.length;i++)bars[i].style.setProperty("--bar-level",(bandLevel(bins,i,bars.length)*Math.min(1,level*3)).toFixed(3));
     }
@@ -114,3 +114,4 @@
  document.addEventListener("mek-language",()=>{render();permissions();});
  resetLevel();render();permissions();refresh();
 })();
+

@@ -390,10 +390,10 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 @media(max-width:360px){.motion-widget .widget-head{flex-wrap:wrap}.moon-orbit{width:94px;height:94px}.moon-orbit canvas{width:88px;height:88px}.lunar-body{gap:12px}.dice-stage{gap:16px}}
 @media(prefers-reduced-motion:reduce){.connection i,.temp-change,.moon-orbit i,.activity-bar,.phrase-output.typing:after,.dice-face.rolling{animation:none!important}.timer-ring,.timer-marker,.solar-orb,.journey-line>span,.journey-line>b,.lunar-track span,.task-meter span,.temp-range i{transition:none!important}}
 
-/* v3.6: preserve the supplied monogram geometry and match the active palette. */
-.brand-mark.brand-mark-custom{box-sizing:border-box;padding:0;background:color-mix(in srgb,var(--accent) 13%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 24%,var(--border));box-shadow:0 4px 18px #0002;border-radius:11px;width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center}
-.brand-mark.brand-mark-custom .brand-monogram{position:static;inset:auto;display:block;width:29px;height:30px;background:var(--accent);mask:url("brand-logo.png") center/contain no-repeat;-webkit-mask:url("brand-logo.png") center/contain no-repeat;filter:drop-shadow(0 1px 1px #0003)}
-:root[data-theme="light"] .brand-mark.brand-mark-custom .brand-monogram{background:#51418e}
+/* v4.2.1: real embedded PNG, no CSS mask or network dependency. */
+.brand-mark.brand-mark-custom{box-sizing:border-box;padding:0;background:var(--panel);background:color-mix(in srgb,var(--accent) 13%,var(--panel));border:1px solid var(--border);border-color:color-mix(in srgb,var(--accent) 24%,var(--border));box-shadow:0 4px 18px #0002;border-radius:11px;width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center}
+.brand-mark.brand-mark-custom .brand-monogram{position:static;inset:auto;display:block;width:29px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 1px #0003)}
+:root[data-theme="light"] .brand-mark.brand-mark-custom .brand-monogram{filter:brightness(0) saturate(100%) invert(25%) sepia(30%) saturate(1900%) hue-rotate(225deg)}
 .moon-orbit{width:126px;height:126px;background:radial-gradient(circle,#7d8abb24,transparent 72%)}
 .moon-orbit canvas{width:118px;height:118px;filter:drop-shadow(0 0 11px #8c9cc92a)}
 .journey-head-actions{display:flex;gap:7px;align-items:center;flex-shrink:0}
@@ -568,3 +568,4 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 @media(max-width:480px){.audio-main{grid-template-columns:110px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.audio-widget *,.audio-widget *:before{animation:none!important;transition:none!important}.audio-widget[data-mode="mic"] .audio-core,.audio-widget[data-mode="mic"] .audio-core-glint{transform:none}}
 :root[data-battery="true"] .audio-widget *{animation:none!important}
+
