@@ -91,7 +91,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 4.2.1. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
+Version 4.3.0. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
 
 ---
 
@@ -138,3 +138,21 @@ Click **Enable microphone** on the card to request explicit browser permission a
 - Weather fetch timeouts work without relying on newer AbortSignal.timeout support, and closed or superseded location searches cannot repopulate the dialog.
 - Escape closes the appropriate modal instead of accidentally closing Settings; a failed microphone analyser releases microphone tracks.
 - Package regression checks validate the original logo, script loading order, manifest, fonts, wallpapers, moon textures and all default shortcut icons.
+
+## v4.3.0 — Smart Update System
+
+MEK Space checks a small public release metadata file on GitHub when a dashboard is opened, when connectivity returns, and periodically while the dashboard is visible (at most once per six hours per open tab, except manual checks and reconnects). Settings → Software updates lets you check immediately or disable automatic checks. A new version displays bilingual release notes and a download link; “Remind me later” silences that version for 24 hours. No personal data is sent and no remote executable code is loaded.
+
+### Updating an existing installation
+
+1. In MEK Space Settings → Backup & restore, export a backup as a precaution.
+2. [Download the latest ZIP](https://github.com/mek-khondakar/mek-space/archive/refs/heads/main.zip) and extract it.
+3. Copy the contents of the extracted `mek-space-main` folder (including `manifest.json`) into the **same existing extension folder**, replacing the old files. Do not uninstall the extension or select a new folder; keeping the original folder preserves its extension identity and local data.
+4. Open `chrome://extensions/` and click the circular Reload arrow on MEK Space. Open a new tab. Accept the new GitHub metadata host permission if Chrome requests it.
+5. Check the version in Settings → Software updates. If data is missing, import the backup.
+
+GitHub distribution does not silently install updates. A user on v4.2.1 or earlier needs to perform this update once to receive future update notifications.
+
+### Publishing a future update
+
+Keep `manifest.json`, the version constant in `update.js`, the footer and the bilingual `update.json` release metadata in sync; update the cache-busting script/style versions and regression test expectations. Commit these together to main. The metadata contains only text and a version, never executable code. Download links always target the official MEK Space repository.

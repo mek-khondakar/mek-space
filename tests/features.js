@@ -20,13 +20,13 @@
    const f=document.createElement("iframe");f.title="Isolated test dashboard";
    const doc=new DOMParser().parseFromString(html,"text/html"),base=document.createElement("base");base.href=new URL("../",location.href).href;doc.head.prepend(base);
    const sources=[...doc.scripts].map(s=>new URL(s.getAttribute("src"),base.href).href);doc.scripts.length&&[...doc.scripts].forEach(s=>s.remove());
-   const fixture=doc.createElement("script");fixture.src=new URL("fixture.js?v=4.2.1",location.href).href;fixture.defer=true;fixture.dataset.scripts=JSON.stringify(sources);doc.head.append(fixture);
+   const fixture=doc.createElement("script");fixture.src=new URL("fixture.js?v=4.3.0",location.href).href;fixture.defer=true;fixture.dataset.scripts=JSON.stringify(sources);doc.head.append(fixture);
    f.srcdoc="<!doctype html>"+doc.documentElement.outerHTML;$("frameBox").append(f);
    await until(()=>f.contentWindow?.mekQAReady||f.contentWindow?.mekQAError,"Dashboard did not initialize",20000);
    assert(!f.contentWindow.mekQAError,f.contentWindow.mekQAError);return f;
   }
   try{
-   const response=await fetch("../index.html?qa=4.2.1",{cache:"no-store"});assert(response.ok,"Dashboard not available");html=await response.text();assert(html.includes("v4.2.1"),"Deployment has not reached v4.2.1 yet");
+   const response=await fetch("../index.html?qa=4.3.0",{cache:"no-store"});assert(response.ok,"Dashboard not available");html=await response.text();assert(html.includes("v4.3.0"),"Deployment has not reached v4.3.0 yet");
    const f=await frame(),w=f.contentWindow,d=f.contentDocument,g=id=>d.getElementById(id),text=id=>g(id).textContent.trim(),click=id=>g(id).click(),evt=(id,type)=>g(id).dispatchEvent(new w.Event(type,{bubbles:true})),input=(id,value)=>{g(id).value=value;evt(id,"input");},select=(id,value)=>{g(id).value=value;evt(id,"change");},submit=id=>g(id).requestSubmit();
    const cat=id=>d.querySelector('[data-category="'+id+'"]').click(),count=()=>d.querySelectorAll("#sections .app-link").length,stored=()=>read("mek-new-tab-v3");
    await check("Fresh installation",()=>{assert(!text("greeting").includes("Emran"),"Personal name still displayed");assert(count()===6,"Daily shortcut count");cat("personal");assert([...d.querySelectorAll("#sections a")].every(a=>!/mek-khondakar|mek-emran/.test(a.href)),"Personal owner link found");cat("daily");return "Neutral greeting and generic personal shortcuts";});

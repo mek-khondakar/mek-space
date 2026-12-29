@@ -569,3 +569,14 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 @media(prefers-reduced-motion:reduce){.audio-widget *,.audio-widget *:before{animation:none!important;transition:none!important}.audio-widget[data-mode="mic"] .audio-core,.audio-widget[data-mode="mic"] .audio-core-glint{transform:none}}
 :root[data-battery="true"] .audio-widget *{animation:none!important}
 
+
+/* Smart update: non-modal and follows the current theme. */
+.update-notice[hidden],#updateSettingsRelease[hidden]{display:none!important}
+.update-notice{position:fixed;z-index:25;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box;padding:20px;border:1px solid var(--border);border-radius:24px;background:var(--glass);color:var(--text);backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);box-shadow:0 12px 50px #0005;animation:update-in .32s ease-out}
+.update-notice-head{display:flex;gap:12px;align-items:center}.update-notice-head>div{flex:1;min-width:0}.update-notice-head p{margin:3px 0;font-size:12px}.update-emblem{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;border:1px solid var(--border);background:var(--input);color:var(--accent);font-size:28px;flex:none}
+.update-notice h2{font-size:20px;line-height:1.35;margin:18px 0 9px}.update-version-line{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}.update-notice .update-version-line{color:var(--accent);font-weight:700}
+.update-notes{padding-inline-start:19px;margin:10px 0 16px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}.update-actions{display:flex;flex-wrap:wrap;gap:8px}.update-actions>*{flex:1;text-align:center;min-width:120px}.update-download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}.update-guide{display:block;color:var(--accent);font-size:12px;margin-top:12px;text-decoration:underline}.update-hint{font-size:11px;margin:8px 0 0}.update-settings #updateStatus{min-height:1.2em;margin:0}.update-auto{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}.update-auto input{flex:none;width:auto!important}.update-settings #updateSettingsRelease{padding:12px;border:1px solid var(--border);border-radius:12px}.update-notice button,.update-notice a{min-height:40px}
+@keyframes update-in{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.update-notice{animation:none}}
+html[data-battery="true"] .update-notice{animation:none}
+@media(max-width:480px){.update-notice{left:12px;bottom:76px;width:calc(100vw - 24px);max-height:calc(100dvh - 96px);padding:16px;border-radius:18px}}

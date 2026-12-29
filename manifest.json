@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "MEK Space — New Tab",
-  "version": "4.2.1",
+  "name": "MEK Space \u2014 New Tab",
+  "version": "4.3.0",
   "description": "A bilingual personal new tab with original website icons, live weather and productivity tools.",
   "chrome_url_overrides": {
     "newtab": "index.html"
@@ -14,7 +14,8 @@
   },
   "host_permissions": [
     "https://api.open-meteo.com/*",
-    "https://geocoding-api.open-meteo.com/*"
+    "https://geocoding-api.open-meteo.com/*",
+    "https://raw.githubusercontent.com/mek-khondakar/mek-space/*"
   ],
   "permissions": [
     "storage",
