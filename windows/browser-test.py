@@ -69,7 +69,8 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
             expect(page.locator("#settingsForm .settings-drawer-footer button[type=submit]")).to_be_visible()
             expect(page.locator("#settingsGroups .setting-group")).to_have_count(13)
             # The drawer slides in; measure only once the entrance animation has settled.
-            page.wait_for_function("""()=>{const e=document.querySelector('#settingsDialog'),r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}""",timeout=5000)
+            page.locator("#settingsDialog").evaluate("async e => { await Promise.all(e.getAnimations().map(a=>a.finished.catch(()=>{}))); }")
+            print("Classic drawer geometry:",width,page.locator("#settingsDialog").evaluate("e=>({rect:e.getBoundingClientRect().toJSON(),viewport:[innerWidth,innerHeight]})"))
             assert page.locator("#settingsDialog").evaluate("""e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}"""),width
             page.locator("#settingsSearch").fill("wallpaper")
             expect(page.locator("#wallpaperGroup")).to_be_visible()
