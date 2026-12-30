@@ -37,3 +37,6 @@ test('Classic drawer structural boundaries retain the independent settings foote
  assert.equal(stack.length,0);assert.equal(groups.length,13);
  assert.match(h,/<\/form>\s*<\/dialog>\s*<div id="installedSuccess"/);
 });
+test('Classic settings do not blur or dim the live workspace preview',()=>{
+ const css=read('unified.css');assert.match(css,/#settingsDialog::backdrop\{[^}]*background:transparent;[^}]*backdrop-filter:none/);
+});

@@ -287,6 +287,6 @@ The screenshots above document previous dashboard versions. The current dashboar
 
 **বাংলা:** নতুন ট্যাবেই সব ১৫টি কার্ড, সার্চ সাজেশন, নতুন গেম, উন্নত আবহাওয়া ও বাস্তবসম্মত গ্রাফিক্স। আলাদা Studio View প্রয়োজন নেই। আগের সেটিংস ও তথ্য সংরক্ষণ করা হয়। Windows-এ আপডেটারের মাধ্যমে পরবর্তী সংস্করণ ইনস্টল করুন।
 
-## 4.6.5 · Classic controls restored
+## 4.6.6 · Classic controls restored
 
 The original Classic right-hand settings drawer, corner-aligned logo, and single theme switch are restored in the unified dashboard. All fifteen widgets remain on the same New Tab; the settings drawer edits the unified records and supports Save/Cancel with live appearance and shape previews.

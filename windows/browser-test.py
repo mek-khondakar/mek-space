@@ -63,9 +63,12 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         expect(page.locator("#net")).to_be_hidden()
         for width,height in [(360,800),(768,900),(1280,720),(1920,1080)]:
             page.set_viewport_size({"width":width,"height":height})
+            # Previous drawer close can still be restoring the shell's animated margin.
+            page.wait_for_function("""()=>!document.body.classList.contains('settings-open')&&(()=>{const a=document.querySelector('.classic-topbar .brand').getBoundingClientRect(),b=document.querySelector('#toneSwitch').getBoundingClientRect();return a.left<40&&innerWidth-b.right<40})()""",timeout=5000)
             assert page.evaluate("""()=>{const a=document.querySelector('.classic-topbar .brand').getBoundingClientRect(),b=document.querySelector('#toneSwitch').getBoundingClientRect();return a.left<40&&innerWidth-b.right<40}"""), width
             page.locator("#settingsBtn").click()
             expect(page.locator("#settingsDialog")).to_be_visible()
+            assert page.locator("#settingsDialog").evaluate("e=>{const b=getComputedStyle(e,'::backdrop');return b.backdropFilter==='none'&&b.backgroundColor==='rgba(0, 0, 0, 0)'}"), width
             expect(page.locator("#settingsForm .settings-drawer-footer button[type=submit]")).to_be_visible()
             expect(page.locator("#settingsGroups .setting-group")).to_have_count(13)
             # The drawer slides in; measure only once the entrance animation has settled.
