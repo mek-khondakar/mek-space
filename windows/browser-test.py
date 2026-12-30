@@ -25,12 +25,19 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     context = pw.chromium.launch_persistent_context(
         profile, channel="chromium", headless=True, timeout=45000,
         ignore_default_args=["--disable-extensions"],
-        args=[f"--disable-extensions-except={target}", f"--load-extension={target}"])
+        args=[f"--load-extension={target}"])
     try:
         worker = next(iter(context.service_workers), None) or context.wait_for_event("serviceworker", timeout=30000)
         url = worker.url.rsplit("/", 1)[0] + "/"
         assert [url] == registration["allowed_origins"], (url, registration["allowed_origins"])
         print("PASS unpacked Chrome identity matches the installer")
+        # Match a user's unpacked install, where Developer mode remains on.
+        manager=context.new_page()
+        manager.goto("chrome://extensions/")
+        dev=manager.locator("extensions-toolbar #devMode")
+        if dev.get_attribute("aria-pressed")!="true" and not dev.evaluate("(e)=>e.checked"):
+            dev.click()
+        print("Developer mode:",dev.evaluate("(e)=>e.checked"))
         page = context.new_page()
         page.on("pageerror", lambda error: print("page error:",error))
         page.set_default_timeout(18000)
@@ -48,7 +55,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         # A browser can reuse the service worker target across extension reloads.
         # Read Chrome's installed manifest in a fresh extension page instead.
         after=context.new_page()
-        deadline=time.monotonic()+60
+        deadline=time.monotonic()+22
         seen=None
         while time.monotonic()<deadline:
             if file.read_bytes()==Path("manifest.json").read_bytes():
@@ -60,6 +67,11 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
                 except Exception as err:
                     print("Waiting for extension activation:",str(err)[:120])
             after.wait_for_timeout(850)
+        if seen!=current:
+            manager.reload()
+            manager.wait_for_timeout(1000)
+            print("Extensions:",manager.locator("extensions-item").all_inner_texts())
+            print("Chrome state:",manager.evaluate("""async ()=>(await chrome.developerPrivate.getExtensionsInfo({includeDisabled:true})).filter(e=>e.name.includes('MEK')).map(e=>({id:e.id,state:e.state,disableReasons:e.disableReasons,version:e.version,errors:e.manifestErrors}))"""))
         assert seen==current, ("Unexpected Chrome runtime version",seen,current)
         expect(after.locator("#updateInstalled")).to_have_text("v"+current)
         assert after.evaluate("localStorage.getItem('mek-ci-preserve')")=="ok"
