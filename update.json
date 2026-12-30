@@ -1,15 +1,13 @@
 {
-  "version": "4.5.0",
+  "version": "4.6.0",
   "notes": {
     "en": [
-      "New tab and extension icons now use the dashboard logo.",
-      "Preview category shapes before saving. Rounded triangles and hexagons have a glass finish.",
-      "Five more clock styles, including a live analog dial."
+      "Guided Windows setup and automatic connection checks.",
+      "One-click updates after setup. ZIP is now a manual alternative."
     ],
     "bn": [
-      "ট্যাব ও এক্সটেনশনে ড্যাশবোর্ডের লোগো।",
-      "ক্যাটাগরির শেপ আগে দেখে তারপর সেভ করুন। ত্রিভুজ ও ষড়ভুজের কোণ এখন গোল।",
-      "কাঁটাওয়ালা ঘড়িসহ পাঁচটি নতুন স্টাইল।"
+      "উইন্ডোজ সেটআপের ধাপে ধাপে নির্দেশনা ও স্বয়ংক্রিয় সংযোগ পরীক্ষা।",
+      "সেটআপের পর এক ক্লিকে আপডেট। জিপ শুধু ম্যানুয়াল পদ্ধতির জন্য।"
     ]
   }
 }

@@ -609,3 +609,14 @@ html[data-battery="true"] .update-notice{animation:none}
 .dial-hand.minutes{height:35%}
 .dial-hand.seconds{height:39%;width:2px;left:calc(50% - 1px);background:var(--accent)}
 .dial-pin{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);background:var(--accent);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px currentColor}
+
+#windowsSetup{padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--input);font-size:13px;line-height:1.55}
+#windowsSetup ol{margin:0;padding-inline-start:20px}
+#windowsSetup li+li{margin-top:7px}
+.manual-update{margin-top:14px;font-size:13px}
+.manual-update summary{cursor:pointer;color:var(--muted);padding:8px 0}
+.manual-update a{display:block;margin-top:8px}
+#updateNotice.windows .update-download,#updateNotice.windows>.update-guide{display:none!important}
+#updateNotice{max-height:85vh;overflow:auto}
+#updateProgress.connected{color:var(--text)}
+#updateProgress.connected::before{content:"● ";color:#30bc91}

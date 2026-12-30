@@ -1,5 +1,22 @@
 "use strict";
 const bn={
+
+ "Set up updates": "আপডেট সেটআপ করুন",
+ "Manual update (ZIP)": "নিজে আপডেট করুন (ZIP)",
+ "One-time Windows setup": "একবারের উইন্ডোজ সেটআপ",
+ "Already installed? Choose Connect updater below.": "আগেই ইনস্টল করেছেন? নিচে আপডেটার সংযুক্ত করুন।",
+ "Back up your data. Verify the installer before running it from Downloads.": "ব্যাকআপ নিন। ডাউনলোডস থেকে চালানোর আগে ইনস্টলার যাচাই করুন।",
+ "Select the exact folder loaded in Chrome, then choose Install updater.": "Chrome-এ লোড করা একই ফোল্ডার বেছে Install updater চাপুন।",
+ "Return here, connect and approve Chrome’s permission once.": "এখানে ফিরে সংযুক্ত করুন এবং একবার Chrome-এর অনুমতি দিন।",
+ "Verify installer (SHA-256)": "ইনস্টলার যাচাই (SHA-256)",
+ "Checking updater connection…": "আপডেটারের সংযোগ পরীক্ষা হচ্ছে…",
+ "Updater not connected. Complete setup once.": "আপডেটার সংযুক্ত নেই। একবার সেটআপ করুন।",
+ "New files are installed. Reload MEK Space to activate them.": "নতুন ফাইল ইনস্টল হয়েছে। চালু করতে MEK Space রিলোড করুন।",
+ "Reload MEK Space": "MEK Space রিলোড করুন",
+ "Connection failed. Check the selected Chrome folder and reconnect.": "সংযোগ ব্যর্থ। Chrome-এর ফোল্ডার মিলিয়ে আবার সংযুক্ত করুন।",
+ "The updater did not respond. Check the installed version before retrying.": "আপডেটার সাড়া দেয়নি। আবার চেষ্টা করার আগে ইনস্টল করা ভার্সন দেখুন।",
+ "Update failed. Check the folder and retry.": "আপডেট হয়নি। ফোল্ডার দেখে আবার চেষ্টা করুন।"
+,
  "Audio Orbit":"অডিও অরবিট",
  "Idle":"নীরব",
  "Sound reactive":"শব্দে সাড়া দেয়",

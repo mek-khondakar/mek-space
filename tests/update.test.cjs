@@ -32,7 +32,7 @@ function setup({response=fresh,online=true,storage=new Map(),extension=false,nat
  const doc={getElementById:element,documentElement:{lang:"en"},hidden:false,querySelector:()=>dialog?{}:null,querySelectorAll:s=>s==="dialog"?[{}]:[],createElement:()=>({textContent:""}),addEventListener:(k,f)=>events.set(k,f)};
  const window={fetch:async(url)=>{requests++;assert.ok(url.endsWith("/update.json"));if(extension)assert.equal(url,"https://raw.githubusercontent.com/mek-khondakar/mek-space/main/update.json");if(response instanceof Error)throw response;return {ok:true,text:async()=>JSON.stringify(response)};},addEventListener:(k,f)=>winEvents.set(k,f)};
  const context={window,document:doc,location:{protocol:extension?"chrome-extension:":"https:",href:extension?"chrome-extension://example/index.html":"https://example.test/index.html"},chrome:{runtime:{getManifest:()=>({version:CURRENT})}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},navigator:{get onLine(){return !offline;}},MutationObserver:class{constructor(f){observers.push(f);}observe(){}},tr:s=>doc.documentElement.lang==="bn"?"BN:"+s:s,URL,AbortController,setTimeout,clearTimeout,setInterval:()=>0,Date};
- if(native){context.navigator.platform="Win32";context.chrome.permissions={request:async()=>native.allow};context.chrome.runtime.sendMessage=async message=>{native.calls.push(message.action);return native.reply||{ok:true,version:message.version};};}
+ if(native){context.navigator.platform="Win32";context.chrome.permissions={contains:async()=>!!native.granted,request:async()=>native.allow};context.chrome.runtime.reload=()=>native.reload=true;context.chrome.runtime.sendMessage=async message=>{native.calls.push(message.action);return native.reply||{ok:true,version:message.version};};}
  vm.runInNewContext(source,context);
  return {element,doc,events,winEvents,storage,requests:()=>requests,settle:()=>new Promise(resolve=>setImmediate(resolve)),click:id=>element(id).events.click(),change:(id,value)=>{element(id).checked=value;element(id).events.change();},dialog:value=>{dialog=value;observers.forEach(f=>f());},online:()=>{offline=false;winEvents.get("online")();}};
 }
@@ -53,7 +53,7 @@ test("latest version, offline/reconnect, network error, and opt-out with manual 
 test("Windows update is explicit and the installer remains hidden on other platforms",async()=>{
  const native={allow:true,calls:[]};
  const s=setup({extension:true,native});await s.settle();
- assert.deepEqual(native.calls,[]);assert.equal(s.element("installNow").hidden,false);
+ assert.deepEqual(native.calls,[]);assert.equal(s.element("installNow").hidden,true);assert.equal(s.element("setupNotice").hidden,false);
  await s.click("connectUpdater");assert.equal(s.element("updateProgress").textContent,"Windows updater connected.");
  await s.click("installNow");assert.deepEqual(native.calls,["status","update"]);
  assert.equal(s.storage.get("mek-space-update-completed"),fresh.version);
@@ -65,9 +65,9 @@ test("Windows update is explicit and the installer remains hidden on other platf
 test("denial, invalid releases and version mismatch stay retryable",async()=>{
  const native={allow:false,calls:[]};
  const s=setup({extension:true,native});await s.settle();
- await s.click("installFromSettings");assert.deepEqual(native.calls,[]);
+ await s.click("connectUpdater");assert.deepEqual(native.calls,[]);
  assert.match(s.element("noticeProgress").textContent,/not granted/);
- native.allow=true;native.reply={ok:false,code:"verify"};await s.click("installNow");
+ native.allow=true;await s.click("connectUpdater");native.reply={ok:false,code:"verify"};await s.click("installNow");
  assert.match(s.element("noticeProgress").textContent,/verification failed/);
  native.reply={ok:true,version:"2.0.0"};await s.click("installNow");
  assert.match(s.element("noticeProgress").textContent,/mismatch/);
@@ -91,4 +91,35 @@ test("service worker limits native calls to the dashboard and reloads only on ma
  answer={ok:true,version:fresh.version};await request();assert.equal(delays.length,1);
  assert.equal(calls[0][0],"com.mekkhondakar.mekspace");assert.deepEqual(Object.keys(calls[0][1]),["action","version"]);
  delays[0]();assert.equal(reloads,1);
+});
+test("existing permission probes status without a prompt, then one click installs",async()=>{
+ const native={calls:[],granted:true,allow:false},s=setup({extension:true,native});await s.settle();
+ assert.deepEqual(native.calls,["status"]);assert(s.element("windowsSetup").hidden);
+ assert.equal(s.element("installFromSettings").hidden,false);
+ await Promise.all([s.click("installFromSettings"),s.click("installNow")]);
+ assert.deepEqual(native.calls,["status","update"]);assert(s.element("installNow").disabled);
+});
+test("missing host blocks install and reconnect recovers",async()=>{
+ const native={calls:[],granted:true,allow:true,reply:{ok:false,code:"setup"}},s=setup({extension:true,native});await s.settle();
+ await s.click("installNow");assert.deepEqual(native.calls,["status"]);assert(!s.element("windowsSetup").hidden);
+ native.reply=null;await s.click("connectUpdater");assert(!s.element("installNow").hidden);
+});
+test("setup already installed newer files: activate without a second download",async()=>{
+ const native={calls:[],granted:true,reply:{ok:true,version:fresh.version}},s=setup({extension:true,native});await s.settle();
+ assert(!s.element("activateUpdate").hidden);assert(s.element("installNow").hidden);
+ await s.click("activateUpdate");assert(native.reload);assert.deepEqual(native.calls,["status"]);
+});
+test("opening settings checks connection even without a release",async()=>{
+ const native={calls:[],granted:true},s=setup({extension:true,native,response:{...fresh,version:CURRENT}});await s.settle();
+ assert.deepEqual(native.calls,[]);const group=s.element("updateGroup");group.open=true;group.events.toggle();await s.settle();
+ assert.deepEqual(native.calls,["status"]);assert.equal(s.element("updateProgress").textContent,"Windows updater connected.");
+ assert(s.element("updateSettingsRelease").hidden);
+});
+test("network and locked-folder failures keep Update Now retryable",async()=>{
+ const native={calls:[],granted:true},s=setup({extension:true,native});await s.settle();
+ for(const code of ["network","locked","busy"]){
+  native.reply={ok:false,code};await s.click("installFromSettings");
+  assert(!s.element("installNow").disabled);assert(!s.element("installNow").hidden);
+  assert(!s.storage.has("mek-space-update-completed"));
+ }
 });
