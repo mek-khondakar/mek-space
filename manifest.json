@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MEK Space \u2014 New Tab",
-  "version": "4.6.0",
+  "version": "4.6.1",
   "description": "A bilingual personal new tab with original website icons, live weather and productivity tools.",
   "chrome_url_overrides": {
     "newtab": "index.html"
@@ -15,7 +15,8 @@
   "host_permissions": [
     "https://api.open-meteo.com/*",
     "https://geocoding-api.open-meteo.com/*",
-    "https://raw.githubusercontent.com/mek-khondakar/mek-space/*"
+    "https://raw.githubusercontent.com/mek-khondakar/mek-space/*",
+    "https://air-quality-api.open-meteo.com/*"
   ],
   "permissions": [
     "storage",

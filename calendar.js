@@ -97,8 +97,26 @@
   }
   $("calendarType").value=state.settings.calendarType;$("calendarType").onchange=()=>{const type=$("calendarType").value;if(commitApps({...state,settings:{...state.settings,calendarType:type}}))renderCalendar();};
   document.addEventListener("mek-settings-applied",()=>{$("calendarType").value=state.settings.calendarType;renderCalendar({animate:false});});
-  $("calWeek").onclick=()=>{if(view!=="week"){view="week";renderCalendar();}};
-  $("calMonth").onclick=()=>{if(view!=="month"){view="month";renderCalendar();}};
+  function switchView(next){
+    if(view===next)return;
+    const opening=next==="month";
+    const speed=motionOff()||typeof cells.animate!=="function"?0:motionScale();
+    const card=cells.closest(".calendar-widget");
+    card.style.setProperty("--calendar-duration",((opening?680:520)*speed)+"ms");
+    view=next;
+    renderCalendar();
+    if(!speed)return;
+    for(const [i,cell] of [...cells.children].entries()){
+      const delay=opening?Math.floor(i/7)*86+(i%7)*9:i*16;
+      cell.animate([
+        {opacity:0,translate:opening?"0 -9px":"0 7px"},
+        {opacity:1,translate:"0 0"}
+      ],{delay:delay*speed,duration:(opening?450:380)*speed,
+         easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
+    }
+  }
+  $("calWeek").onclick=()=>switchView("week");
+  $("calMonth").onclick=()=>switchView("month");
   $("prevMonth").onclick=()=>navigate(-1);$("nextMonth").onclick=()=>navigate(1);
   $("todayBtn").onclick=()=>select(civil());
   cells.addEventListener("keydown",e=>{

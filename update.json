@@ -1,13 +1,13 @@
 {
-  "version": "4.6.0",
+  "version": "4.6.1",
   "notes": {
     "en": [
-      "Guided Windows setup and automatic connection checks.",
-      "One-click updates after setup. ZIP is now a manual alternative."
+      "12 wallpapers plus custom images, dark icons and 12 shortcut shapes.",
+      "Open Studio view for 15 cards, new typography and Drift Relay."
     ],
     "bn": [
-      "উইন্ডোজ সেটআপের ধাপে ধাপে নির্দেশনা ও স্বয়ংক্রিয় সংযোগ পরীক্ষা।",
-      "সেটআপের পর এক ক্লিকে আপডেট। জিপ শুধু ম্যানুয়াল পদ্ধতির জন্য।"
+      "১২টি ওয়ালপেপার, নিজের ছবি, ডার্ক আইকন ও ১২টি শেপ।",
+      "স্টুডিও ভিউতে ১৫টি কার্ড, ফন্ট ও ড্রিফট রিলে গেম।"
     ]
   }
 }

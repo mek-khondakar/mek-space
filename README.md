@@ -271,3 +271,11 @@ Automatic checks are on by default. Turn off **Check for updates automatically**
 ### Publishing a future update
 
 [Sign and verify the release](windows/README.md) before publishing. Keep `manifest.json`, the version constant in `update.js`, the footer and the bilingual `update.json` release metadata in sync. Update the cache-busting script/style versions and regression test expectations. Commit these together to main. The metadata contains only text and a version, never executable code. Download links always target the official MEK Space repository.
+
+## 4.6.1 · Appearance and Studio
+
+Open **Settings → Wallpaper** to choose any of the eight original presets, Midnight lake, Tea valley, Amber river, Coral bay, or your own photo. Save changes to keep your choice. Dark icons follow the active dark theme. Light mode preserves the original treatment.
+
+Select **Studio view** in Settings or beside My workspace for the 15-card layout, Drift Relay, and additional type controls. **Open Studio on new tabs** is optional. Use **Classic** to return to the existing dashboard, backup tools, and software updates. Studio uses a separate local store for its cards and appearance. Its reminders and focus timer need the page open. Weather scenes are illustrations. Live weather and air quality require a network connection.
+
+**বাংলা** — সেটিংস থেকে পুরোনো ও নতুন ওয়ালপেপার বেছে সেভ করুন। ডার্ক থিমে আইকনের রং নিজে থেকে বদলাবে। ১৫টি কার্ড ও গেম পেতে **স্টুডিও ভিউ** খুলুন। আগের ডেটা ও আপডেটের জন্য **Classic** চাপুন। দুই ভিউয়ের কার্ডের ডেটা আলাদা থাকে।

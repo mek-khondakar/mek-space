@@ -82,3 +82,8 @@
  apply(state.settings);tick();arrange();renderReminders();scheduleReminders();checkDue();
  if(!hadSavedSettings&&!state.settings.welcomeDone&&window.top===window)welcome();
 })();
+
+// Explicit Studio preference. Classic remains accessible from Studio or via #classic.
+if(location.hash!=="#classic" && localStorage.getItem("mek-open-studio")==="yes"){
+ location.replace("workspace.html");
+}

@@ -23,6 +23,36 @@
  const enabled=()=>state.settings.showAudioPopup!==false;
  const battery=()=>state.settings.batterySaver===true||document.documentElement.dataset.battery==="true";
  const visible=()=>!widget.hidden&&!document.hidden;
+ const wave=document.createElement("canvas"),pen=wave.getContext("2d");
+ wave.width=wave.height=280;ring.parentElement.append(wave);
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ let activeView=false,loop=0,prev=0;
+ function pulse(ms){
+  if(!activeView||!visible())return;
+  const still=battery()||reduced.matches;
+  if(!still)loop=requestAnimationFrame(pulse);
+  if(!still&&ms-prev<33)return;prev=ms;
+  const t=still?0:ms/1000,media=widget.dataset.mode==="media",mic=phase==="mic";
+  const energy=still?0:mic?level:media?.34+.21*Math.sin(t*4):.06;
+  pen.setTransform(2,0,0,2,140,140);pen.clearRect(-70,-70,140,140);
+  const ink=pen.createLinearGradient(-49,-35,46,42);
+  ink.addColorStop(0,"#36d8fb");ink.addColorStop(.5,"#a996ff");ink.addColorStop(1,"#ff8bb8");
+  pen.strokeStyle=ink;pen.lineWidth=1;
+  for(let j=0;j<10;j++){
+   pen.beginPath();pen.globalAlpha=.22+.054*j;
+   for(let k=0;k<=144;k++){
+    const a=k*Math.PI/72,b=mic&&!still?Number(bars[Math.floor(k/4)%36].style.getPropertyValue("--bar-level")):0;
+    const r=35+j*1.25+(3+energy*6)*Math.sin(a*3+t*1.3+j*.22)+Math.cos(5*a-t*1.7+j*.19)*(2+energy*3)+b*8;
+    pen.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+   }
+   pen.closePath();pen.stroke();
+  }
+  pen.globalAlpha=1;
+ }
+ function resume(){cancelAnimationFrame(loop);prev=-50;pulse(performance.now())}
+ new IntersectionObserver(([e])=>{activeView=e.isIntersecting;resume()}).observe(wave);
+ document.addEventListener("visibilitychange",resume);reduced.addEventListener("change",resume);
+ new MutationObserver(resume).observe(document.documentElement,{attributes:true,attributeFilter:["data-battery"]});
  const supported=()=>!!(globalThis.navigator?.mediaDevices?.getUserMedia&&(globalThis.AudioContext||globalThis.webkitAudioContext));
  function render(){
   const tab=enabled()?current.selected:null,active=phase==="mic";

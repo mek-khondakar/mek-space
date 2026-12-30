@@ -1,6 +1,6 @@
 "use strict";
 const MekStudio=(()=>{
- const fonts=["modern","bold","mono","serif","rounded","split","analog","neon","outline","italic","tiles"], backgrounds=["original","sunrise","sunset","night","aurora","rain","ocean","forest"], layouts=["minimal","standard","productivity"], speeds=["slow","normal","fast"];
+ const fonts=["modern","bold","mono","serif","rounded","split","analog","neon","outline","italic","tiles"], backgrounds=["original","sunrise","sunset","night","aurora","rain","ocean","forest","lake","tea","river","coral"], layouts=["minimal","standard","productivity"], speeds=["slow","normal","fast"];
  const palettes={default:"",lavender:"#d6c7ff",mint:"#a6e8ce",sky:"#9ac9ff",peach:"#ffbf9c",rose:"#f5b4d1",gold:"#f5d58c"};
  const choice=(v,values,fallback)=>values.includes(v)?v:fallback;
  const clamp=(n,min,max,def)=>Number.isFinite(n)?Math.max(min,Math.min(max,Math.round(n))):def;
