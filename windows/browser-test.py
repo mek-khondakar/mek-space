@@ -56,6 +56,12 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
             page.keyboard.press("Escape")
             page.locator("#query").fill("")
         page.locator("#query").blur()
+        credit=page.locator("footer.mek-project-credit .portfolio-credit")
+        expect(credit).to_have_text("Developed by MD Emran Khondakar")
+        expect(credit).to_have_attribute("href","https://mek-khondakar.github.io/Emran-portfolio/")
+        expect(credit).to_have_attribute("target","_blank")
+        page.locator(".mek-project-top").click()
+        page.wait_for_function("()=>window.scrollY<30")
         # Restore the exact Classic header and settings, while leaving the 15 cards intact.
         expect(page.locator(".classic-topbar .brand")).to_be_visible()
         expect(page.locator(".classic-topbar .header-actions button")).to_have_count(1)

@@ -290,3 +290,7 @@ The screenshots above document previous dashboard versions. The current dashboar
 ## 4.6.6 · Classic controls restored
 
 The original Classic right-hand settings drawer, corner-aligned logo, and single theme switch are restored in the unified dashboard. All fifteen widgets remain on the same New Tab; the settings drawer edits the unified records and supports Save/Cancel with live appearance and shape previews.
+
+## 4.6.7 · Classic footer
+Restored the portfolio credit and back-to-top link. The logo and theme switch stay in opposite corners.
+Earth imagery via three-globe, Sun via THREEx.Planets. Weather scenes are illustrative.

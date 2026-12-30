@@ -1,15 +1,11 @@
 {
-  "version": "4.6.6",
+  "version": "4.6.7",
   "notes": {
     "en": [
-      "Restored the original Classic settings drawer and corner-aligned header, with only the theme switch at the top right.",
-      "All existing 15 cards, shortcut animations, search and stored data remain in the same dashboard.",
-      "The dashboard remains clear and visible while previewing settings."
+      "Restored the portfolio footer and back-to-top arrow. Adjusted Classic header spacing and contrast."
     ],
     "bn": [
-      "আগের Classic সেটিংস, একেবারে বাম কোণায় লোগো ও ডান কোণায় শুধু থিম সুইচ ফিরেছে।",
-      "১৫টি কার্ড, শর্টকাট অ্যানিমেশন, সার্চ ও আগের সংরক্ষিত তথ্য একই ড্যাশবোর্ডে রয়েছে।",
-      "সেটিংস খোলা অবস্থায় মূল ড্যাশবোর্ড ব্লার হবে না; পরিবর্তন সরাসরি দেখা যাবে।"
+      "ফুটারে পোর্টফোলিও লিংক ও ওপরে ফেরার বাটন ফিরেছে। লোগো ও থিম সুইচের অবস্থান ঠিক করা হয়েছে।"
     ]
   }
 }

@@ -458,7 +458,10 @@ function lunarInfo(){
  for(let i=1;i<=144;i++){let u=t+i*600000,x=pos(u)[0];if(y*x<0)list.push((y<0?'Moonrise':'Moonset')+' · '+new Date(u-600000*x/(x-y)).toLocaleString('en-GB',{timeZone:live?.timezone||'Asia/Dhaka',weekday:'short',hour:'2-digit',minute:'2-digit'}));y=x}
  return '<b>'+esc(live?.loc.name||'Dhaka')+' · ~'+km.toLocaleString()+' km</b><small>Approximate · next 24 hours</small>'+list.join('<br>')
 }
-const extra=document.createElement('div');extra.id='labMenu';extra.textContent='MEK Space · HTML preview · Earth via three-globe · Sun via THREEx.Planets · Weather scenes are illustrative · Data stays in this browser unless you request online services.';grid.after(extra);
+const creditFooter=document.createElement('footer');
+creditFooter.className='mek-project-credit';
+creditFooter.innerHTML='<a class="portfolio-credit" href="https://mek-khondakar.github.io/Emran-portfolio/" target="_blank" rel="noopener noreferrer">Developed by <strong>MD Emran Khondakar</strong></a><a class="mek-project-top" href="#top" aria-label="Back to top" title="Back to top">↑</a>';
+grid.after(creditFooter);
 
 const faces=["system-ui", "DM Sans", "Caveat", "Lora", "DM Mono", "Jost", "Nunito", "Playfair Display", "Space Grotesk", "Oswald", "Fraunces", "Raleway", "Poppins"];
 

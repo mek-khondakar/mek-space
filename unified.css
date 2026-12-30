@@ -836,7 +836,12 @@ html:has(.zoom){overflow:hidden}.box.off *,body.eco .widget *,body.sleep .widget
 #labEarth{border-radius:100%;width:48px;height:48px;flex-shrink:0;box-shadow:inset -10px -6px 13px #0a153aab,inset 5px 3px 6px #9ffaff66,0 0 15px #70dfff22;background-color:#2565ac;background-image:radial-gradient(ellipse 12% 36% at 18% 64%,#57b9ae 94%,transparent),radial-gradient(ellipse 18% 19% at 10% 32%,#57b9ae 96%,transparent),radial-gradient(ellipse 11% 24% at 56% 50%,#74c5a4 96%,transparent),radial-gradient(ellipse 25% 16% at 70% 29%,#52ab9c 98%,transparent);background-size:94px 48px;animation:earth 19s linear infinite}
 @keyframes earth{to{background-position:94px 0}}
 #navs button{border-radius:22px}
-#labMenu{margin:20px auto;text-align:center;color:#a7b8d7;font-size:12px}
+footer.mek-project-credit{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:14px;padding:16px 0 52px;margin:20px auto 0;border-top:1px solid var(--border);font-size:13px;line-height:1.6;color:var(--text)}
+.portfolio-credit{color:inherit;background:var(--glass);padding:6px 12px;border-radius:14px;text-align:center}
+.portfolio-credit strong{color:var(--accent)}
+.portfolio-credit:hover strong{text-decoration:underline;text-underline-offset:3px}
+.mek-project-top{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:50%;background:var(--glass);color:var(--accent);border:1px solid var(--border);font-size:21px}
+.mek-project-top:hover{background:var(--glass-hover)}
 .demo .widgets .widget{min-height:0}
 .demo .widgets .box main{margin:0;min-height:0}
 #zen.off *, .calendar-widget.off *{animation-play-state:paused!important}
@@ -1054,11 +1059,11 @@ body:has(#bar:focus-within) #updateNotice{visibility:hidden}
 
 /* Restore the original Classic topbar and expandable settings drawer.
    The approved workspace below it stays unchanged. */
-body{padding:14px 23px 32px}
+body{padding:21px 21px 32px}
 #dashboardShell{width:auto;min-width:0;margin:0}
 .classic-topbar{position:relative;z-index:25;width:100%;max-width:none;margin:0;padding:0 0 5px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;min-height:42px}
-.classic-topbar .brand{flex:0 1 auto;color:#f7f8ff;text-decoration:none;min-width:0}
-.classic-topbar .brand small{color:#c4ccdf}
+.classic-topbar .brand{flex:0 1 auto;color:var(--text);text-decoration:none;min-width:0}
+.classic-topbar .brand small{color:var(--muted)}
 .classic-topbar .header-actions{flex:none;display:flex;align-items:center;justify-content:flex-end}
 .classic-topbar .theme-quick{padding:5px;width:40px;height:40px;display:grid;place-items:center}
 .classic-topbar .theme-orb{pointer-events:none}
