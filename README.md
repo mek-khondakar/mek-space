@@ -40,7 +40,7 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 
 1. Existing users should export a dashboard backup. Run [MEK Space Updater.exe](https://raw.githubusercontent.com/mek-khondakar/mek-space/main/windows/MEK%20Space%20Updater.exe) from Downloads, outside the extension folder. Requires .NET Framework 4.8 and desktop Chrome. The EXE has no Windows publisher certificate. Check the SHA-256 value before running it.
 2. Existing users must click Browse and select the exact local MEK Space folder loaded in Chrome. Use a dedicated folder, never a Git checkout. New users can keep the default. Click Install updater.
-3. Open chrome://extensions/. For an existing installation, click Reload once. New users enable Developer mode, click Load unpacked and select the path from Copy path.
+3. Open chrome://extensions/ and keep Developer mode on for this unpacked extension, including after setup. For an existing installation, click Reload once. New users click Load unpacked and select the path from Copy path.
 4. In a new tab, open Settings → Software updates → Connect updater. Approve native messaging once. Look for “Windows updater connected.”
 5. For future signed versions, click Update Now. Keep Chrome open until the extension reloads and open a new tab to verify Installed version. Chrome may request new permissions separately.
 
@@ -48,7 +48,7 @@ Turn every new tab into a calm, personal workspace — with your favorite apps, 
 
 ১. আগে থেকেই ব্যবহার করলে ড্যাশবোর্ডের ব্যাকআপ নিন। এক্সটেনশনের ফোল্ডারের বাইরে Downloads থেকে [MEK Space Updater.exe](https://raw.githubusercontent.com/mek-khondakar/mek-space/main/windows/MEK%20Space%20Updater.exe) চালান। ডেস্কটপ Chrome ও .NET Framework 4.8 লাগবে। EXE-তে Windows পাবলিশার সার্টিফিকেট নেই। চালানোর আগে SHA-256 মিলিয়ে নিন।
 ২. আগের ব্যবহারকারী হলে Browse থেকে Chrome-এ লোড করা MEK Space-এর ঠিক আগের ফোল্ডারটি বেছে নিন। Git-এর ফোল্ডার বা অন্য কাজের ফোল্ডার ব্যবহার করবেন না। নতুন হলে ডিফল্ট পাথ রাখুন। Install updater চাপুন।
-৩. chrome://extensions/ খুলে আগে থেকে থাকা MEK Space একবার Reload করুন। নতুন হলে Developer mode চালু করে Load unpacked থেকে Copy path-এ পাওয়া ফোল্ডারটি বেছে নিন।
+৩. chrome://extensions/ খুলে Developer mode চালু করুন। সেটআপের পরও এটি চালু রাখুন। আগের MEK Space থাকলে একবার Reload করুন। নতুন হলে Load unpacked থেকে Copy path-এ পাওয়া ফোল্ডারটি বেছে নিন।
 ৪. নতুন ট্যাবে সেটিংস → সফটওয়্যার আপডেট → আপডেটার সংযুক্ত করুন চাপুন। Chrome অনুমতি চাইলে যাচাই করে দিন। সংযোগ সফল হওয়ার বার্তা দেখুন।
 ৫. পরের সই করা সংস্করণ এলে এখনই আপডেট করুন চাপুন। রিলোড হওয়া পর্যন্ত Chrome খোলা রাখুন। নতুন ট্যাবে বর্তমান সংস্করণ দেখুন। নতুন কোনো অনুমতি লাগলে Chrome আলাদাভাবে চাইতে পারে।
 
