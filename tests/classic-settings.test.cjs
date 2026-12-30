@@ -21,3 +21,19 @@ test('old Classic group IDs, footer, top corners and one dashboard are retained'
 test('classic wallpaper mapping preserves every selected 4.6.2 wallpaper id',()=>{
  assert.deepEqual(Object.values(S.backgrounds).sort((a,b)=>a-b),Array.from({length:13},(_,i)=>i));assert.equal(S.clockStyles.analog,'Analog');assert.equal(S.clockStyles.neon,'Glow');
 });
+test('Classic drawer structural boundaries retain the independent settings footer and update notice',()=>{
+ const h=read('index.html'),drawer=h.slice(h.indexOf('<dialog id="settingsDialog"'),h.indexOf('</dialog>',h.indexOf('<dialog id="settingsDialog"')));
+ // Every main group is a direct sibling; nested manual update must close before Backup.
+ const stack=[],groups=[];
+ for(const match of drawer.matchAll(/<(\/)?(details|div|form)\b([^>]*)>/g)){
+  const [,close,tag,attrs]=match;
+  if(close){assert.equal(stack.pop()?.tag,tag,'unbalanced '+tag);continue;}
+  if(tag==='details'&&/class="setting-group"/.test(attrs)){
+   assert.equal(stack.at(-1)?.id,'settingsGroups');groups.push(attrs);
+  }
+  if(/class="settings-drawer-footer"/.test(attrs))assert.equal(stack.at(-1)?.id,'settingsForm');
+  stack.push({tag,id:attrs.match(/\bid="([^"]+)"/)?.[1]});
+ }
+ assert.equal(stack.length,0);assert.equal(groups.length,13);
+ assert.match(h,/<\/form>\s*<\/dialog>\s*<div id="installedSuccess"/);
+});

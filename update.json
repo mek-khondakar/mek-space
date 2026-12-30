@@ -1,5 +1,5 @@
 {
-  "version": "4.6.3",
+  "version": "4.6.4",
   "notes": {
     "en": [
       "Restored the original Classic settings drawer and corner-aligned header, with only the theme switch at the top right.",
