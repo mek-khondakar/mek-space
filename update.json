@@ -1,13 +1,13 @@
 {
-  "version": "4.6.1",
+  "version": "4.6.2",
   "notes": {
     "en": [
-      "12 wallpapers plus custom images, dark icons and 12 shortcut shapes.",
-      "Open Studio view for 15 cards, new typography and Drift Relay."
+      "One unified dashboard with all 15 widgets, improved weather, realistic Earth and new logic games.",
+      "Search layering, saved focus sessions, legacy data migration, weather refresh and settings fixes."
     ],
     "bn": [
-      "১২টি ওয়ালপেপার, নিজের ছবি, ডার্ক আইকন ও ১২টি শেপ।",
-      "স্টুডিও ভিউতে ১৫টি কার্ড, ফন্ট ও ড্রিফট রিলে গেম।"
+      "একটি ড্যাশবোর্ডে ১৫টি কার্ড, উন্নত আবহাওয়া, বাস্তবসম্মত পৃথিবী ও নতুন গেম।",
+      "সার্চ সাজেশন, ফোকাস সেশন, পুরোনো ডেটা, লাইভ আবহাওয়া ও সেটিংসের সংশোধন।"
     ]
   }
 }

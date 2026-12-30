@@ -45,6 +45,19 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         assert page.evaluate("chrome.runtime.getManifest().version") == manifest["version"]
         print("PASS unpacked Chrome identity matches the installer")
         page.locator("#welcomeSkip").click()
+        # Confirm the shipped unified dashboard, not a separate preview.
+        assert page.locator(".widgets [data-widget]").count() == 15
+        for width, height in [(360,800),(768,900),(1280,720),(1920,1080)]:
+            page.set_viewport_size({"width":width,"height":height})
+            page.locator("#query").fill("Chat")
+            expect(page.locator("#suggestions button").first).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
+            assert page.locator("#suggestions button").first.evaluate("""e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}"""), width
+            page.keyboard.press("Escape")
+            page.locator("#query").fill("")
+        page.locator("#query").blur()
+        page.set_viewport_size({"width":1280,"height":800})
+        print("PASS unified dashboard, search stacking and responsive layout")
         page.evaluate("localStorage.setItem('mek-ci-preserve','ok')")
         page.locator("#settingsBtn").click()
         # Opening the group probes the pre-granted permission automatically.

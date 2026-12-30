@@ -272,10 +272,17 @@ Automatic checks are on by default. Turn off **Check for updates automatically**
 
 [Sign and verify the release](windows/README.md) before publishing. Keep `manifest.json`, the version constant in `update.js`, the footer and the bilingual `update.json` release metadata in sync. Update the cache-busting script/style versions and regression test expectations. Commit these together to main. The metadata contains only text and a version, never executable code. Download links always target the official MEK Space repository.
 
-## 4.6.1 · Appearance and Studio
+## 4.6.2 · Unified workspace and stability
 
-Open **Settings → Wallpaper** to choose any of the eight original presets, Midnight lake, Tea valley, Amber river, Coral bay, or your own photo. Save changes to keep your choice. Dark icons follow the active dark theme. Light mode preserves the original treatment.
+All features now open directly in the main New Tab dashboard; no separate Studio or Classic view is required. Settings include the language and clock, typography, 12 existing and new wallpaper choices, custom images, shortcut shapes, widget arrangement, backup, and Software updates.
 
-Select **Studio view** in Settings or beside My workspace for the 15-card layout, Drift Relay, and additional type controls. **Open Studio on new tabs** is optional. Use **Classic** to return to the existing dashboard, backup tools, and software updates. Studio uses a separate local store for its cards and appearance. Its reminders and focus timer need the page open. Weather scenes are illustrations. Live weather and air quality require a network connection.
+- Search history and app suggestions appear above the animated shortcuts with keyboard navigation.
+- The Weather card refreshes live data automatically, shows an explicitly labelled sample when data is unavailable, and uses locally bundled original walking animations. Reduced-motion and offscreen states pause the video.
+- Focus sessions retain their state across reloads. The dashboard includes Pattern Pulse and twelve Laser Logic levels, an Earth visualization, and a daylight visualization.
+- Existing settings, shortcuts, tasks, notes, calendar events, countdown and reminders are migrated without deleting the original storage records.
+- Audio Orbit uses microphone permission for local sound levels; optional Tabs mode shows estimated activity rather than capturing other tabs' audio.
+- Existing Windows users can use the same signed updater. Settings → Software updates shows the installed version and the one-time connection instructions where necessary.
 
-**বাংলা** — সেটিংস থেকে পুরোনো ও নতুন ওয়ালপেপার বেছে সেভ করুন। ডার্ক থিমে আইকনের রং নিজে থেকে বদলাবে। ১৫টি কার্ড ও গেম পেতে **স্টুডিও ভিউ** খুলুন। আগের ডেটা ও আপডেটের জন্য **Classic** চাপুন। দুই ভিউয়ের কার্ডের ডেটা আলাদা থাকে।
+The screenshots above document previous dashboard versions. The current dashboard is `index.html`. Run `node --test tests/*.test.cjs` and `node windows/sign-release.cjs --verify` before publishing. Windows Actions also test the actual updater and Chromium layout.
+
+**বাংলা:** নতুন ট্যাবেই সব ১৫টি কার্ড, সার্চ সাজেশন, নতুন গেম, উন্নত আবহাওয়া ও বাস্তবসম্মত গ্রাফিক্স। আলাদা Studio View প্রয়োজন নেই। আগের সেটিংস ও তথ্য সংরক্ষণ করা হয়। Windows-এ আপডেটারের মাধ্যমে পরবর্তী সংস্করণ ইনস্টল করুন।
