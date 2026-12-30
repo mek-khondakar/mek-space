@@ -11,11 +11,22 @@ function fixture(){
  let nextFrame=0,allowed=false,tabs=[],captureCalls=0,stopCount=0,closeCount=0,amplitude=.10,permissionError=null,pendingCapture=null;
  function node(){const handlers={},values=new Map(),attrs=new Map();return{hidden:false,disabled:false,dataset:{},style:{setProperty:(k,v)=>values.set(k,v),getPropertyValue:k=>values.get(k)},textContent:"",children:[],setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),addEventListener:(x,f)=>handlers[x]=f,fire:x=>handlers[x]?.(),append(x){this.children.push(x);},querySelector:()=>ring};}
  const ring=node(),get=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);};
+ ring.parentElement=node();
  const doc={hidden:false,documentElement:{lang:"en",dataset:{}},createElement:node,getElementById:get,addEventListener:(n,f)=>listeners.set(n,f)};
  const evt=name=>({addListener:f=>listeners.set(name,f)}),state={settings:{showAudioPopup:true}};
  function newStream(){const track={stop(){if(!this.stopped){this.stopped=true;stopCount++;}},addEventListener(){}};tracks.push(track);return {getTracks:()=>[track],getAudioTracks:()=>[track]};}
  class Context{constructor(){this.state="running";}resume(){return Promise.resolve();}close(){closeCount++;return Promise.resolve();}createMediaStreamSource(){return{connect:()=>{},disconnect:()=>{}};}createAnalyser(){return{fftSize:1024,frequencyBinCount:512,getFloatTimeDomainData:s=>{if(amplitude===-1)throw Error("Device disconnected");s.fill(amplitude);},getByteFrequencyData:s=>s.fill(amplitude?140:0),disconnect(){}};}}
- const ctx={state,tr:x=>x,toast:()=>{},Intl,Set,document:doc,addEventListener:(n,f)=>listeners.set(n,f),MutationObserver:class{observe(){}},navigator:{mediaDevices:{getUserMedia:async(options)=>{captureCalls++;a.equal(options.audio,true);a.equal(options.video,false);if(permissionError)throw permissionError;if(pendingCapture)return pendingCapture.promise;return newStream();}}},AudioContext:Context,requestAnimationFrame:f=>{frames.set(++nextFrame,f);return nextFrame;},cancelAnimationFrame:id=>frames.delete(id),clearTimeout,setTimeout,setInterval:()=>0,chrome:{runtime:{id:"test"},tabs:{query:async()=>tabs,onUpdated:evt("updated"),onRemoved:evt("removed"),onReplaced:evt("replaced"),update:async(id,options)=>calls.push([id,options.active])},windows:{update:async(id,options)=>calls.push([id,options.focused])},permissions:{contains:async()=>allowed,request:async()=>{allowed=true;return true;},remove:async()=>{allowed=false;return true;},onAdded:evt("added"),onRemoved:evt("permissionRemoved")}}};
+ // Keep the canvas offscreen for these interaction tests.
+ const visualEnv={
+   performance,matchMedia:()=>({matches:false,addEventListener(){}}),
+   IntersectionObserver:class{observe(){}},MutationObserver:class{observe(){}},
+   cancelAnimationFrame(){}
+ };
+ const createElement=tag=>tag==="canvas"?Object.assign(node(),{
+   setAttribute(){},getContext(type){require("node:assert/strict").equal(type,"2d");return {};}
+ }):node();
+ doc.createElement=createElement;
+ const ctx={...visualEnv,state,tr:x=>x,toast:()=>{},Intl,Set,document:doc,addEventListener:(n,f)=>listeners.set(n,f),MutationObserver:class{observe(){}},navigator:{mediaDevices:{getUserMedia:async(options)=>{captureCalls++;a.equal(options.audio,true);a.equal(options.video,false);if(permissionError)throw permissionError;if(pendingCapture)return pendingCapture.promise;return newStream();}}},AudioContext:Context,requestAnimationFrame:f=>{frames.set(++nextFrame,f);return nextFrame;},cancelAnimationFrame:id=>frames.delete(id),clearTimeout,setTimeout,setInterval:()=>0,chrome:{runtime:{id:"test"},tabs:{query:async()=>tabs,onUpdated:evt("updated"),onRemoved:evt("removed"),onReplaced:evt("replaced"),update:async(id,options)=>calls.push([id,options.active])},windows:{update:async(id,options)=>calls.push([id,options.focused])},permissions:{contains:async()=>allowed,request:async()=>{allowed=true;return true;},remove:async()=>{allowed=false;return true;},onAdded:evt("added"),onRemoved:evt("permissionRemoved")}}};
  vm.runInNewContext(fs.readFileSync(require.resolve("../audio.js"),"utf8"),ctx);
  const pause=ms=>new Promise(r=>setTimeout(r,ms)),change=async(next)=>{tabs=next;listeners.get("updated")(1,{audible:true});await pause(140);};
  const click=async id=>{get(id).fire("click");await pause(10);};

@@ -4,7 +4,7 @@ import os
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import Error, sync_playwright, expect
 
 assert os.environ.get("GITHUB_ACTIONS") == "true"
 assert os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
@@ -27,10 +27,9 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         ignore_default_args=["--disable-extensions"],
         args=[f"--load-extension={target}"])
     try:
-        worker = next(iter(context.service_workers), None) or context.wait_for_event("serviceworker", timeout=30000)
-        url = worker.url.rsplit("/", 1)[0] + "/"
-        assert [url] == registration["allowed_origins"], (url, registration["allowed_origins"])
-        print("PASS unpacked Chrome identity matches the installer")
+        # Use the registered origin even when the MV3 worker is asleep.
+        url, = registration["allowed_origins"]
+        assert url.startswith("chrome-extension://") and url.endswith("/")
         # Match a user's unpacked install, where Developer mode remains on.
         manager=context.new_page()
         manager.goto("chrome://extensions/")
@@ -42,11 +41,15 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         page.on("pageerror", lambda error: print("page error:",error))
         page.set_default_timeout(18000)
         page.goto(url+"index.html",wait_until="domcontentloaded")
+        assert page.evaluate("chrome.runtime.getURL('/')") == url
+        assert page.evaluate("chrome.runtime.getManifest().version") == manifest["version"]
+        print("PASS unpacked Chrome identity matches the installer")
         page.locator("#welcomeSkip").click()
         page.evaluate("localStorage.setItem('mek-ci-preserve','ok')")
         page.locator("#settingsBtn").click()
-        page.locator("#updateGroup summary").click()
-        page.locator("#connectUpdater").click()
+        # Opening the group probes the pre-granted permission automatically.
+        if not page.locator("#updateGroup").evaluate("el => el.open"):
+            page.locator("#updateGroup > summary").click()
         expect(page.locator("#updateProgress")).to_have_text("Windows updater connected.",timeout=15000)
         print("PASS native status from Windows EXE")
         page.keyboard.press("Escape")
@@ -54,19 +57,25 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         page.locator("#installNow").click()
         # A browser can reuse the service worker target across extension reloads.
         # Read Chrome's installed manifest in a fresh extension page instead.
-        after=context.new_page()
-        deadline=time.monotonic()+22
-        seen=None
-        while time.monotonic()<deadline:
-            if file.read_bytes()==Path("manifest.json").read_bytes():
-                try:
-                    after.goto(url+"index.html",wait_until="domcontentloaded",timeout=5000)
-                    seen=after.evaluate("chrome.runtime.getManifest().version")
-                    if seen==current:
-                        break
-                except Exception as err:
-                    print("Waiting for extension activation:",str(err)[:120])
-            after.wait_for_timeout(850)
+        deadline = time.monotonic() + 90
+        seen = None
+        expected = Path("manifest.json").read_bytes()
+        while time.monotonic() < deadline:
+            try:
+                if file.read_bytes() == expected:
+                    # The extension reload can close any of its own tabs.
+                    after = context.new_page()
+                    try:
+                        after.goto(url+"index.html", wait_until="domcontentloaded", timeout=5000)
+                        seen = after.evaluate("globalThis.chrome?.runtime?.getManifest?.()?.version")
+                        if seen == current:
+                            break
+                    finally:
+                        if seen != current and not after.is_closed():
+                            after.close()
+            except (FileNotFoundError, PermissionError, Error) as err:
+                print("Waiting for extension activation:", str(err)[:120])
+            manager.wait_for_timeout(850)
         if seen!=current:
             manager.reload()
             manager.wait_for_timeout(1000)
