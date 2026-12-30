@@ -161,11 +161,11 @@ window.setFocus=(name,n)=>{if(end&&!confirm("Replace timer?"))return;data.goal=q
 })();
 
 const $=id=>document.getElementById(id),grid=document.querySelector('.widgets'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),day=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),pick=(a,v)=>a.map(x=>'<option '+(x==v?'selected':'')+'>'+esc(x)+'</option>').join(''),btn=(t,f,cl='')=>'<button class="'+cl+'" data-act="'+f+'">'+t+'</button>',A={},B={},paint={},cards={},uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let D={tasks:[],log:[],notes:[],trash:[],alarms:[],goals:[],fav:[],cities:['Dhaka','London','New York'],theme:{},hide:[],weather:0,place:['Feni','Shah Ali'],profile:'Galaxy',words:0},to;
+let layoutPreset='standard';let D={tasks:[],log:[],notes:[],trash:[],alarms:[],goals:[],fav:[],cities:['Dhaka','London','New York'],theme:{},hide:[],weather:0,place:['Feni','Shah Ali'],profile:'Galaxy',words:0},to;
 try{Object.assign(D,JSON.parse(localStorage.getItem('mekLab14')))}catch{}
 const save=()=>{try{localStorage.setItem('mekLab14',JSON.stringify(D));syncReminders()}catch{flash('Storage unavailable · session only')}};
 window.flash=t=>{clearTimeout(to);$('msg').textContent=t;to=setTimeout(()=>$('msg').textContent='',3200)};
-const close=()=>$('sheet').close(),panel=(title,body)=>{$('title').textContent=title;if($('updateGroup')&&$('pane').contains($('updateGroup')))$('updateDock').append($('updateGroup'));$('pane').onchange=null;$('pane').innerHTML=body;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0};
+const close=()=>$('sheet').close(),panel=(title,body)=>{$('title').textContent=title;$('pane').onchange=null;$('pane').innerHTML=body;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0};
 $('exit').onclick=close;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a){let [key,...args]=a.dataset.act.split(':');A[key]?.(...args)}});
 const names={weather:'☁ Weather',audio:'◉ Audio Orbit',tasks:'✓ Tasks',focus:'◴ Focus session',notes:'✎ Quick notes',calendar:'▦ Calendar',world:'◎ World clock',daylight:'☀ Daylight',moon:'☾ Moon phase',countdown:'↗ Countdown journey',activity:'▥ Task activity',phrases:'文 Language lab',dice:'◈ Pattern Pulse',reminders:'◷ Reminders',game:'✦ Laser Logic'};
@@ -179,7 +179,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').open)do
 const visible=new Set();let page='All';const groups={All:Object.keys(cards),Plan:['tasks','focus','notes','calendar','reminders','activity','countdown'],Sky:['weather','daylight','moon','world'],Play:['game','audio','phrases','dice']};
 A.page=k=>{page=k;$('navs').innerHTML=Object.keys(groups).map(x=>btn(x,'page:'+x,x===k?'sel':'')).join('');for(let id in cards)cards[id].hidden=!groups[k].includes(id)||D.hide.includes(id)};
 A.page(page);
-function layout(){document.body.classList.toggle('eco',!!D.eco);if(weatherMotionReady)videoState();grid.style.gridTemplateColumns=D.mini?'repeat(auto-fit,minmax(min(260px,100%),1fr))':''}
+function layout(){document.body.classList.toggle('eco',!!D.eco);if(weatherMotionReady)videoState();grid.style.gridTemplateColumns=D.mini?'repeat(auto-fit,minmax(min(260px,100%),1fr))':layoutPreset==='productivity'?'repeat(auto-fit,minmax(min(235px,100%),1fr))':''}
 layout();$('options').onclick=()=>{
  panel('Workspace',btn(D.eco?'✓ Battery saver':'Battery saver','eco')+btn(D.mini?'✓ Mini layout':'Mini layout','mini')+'<small>Choose visible cards · Settings saved locally</small>'+Object.keys(cards).map(id=>'<label>'+names[id]+'<input type="checkbox" data-vis="'+id+'" '+(D.hide.includes(id)?'':'checked')+'></label>').join('')+btn('Reset appearance','resetLook'));
  $('pane').onchange=e=>{let id=e.target.dataset.vis;if(!id)return;D.hide=D.hide.filter(i=>i!==id);if(!e.target.checked)D.hide.push(id);save();A.page(page)}
@@ -550,26 +550,26 @@ function playFrame(t){
 
 const apps=[{"category": "ai", "name": "ChatGPT", "url": "https://chatgpt.com/", "id": "id0", "src": "logos/default-0.png", "surface": "paper", "bgBase": ""}, {"category": "ai", "name": "Claude", "url": "https://claude.ai/", "id": "id1", "src": "assets/unified-d480b2092479f938.png", "surface": "clay", "bgBase": ""}, {"category": "ai", "name": "Gemini", "url": "https://gemini.google.com/", "id": "id2", "src": "logos/default-2.png", "surface": "", "bgBase": ""}, {"category": "ai", "name": "Perplexity", "url": "https://www.perplexity.ai/", "id": "id3", "src": "logos/default-3.png", "surface": "", "bgBase": ""}, {"category": "ai", "name": "Copilot", "url": "https://copilot.microsoft.com/", "id": "id4", "src": "logos/default-4.png", "surface": "", "bgBase": ""}, {"category": "ai", "name": "DeepSeek", "url": "https://chat.deepseek.com/", "id": "id5", "src": "logos/default-5.png", "surface": "paper", "bgBase": ""}, {"category": "ai", "name": "Grok", "url": "https://grok.com/", "id": "id6", "src": "logos/default-6.png", "surface": "", "bgBase": ""}, {"category": "ai", "name": "NotebookLM", "url": "https://notebooklm.google.com/", "id": "id7", "src": "logos/default-7.png", "surface": "paper", "bgBase": ""}, {"category": "daily", "name": "Gmail", "url": "https://mail.google.com/", "id": "id8", "src": "logos/default-8.png", "surface": "", "bgBase": ""}, {"category": "daily", "name": "Google Drive", "url": "https://drive.google.com/", "id": "id9", "src": "logos/default-9.png", "surface": "", "bgBase": ""}, {"category": "daily", "name": "Google Calendar", "url": "https://calendar.google.com/", "id": "id10", "src": "logos/default-10.png", "surface": "", "bgBase": ""}, {"category": "daily", "name": "Google Maps", "url": "https://maps.google.com/", "id": "id11", "src": "logos/default-11.png", "surface": "", "bgBase": ""}, {"category": "daily", "name": "WhatsApp", "url": "https://web.whatsapp.com/", "id": "id12", "src": "logos/default-12.png", "surface": "paper", "bgBase": ""}, {"category": "daily", "name": "Google Translate", "url": "https://translate.google.com/", "id": "id13", "src": "logos/default-13.png", "surface": "", "bgBase": ""}, {"category": "dev", "name": "GitHub", "url": "https://github.com/", "id": "id14", "src": "logos/default-14.png", "surface": "paper", "bgBase": ""}, {"category": "dev", "name": "Stack Overflow", "url": "https://stackoverflow.com/", "id": "id15", "src": "logos/default-15.png", "surface": "solid", "bgBase": "#ff5e00"}, {"category": "dev", "name": "MDN Web Docs", "url": "https://developer.mozilla.org/", "id": "id16", "src": "logos/default-16.png", "surface": "solid", "bgBase": "#15141a"}, {"category": "dev", "name": "CodePen", "url": "https://codepen.io/", "id": "id17", "src": "logos/default-17.png", "surface": "solid", "bgBase": "#181921"}, {"category": "dev", "name": "Vercel", "url": "https://vercel.com/", "id": "id18", "src": "logos/default-18.png", "surface": "solid", "bgBase": "#000000"}, {"category": "dev", "name": "Netlify", "url": "https://app.netlify.com/", "id": "id19", "src": "logos/default-19.png", "surface": "solid", "bgBase": "#131619"}, {"category": "study", "name": "Google Docs", "url": "https://docs.google.com/", "id": "id20", "src": "logos/default-20.png", "surface": "", "bgBase": ""}, {"category": "study", "name": "Google Sheets", "url": "https://sheets.google.com/", "id": "id21", "src": "logos/default-21.png", "surface": "", "bgBase": ""}, {"category": "study", "name": "Notion", "url": "https://www.notion.so/", "id": "id22", "src": "logos/default-22.png", "surface": "paper", "bgBase": ""}, {"category": "study", "name": "Canva", "url": "https://www.canva.com/", "id": "id23", "src": "assets/unified-31e21a8294cf546b.png", "surface": "lagoon", "bgBase": ""}, {"category": "study", "name": "W3Schools", "url": "https://www.w3schools.com/", "id": "id24", "src": "logos/default-24.png", "surface": "paper", "bgBase": ""}, {"category": "study", "name": "freeCodeCamp", "url": "https://www.freecodecamp.org/", "id": "id25", "src": "logos/default-25.png", "surface": "solid", "bgBase": "#0a0a23"}, {"category": "social", "name": "YouTube", "url": "https://www.youtube.com/", "id": "id26", "src": "logos/default-26.png", "surface": "", "bgBase": ""}, {"category": "social", "name": "LinkedIn", "url": "https://www.linkedin.com/", "id": "id27", "src": "logos/default-33.png", "surface": "", "bgBase": ""}, {"category": "social", "name": "Facebook", "url": "https://www.facebook.com/", "id": "id28", "src": "logos/default-28.png", "surface": "", "bgBase": ""}, {"category": "social", "name": "Instagram", "url": "https://www.instagram.com/", "id": "id29", "src": "logos/default-29.png", "surface": "", "bgBase": ""}, {"category": "social", "name": "Messenger", "url": "https://www.messenger.com/", "id": "id30", "src": "logos/default-30.png", "surface": "", "bgBase": ""}, {"category": "social", "name": "Spotify", "url": "https://open.spotify.com/", "id": "id31", "src": "logos/default-31.png", "surface": "", "bgBase": ""}, {"category": "personal", "name": "GitHub profile settings", "url": "https://github.com/settings/profile", "id": "id32", "src": "logos/default-14.png", "surface": "paper", "bgBase": ""}, {"category": "personal", "name": "LinkedIn network", "url": "https://www.linkedin.com/mynetwork/", "id": "id33", "src": "logos/default-33.png", "surface": "", "bgBase": ""}],shapeDefs=[["rounded","Rounded square"],["circle","Circle"],["hexagon","Hexagon"],["triangle","Triangle"],["bloom","Bloom"],["shield","Shield"],["pebble","Pebble"],["diamond","Diamond"],["leaf","Leaf"],["clover","Clover"],["arch","Arch"],["seal","Seal"]];
 const cats={daily:['⌂','Daily essentials','দৈনন্দিন অ্যাপ','#8ff2e7'],ai:['✦','AI tools','এআই টুলস','#c8a1ff'],dev:['‹/›','Developer tools','ডেভেলপার','#8bbaff'],study:['✎','Study & productivity','পড়াশোনা','#ffcc8f'],social:['♫','Social & entertainment','বিনোদন','#fea4d6'],personal:['◉','Personal','ব্যক্তিগত','#9beaba'],all:['▦','All links','সব লিংক','#aaaaff']};
-let cfg={cat:'daily',shapes:{},single:{},custom:[],lang:'en',clock:'Classic',seconds:true,engine:'Google',recent:[],size:56,h24:false},draft;
+let cfg={cat:'daily',shapes:{},single:{},custom:[],lang:'en',clock:'Classic',seconds:true,engine:'Google',recent:[],size:56,h24:false},draft,classicPreviewCat=null;
 try{const saved=MekUpgrade.read(localStorage,'mekfull-preview');if(saved)Object.assign(cfg,MekUpgrade.cfg(saved))}catch{};for(const c of cfg.customCategories||[])if(!Object.hasOwn(cats,c.id))cats[c.id]=['◇',c.name,c.name,'#a6e8ce'];if(!Object.hasOwn(cats,cfg.cat))cfg.cat='daily';window.mekCalendarChanged=v=>cfg.calendarType=v;
 function persist(){try{localStorage.setItem('mekfull-preview',JSON.stringify(cfg))}catch{flash('Storage unavailable')}}
-const lang=()=>cfg.lang==='bn',T=(en,bd)=>lang()?bd:en,allApps=()=> (cfg.replaceDefaults?cfg.custom:apps.concat(cfg.custom)).map(x=>{const original=apps.find(a=>a.url===x.url);return original?{...original,...x}:x});
+const lang=()=>cfg.lang==='bn',T=(en,bd)=>lang()?bd:en,allApps=(c=cfg)=> (c.replaceDefaults?c.custom:apps.concat(c.custom)).map(x=>{const original=apps.find(a=>a.url===x.url);return original?{...original,...x}:x});
 function address(v){try{let a=new URL(/^https?:\/\//i.test(v)?v:'https://'+v);if(!['http:','https:'].includes(a.protocol)||!a.hostname.includes('.')||a.username||a.password)return;return a.href}catch{}}
 
 let pref={ui:'DM Sans',greet:'Inherit',date:'Inherit',clock:'Inherit',wall:0,fx:'Off',person:''};
 try{const saved=MekUpgrade.read(localStorage,'mek-looks');if(saved)Object.assign(pref,MekUpgrade.pref(saved))}catch{}
 const wallNames=['Original','Midnight lake','Tea valley','Amber river','Coral bay','Sunrise','Sunset','Midnight','Aurora','Rainy sky','Ocean','Forest'];
 const root=document.documentElement;
-function hero(){
- let d=new Date(),hour=d.getHours();$('heroTime').textContent=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).replace(/ (AM|PM)$/,'');
+function hero(appearance=pref){
+ const pref=appearance;let d=new Date(),hour=d.getHours();$('heroTime').textContent=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).replace(/ (AM|PM)$/,'');
  $('greeting').textContent='Good '+(hour<5?'night':hour<12?'morning':hour<17?'afternoon':'evening')+(pref.person?', '+pref.person:'');
- $('stamp').textContent=d.toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});clockFace()
+ $('stamp').textContent=d.toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});clockFace(pref)
 }
 const walls=()=>pref.custom?[...wallNames,'My photo']:wallNames;
-function applyLooks(){
- for(let key of ['ui','greet','date','clock'])root.style.setProperty('--'+key,pref[key]==='Inherit'?'var(--ui)':pref[key]);
+function applyLooks(appearance=pref){
+ const pref=appearance;for(let key of ['ui','greet','date','clock'])root.style.setProperty('--'+key,pref[key]==='Inherit'?'var(--ui)':pref[key]);
  $('scenery').style.backgroundImage=pref.wall===12?'url("'+pref.custom+'")':'var(--wall'+pref.wall+')';
- hero();syncFX()
+ hero(pref);syncFX(pref)
 }
 let snapshot=null,commit=false;
 function looks(){
@@ -589,8 +589,8 @@ $('looks').onclick=looks;
 let effect='',atoms=[],weatherTime=0;
 const sky=$('atmos'),brush=sky.getContext('2d');
 function fitSky(){sky.width=Math.min(innerWidth,1600);sky.height=Math.round(sky.width*innerHeight/innerWidth);atoms=Array.from({length:Math.min(145,Math.ceil(sky.width/9))},()=>[Math.random()*sky.width,Math.random()*sky.height,Math.random()+.45])}
-function syncFX(){
- const v=live?.current,w=v?.weather_code??0,t=v?.temperature_2m;
+function syncFX(appearance=pref){
+ const pref=appearance;const v=live?.current,w=v?.weather_code??0,t=v?.temperature_2m;
  effect=pref.fx==='Auto'?(!v?'Off':w>=71&&w<=77||[85,86].includes(w)||t<=4?'Snow':w>=51?'Rain':t>=34?'Heat':v.is_day&&w<3?'Sunlight':'Off'):pref.fx;
  $('conditions').textContent=pref.fx==='Auto'?(v?live.loc.name+' · '+t+'°C · '+effect:'Auto · live data unavailable'):effect==='Off'?'':effect+' · preview';
  fitSky()
@@ -621,9 +621,9 @@ function showDock(){
 }
 function drawApps(origin){
  const box=$('rack'),text=$('appFilter').value.trim().toLowerCase(),c=draft||cfg;
- box.style.setProperty('--diam',c.size+'px');box.replaceChildren();
- for(let x of allApps()){
- if((cfg.cat!=='all'&&x.category!==cfg.cat)||!x.name.toLowerCase().includes(text))continue;
+ box.style.setProperty('--diam',c.size+'px');box.replaceChildren();const current=classicPreviewCat||cfg.cat;
+ for(let x of allApps(c)){
+ if((current!=='all'&&x.category!==current)||!x.name.toLowerCase().includes(text))continue;
  let a=document.createElement('a');a.href=x.url;a.target=cfg.openMode==='same'?'_self':'_blank';a.rel='noopener noreferrer';a.title=x.name;
  let icon=document.createElement('span');icon.className='app-icon';icon.dataset.shape=c.single[x.id]||c.shapes[x.category]||'rounded';
  if(x.src){icon.classList.add('logo-ready');if(x.surface)icon.dataset.surface=x.surface;if(x.bgBase)icon.style.setProperty('--brand-base',x.bgBase);let img=document.createElement('img');img.className='app-logo';img.alt='';img.src=x.src;icon.append(img)}
@@ -634,7 +634,7 @@ function drawApps(origin){
  if(!origin||D.eco||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  let r=origin.getBoundingClientRect();
  const positions=[...box.children].map(a=>a.getBoundingClientRect());
- [...box.children].forEach((a,i)=>{let b=positions[i],x=r.x+r.width/2-b.x-b.width/2,y=r.y+r.height/2-b.y-b.height/2;a.animate([{transform:'translate('+x+'px,'+y+'px) scale(.08)',opacity:0},{transform:'translate('+x*.48+'px,'+(y*.3-22)+'px) scale(.72)',opacity:.94,offset:.48},{transform:'none',opacity:1}],{duration:640,delay:Math.min(i,12)*41,fill:'backwards',easing:'cubic-bezier(.21,.72,.22,1)'})})
+ [...box.children].forEach((a,i)=>{let b=positions[i],x=r.x+r.width/2-b.x-b.width/2,y=r.y+r.height/2-b.y-b.height/2;a.animate([{transform:'translate('+x+'px,'+y+'px) scale(.08)',opacity:0},{transform:'translate('+x*.48+'px,'+(y*.3-22)+'px) scale(.72)',opacity:.94,offset:.48},{transform:'none',opacity:1}],{duration:640*({slow:1.35,fast:.7}[cfg.motionSpeed]||1),delay:Math.min(i,12)*41*({slow:1.35,fast:.7}[cfg.motionSpeed]||1),fill:'backwards',easing:'cubic-bezier(.21,.72,.22,1)'})})
 }
 $('appFilter').oninput=()=>drawApps();
 const engines={Google:'https://www.google.com/search?q=',Bing:'https://www.bing.com/search?q=',DuckDuckGo:'https://duckduckgo.com/?q=',YouTube:'https://www.youtube.com/results?search_query='};
@@ -652,8 +652,8 @@ $('bar').onkeydown=e=>{const list=$('suggestions'),items=[...list.children];if(e
 
 function statusNet(){$('net').classList.toggle('down',!navigator.onLine);$('net').textContent=navigator.onLine?T('Online','অনলাইন'):T('Offline','অফলাইন')}
 window.addEventListener('online',statusNet);window.addEventListener('offline',statusNet);
-function clockFace(){
- const d=new Date(),h=d.getHours(),num=n=>numeral(String(n).padStart(2,'0')),bits=[num(cfg.h24?h:h%12||12),num(d.getMinutes())];if(cfg.seconds)bits.push(num(d.getSeconds()));
+function clockFace(appearance=pref){
+ const pref=appearance;const d=new Date(),h=d.getHours(),num=n=>numeral(String(n).padStart(2,'0')),bits=[num(cfg.h24?h:h%12||12),num(d.getMinutes())];if(cfg.seconds)bits.push(num(d.getSeconds()));
  const t=$('heroTime');t.className=cfg.clock.toLowerCase();
  t.innerHTML=cfg.clock==='Analog'?'<div id=hand>'+[h*30+d.getMinutes()/2,d.getMinutes()*6,d.getSeconds()*6].slice(0,cfg.seconds?3:2).map((n,i)=>'<i style="height:'+([29,39,43][i])+'%;transform:rotate('+n+'deg)"></i>').join('')+'</div>':cfg.clock==='Tiles'?bits.map(n=>'<b>'+n+'</b>').join(''):bits.join(':');
  if(lang())$('greeting').textContent=(h<5?'শুভ রাত্রি':h<12?'সুপ্রভাত':h<16?'শুভ দুপুর':h<18?'শুভ বিকেল':'শুভ সন্ধ্যা')+(pref.person?', '+pref.person:'');
@@ -663,16 +663,11 @@ function refreshUI(){
  localeCode=cfg.lang;document.documentElement.lang=cfg.lang;state.settings.clockFormat=cfg.h24?'24':'12';
  $('query').placeholder=T('Search the web or enter a URL','ওয়েবে খুঁজুন অথবা URL লিখুন');$('appFilter').placeholder=T('⌕  Find a shortcut','⌕  শর্টকাট খুঁজুন');
  $('looks').textContent=T('✦ Appearance','✦ সাজসজ্জা');$('options').textContent=T('⚙ Layout','⚙ বিন্যাস');
- document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));for(const [key,attr] of [['placeholder','placeholder'],['aria-label','aria-label'],['title','title']])document.querySelectorAll('[data-i18n-'+key+']').forEach(el=>el.setAttribute(attr,tr(el.getAttribute('data-i18n-'+key))));
  const titles=['আবহাওয়া','অডিও অরবিট','কাজ','ফোকাস সেশন','দ্রুত নোট','ক্যালেন্ডার','বিশ্বঘড়ি','দিনের আলো','চাঁদের দশা','কাউন্টডাউন','কাজের হিসাব','ভাষা শিক্ষা','প্যাটার্ন পালস','রিমাইন্ডার','লেজার লজিক'];
  Object.keys(names).forEach((id,i)=>{if(B[id])cards[id].querySelector('header b').lastChild.textContent=T(names[id].slice(2),titles[i])});
  statusNet();hero();showDock();document.dispatchEvent(new Event('mek-language'))
 }
-function openDrawer(title,html){$('sheet').classList.add('drawer');panel(title,html)}
-$('settingsBtn').onclick=()=>{
- openDrawer(T('Settings','সেটিংস'),'<input id=settingFind placeholder="'+T('Find a setting…','সেটিংস খুঁজুন…')+'" aria-label="Find a setting">'+[['identity','◎ Language & clock','◎ ভাষা ও ঘড়ি'],['looks','✦ Fonts, wallpaper & weather','✦ ফন্ট, ওয়ালপেপার ও আবহাওয়া'],['shapeHub','◇ Shortcut shapes','◇ শর্টকাটের আকৃতি'],['manageLinks','＋ Manage shortcuts','＋ শর্টকাট পরিচালনা'],['backup','⇄ Backup & restore','⇄ ব্যাকআপ ও রিস্টোর'],['layout','▦ Widgets & battery saver','▦ কার্ড ও ব্যাটারি সেভার'],['arrange','↕ Arrange widgets','↕ কার্ড সাজান'],['trial','◴ 10-second focus demo','◴ ফোকাস ডেমো']].map(([id,en,bd])=>btn(T(en,bd),'open:'+id,'settingsLine')).join('')+'<small>MEK Space · v4.6.2</small>');$('pane').append($('updateGroup'));$('settingFind').oninput=e=>{const q=e.target.value.trim().toLowerCase();for(const el of $('pane').querySelectorAll('.settingsLine,#updateGroup'))el.hidden=!!q&&!el.textContent.toLowerCase().includes(q)};$('updateGroup').hidden=false
-};
-window.openSettings=(trigger,groupId)=>{$('settingsBtn').click();if(groupId){const g=$(groupId);g.open=true;g.scrollIntoView({block:'nearest'})}};
 A.open=id=>{if(id==='trial'){close();$('trial').click()}else if(id==='layout')$('options').click();else if(id==='looks')looks();else A[id]()};
 A.identity=()=>{panel('Language & clock','<label>Language<select id=langPick><option value=en>English</option><option value=bn>বাংলা</option></select></label><label>Clock<select id=facePick>'+pick(['Classic','Bold','Mono','Serif','Rounded','Split','Glow','Outline','Italic','Tiles','Analog'],cfg.clock)+'</select></label><label>24-hour<input type=checkbox id=military '+(cfg.h24?'checked':'')+'></label><label>Open links<select id=openMode><option value=new>New tab</option><option value=same>Current tab</option></select></label><label>Seconds<input type=checkbox id=secs '+(cfg.seconds?'checked':'')+'></label>'+btn(T('Save changes','সেভ করুন'),'setLang','hot'));$('langPick').value=cfg.lang;$('openMode').value=cfg.openMode||'new'};
 A.setLang=()=>{Object.assign(cfg,{lang:$('langPick').value,clock:$('facePick').value,h24:$('military').checked,seconds:$('secs').checked,openMode:$('openMode').value});persist();close();refreshUI()};
@@ -689,12 +684,14 @@ A.shapeHub=()=>{
 function samples(){const id=$('onlyApp').value,selected=draft.single[id]||draft.shapes[cfg.cat]||'rounded';$('samples').innerHTML=shapeDefs.map(([k,name])=>btn('<span class=shape-sample data-shape="'+k+'"></span>'+tr(name),'chooseShape:'+k,k===selected?'active':'')).join('')+(id?btn('Inherit','chooseShape:auto'):'')}
 A.chooseShape=k=>{const id=$('onlyApp').value;if(id){if(k==='auto')delete draft.single[id];else draft.single[id]=k}else draft.shapes[cfg.cat]=k;drawApps();samples()};
 A.keepShape=()=>{cfg.cat=restoreCat;Object.assign(cfg,{shapes:draft.shapes,single:draft.single,size:draft.size});draft=null;persist();close();showDock()};
-$('sheet').addEventListener('close',()=>{$('sheet').classList.remove('drawer');if($('updateGroup')){$('updateGroup').hidden=false;$('updateGroup').open=false;$('updateDock').append($('updateGroup'))}if(draft){draft=null;cfg.cat=restoreCat;showDock()}});
+$('sheet').addEventListener('close',()=>{$('sheet').classList.remove('drawer');if(draft){draft=null;cfg.cat=restoreCat;showDock()}});
 refreshUI();
-function setTheme(){document.documentElement.dataset.theme=cfg.light?'light':'dark';document.body.classList.toggle('light',!!cfg.light);$('toneSwitch').textContent=cfg.light?'☾':'☀'}
-$('toneSwitch').onclick=()=>{cfg.light=!cfg.light;setTheme();persist()};setTheme();
+function effectiveLight(c=cfg){return c.themeMode==='system'?matchMedia('(prefers-color-scheme: light)').matches:c.themeMode?c.themeMode==='light':!!c.light}
+function setTheme(c=cfg){const light=effectiveLight(c);document.documentElement.dataset.theme=light?'light':'dark';document.documentElement.dataset.classicTheme=c.themeMode||'dark';document.body.classList.toggle('light',light);const title=T(light?'Switch to dark mode':'Switch to light mode',light?'নাইট মোড চালু করুন':'লাইট মোড চালু করুন');$('themeOrb').textContent=light?'☀':'☾';$('toneSwitch').setAttribute('aria-pressed',String(light));$('toneSwitch').setAttribute('aria-label',title);$('toneSwitch').title=title}
+$('toneSwitch').onclick=()=>{cfg.light=!effectiveLight();cfg.themeMode=cfg.light?'light':'dark';setTheme();persist()};setTheme();
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(cfg.themeMode==='system'&&!draft)setTheme()});
 function arrange(){
- const order=cfg.order||Object.keys(cards);
+ const order=[...new Set([...(cfg.order||[]),...Object.keys(cards)])];
  for(let k of order)if(cards[k])grid.append(cards[k])
 }
 arrange();
@@ -718,6 +715,41 @@ A.syncSave=async()=>{try{if(!chrome.storage?.sync)throw Error();const parts=MekS
 A.syncRestore=async()=>{try{let all=await chrome.storage.sync.get(null),n=all['mek-unified-sync-count'];if(!Number.isInteger(n)||n<1||n>30)throw Error();let data=MekUpgrade.validated(JSON.parse(Array.from({length:n},(_,i)=>all['mek-unified-sync-'+i]).join('')));if(confirm('Restore Chrome Sync backup?')){MekUpgrade.restore(localStorage,data);location.reload()}}catch{flash('No valid Chrome Sync backup found')}};
 const welcome=$('welcomeDialog');
 if(welcome){const done=()=>{try{localStorage.setItem('mek-unified-welcome','true')}catch{}welcome.close()};$('welcomeSkip').onclick=done;$('welcomeClose').onclick=done;$('welcomeForm').onsubmit=e=>{e.preventDefault();const name=$('welcomeName'),language=$('welcomeLanguage');if(name)pref.person=name.value.trim();if($('welcomeLayout')?.value==='minimal'){D.mini=true;layout();save()}if(language)cfg.lang=language.value==='bn'?'bn':'en';try{localStorage.setItem('mek-looks',JSON.stringify(pref));persist()}catch{}refreshUI();done()};if(location.protocol==='chrome-extension:'&&!MekUpgrade.read(localStorage,'mek-unified-welcome'))welcome.showModal()}
+
+// Attach the original Classic settings to THIS dashboard's data. No second view, and no shadow settings store.
+function classicCategories(){return Object.fromEntries(Object.entries(cats).map(([k,v])=>[k,T(v[1],v[2])]))}
+function classicVisual(c=cfg,p=pref){
+ const palette={lavender:'#c6b6ff',mint:'#86dec5',sky:'#a9d6ff',peach:'#f2bc8e',rose:'#efa5c7',gold:'#ffdb9b'};
+ root.style.setProperty('--accent',palette[c.accent]||(c.themeMode==='ocean'?'#a8ddff':''));
+ root.style.setProperty('--classic-rack-gap',(Number.isFinite(+c.spacing)?Math.max(6,Math.min(24,+c.spacing)):12)+'px');
+ root.style.setProperty('--classic-card-opacity',Math.max(55,Math.min(95,Number(c.opacity)||95))+'%');
+ root.dataset.classicGlass=String(c.opacity!==undefined&&+c.opacity!==95);
+ setTheme(c);applyLooks(p);
+}
+async function configureTabAudio(enabled){if(!enabled){browserSound=false;audible=false;if(!mic&&!sim)$('source').textContent='Idle';return}try{if(!globalThis.chrome?.permissions||!await chrome.permissions.contains({permissions:['tabs']}))return;if(!mic&&!sim){browserSound=true;await pollSound()}}catch{}}
+const classicRestore=raw=>{let data=raw.format==='mek-space-unified'?MekUpgrade.validated(raw):MekUpgrade.old(localStorage,raw.data?.dashboard||raw,raw.data?.widgets?.widgets,raw.data?.widgets?.calendar,raw.data?.widgets?.journey,raw.data?.widgets?.city);if(!Object.keys(data).length)throw Error('Invalid backup');if(confirm('Restore this backup and reload MEK Space?')){MekUpgrade.restore(localStorage,data);location.reload()}};
+if(typeof MekClassicSettings!=='undefined'){
+ layoutPreset=cfg.layoutMode||'standard';layout();classicVisual();configureTabAudio(!!cfg.audioTabs);
+ MekClassicSettings.create({
+  tr,esc,uid,url:v=>address(String(v||'').trim()),faces,wallNames,logo:a=>apps.find(x=>x.url===a.url),
+  snapshot:()=>({cfg,pref,apps:allApps(),categories:classicCategories(),widgets:Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v.slice(2)])),hide:D.hide,mini:D.mini,eco:D.eco}),
+  preview:(d,category)=>{draft=d.cfg;classicPreviewCat=category||classicPreviewCat;classicVisual(d.cfg,d.pref);drawApps()},
+  cancel:()=>{draft=null;classicPreviewCat=null;classicVisual();drawApps()},
+  apply:d=>{
+   const next=MekUpgrade.cfg({...d.cfg,recent:cfg.recent,engine:cfg.engine,calendarType:cfg.calendarType||'gregory'}),appearance=MekUpgrade.pref(d.pref),widgets={...D,hide:[...d.hide],mini:!!d.mini,eco:!!d.eco};
+   // Use the same rollback-aware writer as backups. Do not overwrite timer, notes or other live widget data with a stale draft.
+   MekUpgrade.restore(localStorage,{'mekfull-preview':next,'mek-looks':appearance,'mekLab14':widgets});
+   cfg=next;pref=appearance;D=widgets;draft=null;classicPreviewCat=null;
+   for(const k of Object.keys(cats))if(k.startsWith('custom-'))delete cats[k];
+   for(const c of cfg.customCategories||[])if(!Object.hasOwn(cats,c.id))cats[c.id]=['◇',c.name,c.name,'#a6e8ce'];
+   if(!Object.hasOwn(cats,cfg.cat))cfg.cat='daily';
+   layoutPreset=cfg.layoutMode||'standard';layout();arrange();A.page(page);classicVisual();refreshUI();configureTabAudio(!!cfg.audioTabs);
+   if(pref.fx==='Auto'&&navigator.onLine!==false)A.fetch();
+  },
+  welcome:()=>{$('welcomeName').value=pref.person;$('welcomeLanguage').value=cfg.lang;welcome.showModal()},
+  focusDemo:()=>$('trial').click(),exportAll:A.exportAll,syncSave:A.syncSave,syncRestore:A.syncRestore,importBackup:classicRestore,download,flash
+ });
+}
 syncReminders();
 
 })();

@@ -189,6 +189,8 @@ Object.assign(bn, {
   "Update installed. Reloading MEK Space…": "আপডেট ইনস্টল হয়েছে। MEK Space রিলোড হচ্ছে…",
   "MEK Space updated successfully.": "MEK Space সফলভাবে আপডেট হয়েছে।"
 });
+Object.assign(bn,{"Typography": "টাইপোগ্রাফি", "Entire workspace": "সম্পূর্ণ ওয়ার্কস্পেস", "Greeting": "শুভেচ্ছা", "Date": "তারিখ", "Clock font": "ঘড়ির ফন্ট", "Weather animation": "আবহাওয়ার অ্যানিমেশন", "Arrange widgets": "কার্ড সাজান", "Reset order": "ক্রম রিসেট করুন", "Focus demo": "ফোকাস ডেমো", "Pattern Pulse": "প্যাটার্ন পালস", "Laser Logic": "লেজার লজিক", "Language lab": "ভাষা শিক্ষা"});
+Object.assign(bn,{"Midnight lake":"তারাভরা হ্রদ","Tea valley":"চা উপত্যকা","Amber river":"সোনালি নদী","Coral bay":"প্রবাল সৈকত","Studio view":"স্টুডিও ভিউ","Enable Chrome tab audio":"ক্রোম ট্যাব অডিও চালু করুন","Permission granted":"অনুমতি দেওয়া হয়েছে","Permission not granted":"অনুমতি দেওয়া হয়নি","links imported":"লিংক ইমপোর্ট হয়েছে","My photo":"আমার ছবি","Original":"অরিজিনাল","Inherit":"মূল ফন্ট"});
 let localeCode="en";
 const tr=s=>localeCode==="bn"?(bn[s]||s):s;
 const langLocale=()=>localeCode==="bn"?"bn-BD":"en-US";

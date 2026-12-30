@@ -1,13 +1,13 @@
 {
-  "version": "4.6.2",
+  "version": "4.6.3",
   "notes": {
     "en": [
-      "One unified dashboard with all 15 widgets, improved weather, realistic Earth and new logic games.",
-      "Search layering, saved focus sessions, legacy data migration, weather refresh and settings fixes."
+      "Restored the original Classic settings drawer and corner-aligned header, with only the theme switch at the top right.",
+      "All existing 15 cards, shortcut animations, search and stored data remain in the same dashboard."
     ],
     "bn": [
-      "একটি ড্যাশবোর্ডে ১৫টি কার্ড, উন্নত আবহাওয়া, বাস্তবসম্মত পৃথিবী ও নতুন গেম।",
-      "সার্চ সাজেশন, ফোকাস সেশন, পুরোনো ডেটা, লাইভ আবহাওয়া ও সেটিংসের সংশোধন।"
+      "আগের Classic সেটিংস, একেবারে বাম কোণায় লোগো ও ডান কোণায় শুধু থিম সুইচ ফিরেছে।",
+      "১৫টি কার্ড, শর্টকাট অ্যানিমেশন, সার্চ ও আগের সংরক্ষিত তথ্য একই ড্যাশবোর্ডে রয়েছে।"
     ]
   }
 }
