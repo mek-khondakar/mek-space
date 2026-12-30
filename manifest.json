@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MEK Space \u2014 New Tab",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "description": "A bilingual personal new tab with original website icons, live weather and productivity tools.",
   "chrome_url_overrides": {
     "newtab": "index.html"
@@ -24,7 +24,8 @@
   "optional_permissions": [
     "bookmarks",
     "notifications",
-    "tabs"
+    "tabs",
+    "nativeMessaging"
   ],
   "background": {
     "service_worker": "background.js"

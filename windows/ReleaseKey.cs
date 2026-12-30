@@ -1,0 +1,4 @@
+// Public release verification key. Never put private signing material here.
+internal static class ReleaseKey {
+    internal const string Modulus = "se/qGrDt63A7Z+HpaToVeBz/Jst1+1JDx8hE6aHsNuNtuHkmvi7qQvyaEUjFfOV56MbqAu4MwfDJGeh3wBgtcH4wchKROCo58TBJpaRe3pcPSsE3T2orm6tBDzl0VQ+CaUqjuLb4WF6Z0/0gx+pPEXbV6c5ryDP2wxznS49SdycHqK2QcZJAj9ZHrgQ7BXD52xb37VgOn6/PXi37wizZ7RzhvY4b/sBhj3qfW9eOVuNJL5t0xT37J590JRLhBd/qpb+BSI3MzOBv3k4zKD4dChZBiyW0Jxt6Dm8lywqodA7w80ABWlXO8GQEN5hxGYxqkw3ymF++GNhapWt2fGhqSJIpqt8mDkseMD3ULewqwbKD46r9tGaGxb1ZOn8Bm2/vH2lLVvrZ6NxFxrJmNOBxGQ1HSafzAoekWNchujyRsw7p4CuoBYj5dQuzuLntfn5Hn+5skecFZb/AGwwusrRhxjhTwg+ouqMr7zeqYMP4/HGmfnMrLKTkrH7gUE2Ri9Vt";
+}

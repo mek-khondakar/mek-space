@@ -3,3 +3,9 @@ Thumbs.db
 node_modules/
 .env
 *.log
+
+# Never commit a release signing key
+*.pem
+!windows/public-key.pem
+*.pfx
+*.key

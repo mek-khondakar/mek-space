@@ -1,7 +1,15 @@
 {
-  "version": "4.3.0",
+  "version": "4.4.0",
   "notes": {
-    "en": ["Smart update checker and bilingual notifications", "Manual download and installation guide", "Existing dashboard settings remain local"],
-    "bn": ["স্মার্ট আপডেট চেকার ও দ্বিভাষিক নোটিফিকেশন", "ম্যানুয়াল ডাউনলোড ও ইনস্টল নির্দেশিকা", "আপনার ড্যাশবোর্ড সেটিংস ডিভাইসেই থাকে"]
+    "en": [
+      "One-click signed updates for Windows 10 and 11 after one-time setup",
+      "Run MEK Space Updater.exe once and choose your existing folder. See Installation instructions.",
+      "Manual ZIP updates remain available."
+    ],
+    "bn": [
+      "একবার সেটআপের পর Windows 10 ও 11-এ এক ক্লিকে যাচাইকৃত আপডেট",
+      "প্রথমবার MEK Space Updater.exe চালিয়ে আগের ফোল্ডারটি বেছে নিন। ইনস্টল করার নিয়ম দেখুন।",
+      "চাইলে আগের মতো ZIP দিয়েও আপডেট করতে পারবেন।"
+    ]
   }
 }

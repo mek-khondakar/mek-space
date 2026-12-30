@@ -1,6 +1,6 @@
 "use strict";
 (function(){
- const CURRENT="4.3.0", ENDPOINT="https://raw.githubusercontent.com/mek-khondakar/mek-space/main/update.json";
+ const CURRENT="4.4.0", ENDPOINT="https://raw.githubusercontent.com/mek-khondakar/mek-space/main/update.json";
  const CHECK_INTERVAL=6*60*60*1000, SNOOZE=24*60*60*1000;
  const versionParts=v=>typeof v==="string"&&/^\d{1,5}\.\d{1,5}\.\d{1,5}(?:\.\d{1,5})?$/.test(v)&&v.split(".").every(n=>Number(n)<=65535)?v.split(".").map(Number):null;
  function compare(a,b){
@@ -32,17 +32,17 @@
  $("updateAuto").checked=auto;
  function list(id){const target=$(id);target.replaceChildren();for(const note of release?.notes[document.documentElement.lang==="bn"?"bn":"en"]||[]){const li=document.createElement("li");li.textContent=note;target.append(li);}}
  function render(){
-  $("updateStatus").textContent=tr(status);$("updateCheck").disabled=Boolean(pending);
+  $("updateStatus").textContent=tr(status);$("updateCheck").disabled=busy||Boolean(pending);
   $("updateSettingsRelease").hidden=!release;
   if(release){$("updateSettingsVersion").textContent="v"+installed+" → v"+release.version;$("updateVersion").textContent="v"+installed+" → v"+release.version;list("updateNotes");list("updateSettingsNotes");}
   notice.hidden=!(release&&auto&&shouldNotify(release.version,snooze,Date.now())&&!document.querySelector("dialog[open]")&&!document.hidden);
  }
  function later(){if(release){snooze={version:release.version,until:Date.now()+SNOOZE};put(keySnooze,JSON.stringify(snooze));}render();}
  async function check(manual=false){
-  if(pending)return pending;
+  if(pending||busy)return pending;
   if(!manual&&(!auto||document.hidden||Date.now()-lastAttempt<CHECK_INTERVAL))return;
   if(navigator.onLine===false){status="You are offline. Try again when connected.";render();return;}
-  lastAttempt=Date.now();status="Checking for updates…";
+  nativeStatus="";nativeRender();lastAttempt=Date.now();status="Checking for updates…";
   pending=fetchUpdate(window.fetch.bind(window),url).then(result=>{
    release=compare(result.version,installed)>0?result:null;
    status=release?"A new update is available!":"You are up to date.";
@@ -52,7 +52,57 @@
  $("updateCheck").addEventListener("click",()=>check(true));
  $("updateAuto").addEventListener("change",()=>{auto=$("updateAuto").checked;put(keyAuto,auto?"on":"off");if(auto){lastAttempt=0;check();}render();});
  $("updateDismiss").addEventListener("click",later);$("updateLater").addEventListener("click",later);
- for(const link of document.querySelectorAll(".update-download"))link.addEventListener("click",()=>{if(release)later();});
+ // Only an explicit user gesture may start native setup or installation.
+ const windows=location.protocol==="chrome-extension:" &&
+   (navigator.userAgentData?.platform==="Windows" || /^Win/.test(navigator.platform||"")) &&
+   Boolean(globalThis.chrome?.permissions?.request && globalThis.chrome?.runtime?.sendMessage);
+ const actions=[$("installNow"),$("installFromSettings")];
+ const labels=[$("updateProgress"),$("noticeProgress")];
+ let busy=false,nativeStatus="";
+ function nativeRender(){
+   for(const b of actions){b.hidden=!windows;b.disabled=busy;}
+   $("windowsSetup").hidden=!windows;
+   $("connectUpdater").disabled=busy;
+   for(const label of labels){
+     label.textContent=tr(nativeStatus);
+     label.hidden=!nativeStatus;
+   }
+   $("updateCheck").disabled=busy||Boolean(pending);
+   $("updateAuto").disabled=busy;
+   $("updateDismiss").disabled=$("updateLater").disabled=busy;
+ }
+ async function nativeAction(install) {
+   if(!windows||busy||(install&&(!release||pending)))return;
+   const version=install?release.version:installed;
+   busy=true;
+   nativeStatus=install?"Downloading and verifying the update…":"Connecting to the Windows updater…";
+   nativeRender();
+   try{
+     const granted=await chrome.permissions.request({permissions:["nativeMessaging"]});
+     if(!granted){nativeStatus="Updater permission was not granted.";return;}
+     const result=await chrome.runtime.sendMessage({type:"mek-windows",action:install?"update":"status",version});
+     if(!result?.ok){
+       nativeStatus=({verify:"Release verification failed. Check for updates again.",busy:"Another update is running.",locked:"Folder unavailable. Close open files and retry.",network:"Download failed. Check your connection and retry."})[result?.code]||"Run the Windows installer, then connect the updater again.";
+       return;
+     }
+     if(result.version!==version){nativeStatus="Version mismatch. Reload MEK Space in Chrome and check again.";return;}
+     if(!install){nativeStatus="Windows updater connected.";return;}
+     nativeStatus="Update installed. Reloading MEK Space…";
+     nativeRender();
+     try{localStorage.setItem(prefix+"completed",version);}catch{}
+     // The service worker owns the reload even if the original dashboard closes.
+   }catch{nativeStatus="Run the Windows installer, then connect the updater again.";}
+   finally{busy=false;nativeRender();}
+ }
+ $("connectUpdater").addEventListener("click",()=>nativeAction(false));
+ for(const b of actions)b.addEventListener("click",()=>nativeAction(true));
+ document.addEventListener("mek-language",nativeRender);
+ if(windows&&get(prefix+"completed")===installed){
+   try{localStorage.removeItem(prefix+"completed");}catch{}
+   $("installedSuccess").hidden=false;
+   setTimeout(()=>{$("installedSuccess").hidden=true;},6500);
+ }
+ nativeRender();
  document.addEventListener("mek-language",render);
  document.addEventListener("visibilitychange",()=>{render();if(!document.hidden)check();});
  window.addEventListener("online",()=>{lastAttempt=0;check();});

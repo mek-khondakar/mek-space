@@ -55,13 +55,13 @@ test("category navigation clears its old search only on category change",()=>{
 test("all translated static HTML labels are defined and scripts load in order",()=>{
  const html=src("index.html"),i18n=src("i18n.js");const ctx={};vm.createContext(ctx);vm.runInContext(i18n+"\nthis.dictionary=bn;",ctx);
  for(const [,key] of html.matchAll(/\bdata-i18n(?:-placeholder|-aria-label|-title)?="([^"]+)"/g)){if(key.startsWith("https://"))continue;assert.ok(ctx.dictionary[key],"Missing "+key);}
- const scripts=[...html.matchAll(/<script src="([^"?]+)\?v=4\.3\.0"/g)].map(m=>m[1]);assert.deepEqual(scripts,["i18n.js","data.js","studio.js","app.js","widgets.js","calendar.js","weather.js","lunar-renderer.js","motion.js","enhance.js","audio.js","update.js"]);for(const x of scripts)assert.ok(fs.existsSync(path.join(root,x)));
+ const scripts=[...html.matchAll(/<script src="([^"?]+)\?v=4\.4\.0"/g)].map(m=>m[1]);assert.deepEqual(scripts,["i18n.js","data.js","studio.js","app.js","widgets.js","calendar.js","weather.js","lunar-renderer.js","motion.js","enhance.js","audio.js","update.js"]);for(const x of scripts)assert.ok(fs.existsSync(path.join(root,x)));
 });
 test("all widget modules refresh in the current tab after full import",()=>{
  for(const file of ["widgets.js","calendar.js","weather.js","motion.js"])assert.match(src(file),/addEventListener\("mek-data-restored"/);
 });
 test("manifest and every declared icon exist",()=>{
- const m=JSON.parse(src("manifest.json"));assert.equal(m.version,"4.3.0");assert.equal(m.manifest_version,3);assert.ok(fs.existsSync(path.join(root,m.chrome_url_overrides.newtab)));for(const icon of Object.values(m.icons))assert.ok(fs.existsSync(path.join(root,icon)));
+ const m=JSON.parse(src("manifest.json"));assert.equal(m.version,"4.4.0");assert.equal(m.manifest_version,3);assert.ok(fs.existsSync(path.join(root,m.chrome_url_overrides.newtab)));for(const icon of Object.values(m.icons))assert.ok(fs.existsSync(path.join(root,icon)));
 });
 
 test("header uses the exact supplied local PNG with no CSS mask or external image dependency",()=>{

@@ -118,6 +118,25 @@ Object.assign(bn, {
  "Installation instructions":"ইনস্টল করার নিয়ম",
  "GitHub updates are downloaded and installed manually.":"GitHub-এর আপডেট ডাউনলোড করে নিজে ইনস্টল করতে হবে।"
 });
+Object.assign(bn, {
+  "Update Now": "এখনই আপডেট করুন",
+  "Connect updater": "আপডেটার সংযুক্ত করুন",
+  "Download Windows installer": "Windows ইনস্টলার ডাউনলোড",
+  "Windows 10/11: run the installer once, then connect. You can also use the ZIP manually.": "Windows 10/11-এ একবার ইনস্টলার চালিয়ে সংযোগ দিন। চাইলে ZIP দিয়েও আপডেট করতে পারবেন।",
+  "Download ZIP": "ZIP ডাউনলোড",
+  "Downloading and verifying the update…": "আপডেট ডাউনলোড ও যাচাই করা হচ্ছে…",
+  "Connecting to the Windows updater…": "Windows আপডেটারের সঙ্গে সংযোগ করা হচ্ছে…",
+  "Updater permission was not granted.": "আপডেটারের অনুমতি দেওয়া হয়নি।",
+  "Release verification failed. Check for updates again.": "রিলিজ যাচাই করা যায়নি। আবার আপডেট খুঁজুন।",
+  "Another update is running.": "আরেকটি আপডেট চলছে।",
+  "Folder unavailable. Close open files and retry.": "ফোল্ডারটি ব্যবহার করা যাচ্ছে না। খোলা ফাইল বন্ধ করে আবার চেষ্টা করুন।",
+  "Download failed. Check your connection and retry.": "ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  "Run the Windows installer, then connect the updater again.": "Windows ইনস্টলার চালিয়ে সেটিংস থেকে আপডেটার আবার সংযুক্ত করুন।",
+  "Version mismatch. Reload MEK Space in Chrome and check again.": "সংস্করণ মিলছে না। Chrome-এ MEK Space রিলোড করে আবার দেখুন।",
+  "Windows updater connected.": "Windows আপডেটার সংযুক্ত হয়েছে।",
+  "Update installed. Reloading MEK Space…": "আপডেট ইনস্টল হয়েছে। MEK Space রিলোড হচ্ছে…",
+  "MEK Space updated successfully.": "MEK Space সফলভাবে আপডেট হয়েছে।"
+});
 let localeCode="en";
 const tr=s=>localeCode==="bn"?(bn[s]||s):s;
 const langLocale=()=>localeCode==="bn"?"bn-BD":"en-US";

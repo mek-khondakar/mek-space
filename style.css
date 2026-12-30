@@ -580,3 +580,12 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 @media(prefers-reduced-motion:reduce){.update-notice{animation:none}}
 html[data-battery="true"] .update-notice{animation:none}
 @media(max-width:480px){.update-notice{left:12px;bottom:76px;width:calc(100vw - 24px);max-height:calc(100dvh - 96px);padding:16px;border-radius:18px}}
+
+/* Windows updater. Other platforms keep the ZIP option. */
+.mek-install[hidden],#windowsSetup[hidden],#installedSuccess[hidden],.mek-progress[hidden]{display:none!important}
+#windowsSetup:not([hidden]){display:grid;gap:10px}
+.mek-progress{font-size:13px;color:var(--accent);overflow-wrap:anywhere}
+.update-actions .mek-install:not([hidden]){flex-basis:100%}
+#installFromSettings{width:100%;margin-bottom:10px}
+.mek-install:not([hidden]) + .update-download{background:var(--input);color:var(--text);border:1px solid var(--border);box-shadow:none}
+#installedSuccess{position:fixed;left:20px;bottom:24px;z-index:30;background:var(--glass);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:18px;color:var(--text);padding:18px;max-width:80vw}
