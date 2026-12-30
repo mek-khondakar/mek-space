@@ -23,3 +23,13 @@ jobs:
         run: |
           ./windows/build.ps1 -Test
           python windows/smoke.py
+      - name: Exercise the published installer and Chrome connection
+        shell: powershell
+        run: |
+          ./windows/ci-setup.ps1
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          if ($LASTEXITCODE) { throw "Playwright installation failed" }
+          python -m playwright install chromium --no-shell
+          if ($LASTEXITCODE) { throw "Chromium installation failed" }
+          python -u windows/browser-test.py
+          if ($LASTEXITCODE) { throw "Windows browser test failed" }
