@@ -294,8 +294,8 @@ body.settings-open .widgets{grid-template-columns:repeat(auto-fit,minmax(min(100
 /* MEK Space v3.4 — uncluttered launcher and category-specific app manager. */
 .launcher-top .tabs{width:100%;flex:1 1 100%}
 .app-icon[data-shape="circle"],.shape-sample[data-shape="circle"]{border-radius:50%;clip-path:none}
-.app-icon[data-shape="hexagon"],.shape-sample[data-shape="hexagon"]{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);border:0}
-.app-icon[data-shape="triangle"],.shape-sample[data-shape="triangle"]{border-radius:0;clip-path:polygon(50% 1%,100% 98%,0 98%);border:0}
+.app-icon[data-shape="hexagon"],.shape-sample[data-shape="hexagon"]{border-radius:0;clip-path:polygon(20.50% 11.46%,21.70% 9.48%,23.03% 7.76%,24.51% 6.30%,26.12% 5.12%,27.88% 4.19%,29.78% 3.53%,31.82% 3.13%,34.00% 3.00%,66.00% 3.00%,68.18% 3.13%,70.22% 3.53%,72.12% 4.19%,73.88% 5.12%,75.49% 6.30%,76.97% 7.76%,78.30% 9.48%,79.50% 11.46%,95.50% 41.54%,96.48% 43.66%,97.19% 45.77%,97.61% 47.88%,97.75% 50.00%,97.61% 52.12%,97.19% 54.23%,96.48% 56.34%,95.50% 58.46%,79.50% 88.54%,78.30% 90.52%,76.97% 92.24%,75.49% 93.70%,73.88% 94.89%,72.12% 95.81%,70.22% 96.47%,68.18% 96.87%,66.00% 97.00%,34.00% 97.00%,31.82% 96.87%,29.78% 96.47%,27.88% 95.81%,26.12% 94.89%,24.51% 93.70%,23.03% 92.24%,21.70% 90.52%,20.50% 88.54%,4.50% 58.46%,3.52% 56.34%,2.81% 54.23%,2.39% 52.12%,2.25% 50.00%,2.39% 47.88%,2.81% 45.77%,3.52% 43.66%,4.50% 41.54%);border:0}
+.app-icon[data-shape="triangle"],.shape-sample[data-shape="triangle"]{border-radius:0;clip-path:polygon(44.25% 12.16%,45.69% 9.71%,47.12% 7.97%,48.56% 6.93%,50.00% 6.58%,51.44% 6.93%,52.88% 7.97%,54.31% 9.71%,55.75% 12.16%,94.25% 86.84%,95.42% 89.46%,96.05% 91.73%,96.14% 93.64%,95.69% 95.21%,94.70% 96.43%,93.17% 97.30%,91.11% 97.83%,88.50% 98.00%,11.50% 98.00%,8.89% 97.83%,6.83% 97.30%,5.30% 96.43%,4.31% 95.21%,3.86% 93.64%,3.95% 91.73%,4.58% 89.46%,5.75% 86.84%);border:0}
 .app-icon[data-shape="hexagon"] .app-logo{width:58%;height:58%}
 .app-icon[data-shape="triangle"] .app-logo{width:43%;height:43%;transform:translateY(34%)}
 .app-icon[data-shape="triangle"]:not(.logo-ready){font-size:14px;padding-top:12px}
@@ -589,3 +589,23 @@ html[data-battery="true"] .update-notice{animation:none}
 #installFromSettings{width:100%;margin-bottom:10px}
 .mek-install:not([hidden]) + .update-download{background:var(--input);color:var(--text);border:1px solid var(--border);box-shadow:none}
 #installedSuccess{position:fixed;left:20px;bottom:24px;z-index:30;background:var(--glass);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:18px;color:var(--text);padding:18px;max-width:80vw}
+
+/* Static glass rim, clipped to the selected silhouette. */
+.app-icon{position:relative}
+.app-icon.logo-ready{background:linear-gradient(145deg,#fff 5%,#eff3ffe8 64%,#d7dff7ed)}
+.app-icon::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(145deg,#fff6,transparent 32% 75%,#bbcaff35);box-shadow:inset 0 1px 2px #fffc,inset 0 -2px 4px #53649328}
+[data-clock-font="neon"] #clock,#clockSample[data-sample-font="neon"]{font-weight:500;text-shadow:0 0 .12em var(--accent),0 0 .38em var(--accent)}
+[data-clock-font="outline"] #clock,#clockSample[data-sample-font="outline"]{font-weight:800;-webkit-text-stroke:1.3px currentColor;-webkit-text-fill-color:transparent}
+[data-clock-font="italic"] #clock,#clockSample[data-sample-font="italic"]{font-family:Georgia,"MEK Bengali",serif;font-style:italic;font-weight:bold}
+[data-clock-font="tiles"] #clock,#clockSample[data-sample-font="tiles"]{font-family:monospace;font-weight:600;font-size:min(6vw,88px);letter-spacing:-.04em}
+#clockSample[data-sample-font="tiles"]{font-size:28px}
+[data-clock-font="tiles"] #clock .clock-segment,#clockSample[data-sample-font="tiles"] .clock-segment{display:inline-block;background:linear-gradient(var(--glass) 49%,var(--border) 49% 51%,var(--glass) 51%);border:1px solid var(--border);border-radius:.13em;padding:.04em .1em}
+@media(max-width:700px){[data-clock-font="tiles"] #clock{font-size:8.5vw}}
+[data-clock-font="analog"] #clock,#clockSample[data-sample-font="analog"]{display:block;position:relative;box-sizing:border-box;width:clamp(126px,16vw,172px);height:auto;aspect-ratio:1;border-radius:50%;padding:0;margin:10px auto;background:linear-gradient(135deg,#ffffff21,transparent 65%),var(--glass);border:1px solid var(--border);box-shadow:inset 0 1px 3px #ffffff44,0 8px 28px #0002}
+#clockSample[data-sample-font="analog"]{width:112px}
+.dial-mark{position:absolute;left:calc(50% - 1px);top:5%;width:2px;height:6%;background:currentColor;opacity:.5;transform-origin:50% 750%;border-radius:3px}
+.dial-mark:nth-child(3n+1){opacity:1;background:var(--accent);width:4px;left:calc(50% - 2px)}
+.dial-hand{position:absolute;left:calc(50% - 2px);bottom:50%;height:25%;width:4px;border-radius:5px;background:currentColor;transform-origin:50% 100%}
+.dial-hand.minutes{height:35%}
+.dial-hand.seconds{height:39%;width:2px;left:calc(50% - 1px);background:var(--accent)}
+.dial-pin{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);background:var(--accent);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px currentColor}

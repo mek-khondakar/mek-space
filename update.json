@@ -1,15 +1,15 @@
 {
-  "version": "4.4.0",
+  "version": "4.5.0",
   "notes": {
     "en": [
-      "One-click signed updates for Windows 10 and 11 after one-time setup",
-      "Run MEK Space Updater.exe once and choose your existing folder. See Installation instructions.",
-      "Manual ZIP updates remain available."
+      "New tab and extension icons now use the dashboard logo.",
+      "Preview category shapes before saving. Rounded triangles and hexagons have a glass finish.",
+      "Five more clock styles, including a live analog dial."
     ],
     "bn": [
-      "একবার সেটআপের পর Windows 10 ও 11-এ এক ক্লিকে যাচাইকৃত আপডেট",
-      "প্রথমবার MEK Space Updater.exe চালিয়ে আগের ফোল্ডারটি বেছে নিন। ইনস্টল করার নিয়ম দেখুন।",
-      "চাইলে আগের মতো ZIP দিয়েও আপডেট করতে পারবেন।"
+      "ট্যাব ও এক্সটেনশনে ড্যাশবোর্ডের লোগো।",
+      "ক্যাটাগরির শেপ আগে দেখে তারপর সেভ করুন। ত্রিভুজ ও ষড়ভুজের কোণ এখন গোল।",
+      "কাঁটাওয়ালা ঘড়িসহ পাঁচটি নতুন স্টাইল।"
     ]
   }
 }

@@ -138,7 +138,7 @@ The GitHub entry in `manifest.json` is `https://raw.githubusercontent.com/mek-kh
 
 ### Dashboard and backup details
 
-App edits and category/app shape selections are saved locally immediately and included in complete backups. New installs use a neutral greeting and generic Personal shortcuts. Existing user preferences are preserved. Older backups default to rounded-square icons. Countdown goals and task completion history are stored in this browser. Complete backups include recoverable note conflicts. Older settings-only exports remain importable without overwriting widget data.
+Preview category shapes in Manage apps. Save settings applies them, while closing the drawer discards them. Save app commits individual app edits. New installs use a neutral greeting and generic Personal shortcuts. Existing user preferences are preserved. Older backups default to rounded-square icons. Countdown goals and task completion history are stored in this browser. Complete backups include recoverable note conflicts. Older settings-only exports remain importable without overwriting widget data.
 
 Click a calendar date, then **+** to add an event. Click an event to edit or delete it. The calendar starts in Week view and supports Month view.
 
@@ -181,7 +181,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 4.4.0. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
+Version 4.5.0. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
 
 ---
 
@@ -199,7 +199,7 @@ Lunar color and elevation maps adapted from [NASA Scientific Visualization Studi
 
 ## v4.0.0 — Studio and weather ambience
 
-- Six clock styles with live preview; eight landscape color treatments; custom image support, seven accent choices and card opacity.
+- Eleven clock styles including a live analog dial with live preview; eight landscape color treatments; custom image support, seven accent choices and card opacity.
 - Optional weather-driven rain, snow, heat, fog, sunrise, sunset, sunlight and night ambience. Forecasts older than one hour stop driving effects. Battery saver and the system reduced-motion setting disable decorative motion.
 - Minimal, Standard and Productivity presets, shortcut size and spacing, drag-and-drop with keyboard/touch arrow controls, wide cards and widget visibility.
 - Custom shortcut categories, non-destructive Chrome bookmark import (optional permission), and portable bookmarks HTML import/export.

@@ -111,10 +111,38 @@ const wall=document.querySelector(".wallpaper");wall.classList.toggle("custom",B
 if(state.settings.wallpaper)wall.style.setProperty("--custom-wallpaper",'url("'+state.settings.wallpaper+'")');else wall.style.removeProperty("--custom-wallpaper");
 document.querySelectorAll("[data-widget]").forEach(w=>w.hidden=!state.settings.widgets.includes(w.dataset.widget));document.dispatchEvent(new Event("mek-settings-applied"));}
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",theme);
+function drawDial(host,now,seconds){
+ if(!host.querySelector(".dial-hand")){
+  host.replaceChildren();
+  for(let i=0;i<12;i++){
+   const mark=el("span","dial-mark");mark.style.transform="rotate("+i*30+"deg)";host.append(mark);
+  }
+  for(const name of ["hours","minutes","seconds"])host.append(el("span","dial-hand "+name));
+  host.append(el("span","dial-pin"));
+ }
+ const s=seconds?now.getSeconds():0,m=now.getMinutes()+s/60,h=now.getHours()%12+m/60;
+ for(const [name,angle] of [["hours",h*30],["minutes",m*6],["seconds",s*6]]){
+  const hand=host.querySelector("."+name);
+  hand.hidden=name==="seconds"&&!seconds;
+  hand.style.transform="rotate("+angle+"deg)";
+ }
+}
 function tick(){
  const now=new Date(), parts=new Intl.DateTimeFormat(langLocale(),{hour:"2-digit",minute:"2-digit",...(state.settings.showSeconds?{second:"2-digit"}:{}),hourCycle:state.settings.clockFormat==="24"?"h23":"h12"}).formatToParts(now);
- const clock=$("clock");const digits=parts.filter(p=>["hour","minute","second"].includes(p.type));clock.replaceChildren();digits.forEach((p,i)=>{if(i)clock.append(el("span","clock-colon",":"));clock.append(el("span","clock-segment",p.value));});
+ const clock=$("clock"),sample=$("clockSample"),analog=document.documentElement.dataset.clockFont==="analog";
+ const show=$("settingsDialog").open?$("showSeconds").checked:state.settings.showSeconds;
+ if(analog){
+  clock.setAttribute("role","img");clock.setAttribute("aria-label",now.toLocaleTimeString(langLocale(),{hour:"2-digit",minute:"2-digit",...(show?{second:"2-digit"}:{}),hour12:state.settings.clockFormat==="12"}));
+  drawDial(clock,now,show);
+ }else{
+ clock.removeAttribute("role");clock.removeAttribute("aria-label");
+ const digits=parts.filter(p=>["hour","minute","second"].includes(p.type));clock.replaceChildren();digits.forEach((p,i)=>{if(i)clock.append(el("span","clock-colon",":"));clock.append(el("span","clock-segment",p.value));});
  const dayPart=parts.find(p=>p.type==="dayPeriod");if(dayPart)clock.append(el("small",null,dayPart.value));
+ }
+ if(sample.dataset.sampleFont==="analog")drawDial(sample,now,show);
+ else if(sample.dataset.sampleFont==="tiles"){
+  if(!sample.querySelector(".clock-segment"))sample.replaceChildren(...["08","46","21"].flatMap((n,i)=>[...(i?[":"]:[]),el("span","clock-segment",n)]));
+ }else if(sample.querySelector(".dial-hand,.clock-segment"))sample.textContent="08:46:21";
  $("date").textContent=now.toLocaleDateString(langLocale(),{weekday:"long",month:"long",day:"numeric",year:"numeric"});
  // Some browser/locale combinations silently fall back to Gregorian dates. Only show a genuine civil Hijri date.
  const hijri=new Intl.DateTimeFormat(langLocale(),{calendar:"islamic-civil",day:"numeric",month:"short",year:"numeric"});
@@ -160,7 +188,9 @@ rebuildTabs();
 if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(queueTabResize);observer.observe(tabNav);for(const b of tabButtons.values())observer.observe(b);}
 window.addEventListener("resize",queueTabResize,{passive:true});document.fonts?.ready.then(queueTabResize);
 // Keep brand logos and their legibility while allowing per-category and per-app shapes.
-function effectiveShape(s){return isShape(s.shape)?s.shape:(state.settings.iconShapes?.[s.category]||"rounded");}
+let pendingShapes={};
+function categoryShape(category){return pendingShapes[category]??state.settings.iconShapes?.[category]??"rounded";}
+function effectiveShape(s){return isShape(s.shape)?s.shape:categoryShape(s.category);}
 function makeAppIcon(s,allowRemote=true){
  const icon=el("span","app-icon"+(s.icon.length>2?" wide":""),s.icon);
  icon.dataset.shape=effectiveShape(s);icon.setAttribute("aria-hidden","true");icon.style.setProperty("--ibg",s.bg);icon.style.setProperty("--ifg",s.fg);
@@ -242,11 +272,12 @@ function renderManager(){
  const shapes=$("categoryShapes");shapes.replaceChildren();
  for(const [id,name] of iconShapes){
   const button=el("button","shape-choice");button.type="button";button.dataset.shape=id;
-  button.setAttribute("aria-pressed",String((state.settings.iconShapes?.[category]||"rounded")===id));
+  button.setAttribute("aria-pressed",String(categoryShape(category)===id));
   const sample=el("span","shape-sample");sample.dataset.shape=id;sample.setAttribute("aria-hidden","true");
   button.append(sample,el("span",null,tr(name)));button.onclick=()=>{
-   const next={...state,settings:{...state.settings,iconShapes:{...state.settings.iconShapes,[category]:id}}};
-   if(commitApps(next)){render();renderManager();toast("Icon shape saved.");}
+   pendingShapes[category]=id;
+   render();renderManager();
+   shapes.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
   };shapes.append(button);
  }
  const list=$("managerList");list.setAttribute("aria-label",tr("Apps in this category"));list.replaceChildren();
@@ -309,7 +340,7 @@ managerEditor.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matche
 document.addEventListener("mek-language",()=>{renderManager();if(!managerEditor.hidden){$("shortcutTitle").textContent=tr(editing?"Edit app":"Add app");updateEditorPreview();}});
 $("filter").addEventListener("input",render);
 let pendingWallpaper="";
-function fillSettings(){managerCategory.value=active==="all"?"daily":active;closeShortcutEditor();pendingWallpaper=state.settings.wallpaper;$("language").value=state.settings.language;$("wallpaperFile").value="";$("showSeconds").checked=state.settings.showSeconds;for(const input of $("widgetOptions").querySelectorAll("input"))input.checked=state.settings.widgets.includes(input.value);for(const [id,p] of Object.entries({displayName:"name",theme:"theme",clockFormat:"clockFormat",openMode:"openMode"}))$(id).value=state.settings[p];$("settingsStatus").textContent="";document.dispatchEvent(new Event("mek-settings-fill"));}
+function fillSettings(){pendingShapes={};managerCategory.value=active==="all"?"daily":active;closeShortcutEditor();pendingWallpaper=state.settings.wallpaper;$("language").value=state.settings.language;$("wallpaperFile").value="";$("showSeconds").checked=state.settings.showSeconds;for(const input of $("widgetOptions").querySelectorAll("input"))input.checked=state.settings.widgets.includes(input.value);for(const [id,p] of Object.entries({displayName:"name",theme:"theme",clockFormat:"clockFormat",openMode:"openMode"}))$(id).value=state.settings[p];$("settingsStatus").textContent="";document.dispatchEvent(new Event("mek-settings-fill"));}
 for(const [id,name] of Object.entries(widgetNames)){const label=el("label","switch-line"),input=el("input");input.type="checkbox";input.value=id;const text=el("span",null,tr(name));text.dataset.i18n=name;label.append(input,text);$("widgetOptions").append(label);}
 $("wallpaperFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>2000000){$("settingsStatus").textContent=tr("Choose a PNG, JPG or WebP under 2 MB.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{if(!$("settingsDialog").open||$("wallpaperFile").files[0]!==file)return;pendingWallpaper=reader.result;document.dispatchEvent(new Event("mek-settings-preview"));$("settingsStatus").textContent=tr("Wallpaper ready. Save settings to apply.");};reader.readAsDataURL(file);};
 $("clearWallpaper").onclick=()=>{pendingWallpaper="";$("wallpaperFile").value="";document.dispatchEvent(new Event("mek-settings-preview"));$("settingsStatus").textContent=tr("Default wallpaper selected. Save to apply.");};
@@ -339,10 +370,10 @@ function openSettings(trigger,groupId){
 settingsGear.onclick=()=>{if(settingsPanel.open)settingsPanel.close();else openSettings(settingsGear);};
 $("widgetSettings").onclick=()=>openSettings($("widgetSettings"),"widgetsGroup");
 settingsSearch.addEventListener("input",filterSettings);
-settingsPanel.addEventListener("close",()=>{closeShortcutEditor();document.body.classList.remove("settings-open");settingsGear.setAttribute("aria-expanded","false");settingsTrigger?.focus({preventScroll:true});settingsTrigger=null;theme();tick();});
+settingsPanel.addEventListener("close",()=>{const revert=Object.keys(pendingShapes).length>0;pendingShapes={};if(revert)render();closeShortcutEditor();document.body.classList.remove("settings-open");settingsGear.setAttribute("aria-expanded","false");settingsTrigger?.focus({preventScroll:true});settingsTrigger=null;theme();tick();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsPanel.open&&!document.querySelector("dialog[open]:not(#settingsDialog)")){e.preventDefault();if(!managerEditor.hidden){closeShortcutEditor();$("managerAdd").focus({preventScroll:true});}else settingsPanel.close();}});
 
-$("settingsForm").onsubmit=e=>{e.preventDefault();if(e.submitter!==$("settingsForm").querySelector(".settings-drawer-footer button[type=submit]")&&!managerEditor.hidden){$("saveAppBtn").click();return;}const name=$("displayName").value.trim();const previous=state.settings;state.settings={...previous,name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper,...(window.mekStudioDraft?.()||{})};const ok=save();if(!ok){state.settings=previous;$("settingsStatus").textContent=tr("Could not save settings in this browser.");return;}applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();toast("Settings saved.");};
+$("settingsForm").onsubmit=e=>{e.preventDefault();if(e.submitter!==$("settingsForm").querySelector(".settings-drawer-footer button[type=submit]")&&!managerEditor.hidden){$("saveAppBtn").click();return;}const name=$("displayName").value.trim();const previous=state.settings;state.settings={...previous,iconShapes:{...previous.iconShapes,...pendingShapes},name,language:$("language").value,theme:$("theme").value,clockFormat:$("clockFormat").value,openMode:$("openMode").value,showSeconds:$("showSeconds").checked,widgets:[...$("widgetOptions").querySelectorAll("input:checked")].map(x=>x.value),wallpaper:pendingWallpaper,...(window.mekStudioDraft?.()||{})};const ok=save();if(!ok){state.settings=previous;$("settingsStatus").textContent=tr("Could not save settings in this browser.");return;}pendingShapes={};applyLanguage(state.settings.language);theme();tick();render();reflectConnection();$("settingsDialog").close();toast("Settings saved.");};
 document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 $("exportBtn").onclick=()=>{try{const backup=MekData.exportBackup(localStorage,state),blob=new Blob([JSON.stringify(backup)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="MEK-Space-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$("settingsStatus").textContent=tr(e.message);}};
 $("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>8e6)throw Error("Backup is too large.");const imported=MekData.validateBackup(JSON.parse(await file.text()),sanitize);if(!confirm(tr(imported.legacy?"Replace your current shortcuts and settings with this backup?":"Replace your dashboard settings and widget data with this backup?")))return;MekData.restore(localStorage,imported);state=imported.settings;refreshCategories();active="all";$("filter").value="";$("engine").value=state.settings.engine;applyLanguage(state.settings.language);theme();tick();render();reflectConnection();fillSettings();if(!imported.legacy)document.dispatchEvent(new Event("mek-data-restored"));$("settingsStatus").textContent=tr("Backup imported.");}catch(err){$("settingsStatus").textContent=tr(err.message);}finally{e.target.value="";}};
@@ -376,7 +407,7 @@ $("themeBtn").onclick=()=>{
  state.settings.theme=document.documentElement.dataset.theme==="light"?"dark":"light";save();theme();glassPop($("themeOrb"));
  if($("settingsDialog").open)$("theme").value=state.settings.theme;
 };
-applyLanguage(state.settings.language);theme();tick();let lastClockMinute=Math.floor(Date.now()/60000);setInterval(()=>{if(document.hidden)return;const minute=Math.floor(Date.now()/60000);if(state.settings.showSeconds||minute!==lastClockMinute){lastClockMinute=minute;tick();}},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){lastClockMinute=Math.floor(Date.now()/60000);tick();}});render();reflectConnection();
+applyLanguage(state.settings.language);theme();tick();let lastClockMinute=Math.floor(Date.now()/60000);setInterval(()=>{if(document.hidden)return;const minute=Math.floor(Date.now()/60000);if(state.settings.showSeconds||($("settingsDialog").open&&$("showSeconds").checked)||minute!==lastClockMinute){lastClockMinute=minute;tick();}},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){lastClockMinute=Math.floor(Date.now()/60000);tick();}});render();reflectConnection();
 
 
 
