@@ -1,6 +1,7 @@
 """Exercise the shipped native host and update button in a temporary Windows profile."""
 import json
 import os
+import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright, expect
@@ -43,17 +44,23 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         print("PASS native status from Windows EXE")
         page.keyboard.press("Escape")
         expect(page.locator("#updateVersion")).to_contain_text(current,timeout=18000)
-        with context.expect_event("serviceworker",timeout=90000) as event:
-            page.locator("#installNow").click()
-            try:
-                page.wait_for_function("""() => !document.querySelector('#installNow').disabled &&
-                   document.querySelector('#noticeProgress').textContent.length > 0""",timeout=60000)
-                print("Updater result:",page.locator("#noticeProgress").text_content(timeout=1000))
-            except Exception as err:
-                print("Original dashboard closed during reload:",str(err)[:120])
-        assert event.value.url == worker.url
+        page.locator("#installNow").click()
+        # A browser can reuse the service worker target across extension reloads.
+        # Read Chrome's installed manifest in a fresh extension page instead.
         after=context.new_page()
-        after.goto(url+"index.html",wait_until="domcontentloaded")
+        deadline=time.monotonic()+60
+        seen=None
+        while time.monotonic()<deadline:
+            if file.read_bytes()==Path("manifest.json").read_bytes():
+                try:
+                    after.goto(url+"index.html",wait_until="domcontentloaded",timeout=5000)
+                    seen=after.evaluate("chrome.runtime.getManifest().version")
+                    if seen==current:
+                        break
+                except Exception as err:
+                    print("Waiting for extension activation:",str(err)[:120])
+            after.wait_for_timeout(850)
+        assert seen==current, ("Unexpected Chrome runtime version",seen,current)
         expect(after.locator("#updateInstalled")).to_have_text("v"+current)
         assert after.evaluate("localStorage.getItem('mek-ci-preserve')")=="ok"
         assert list(root.glob("Extension.mek-backup-*/manifest.json"))
