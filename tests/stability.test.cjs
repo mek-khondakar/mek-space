@@ -55,13 +55,13 @@ test("category navigation clears its old search only on category change",()=>{
 test("all translated static HTML labels are defined and deferred scripts load in order",()=>{
  const html=src("index.html"),core=src("unified-core.js");const ctx={};vm.createContext(ctx);vm.runInContext(core.slice(core.indexOf("const bn="),core.indexOf("let localeCode"))+"\nthis.dictionary=bn;",ctx);
  for(const [,key] of html.matchAll(/\bdata-i18n(?:-placeholder|-aria-label|-title)?="([^"]+)"/g)){if(key.startsWith("https://"))continue;assert.ok(ctx.dictionary[key],"Missing "+key);}
- const scripts=[...html.matchAll(/<script defer src="([^"?]+)\?v=4\.6\.8"/g)].map(m=>m[1]);assert.deepEqual(scripts,["migration.js","unified-core.js","classic-settings.js","unified-dashboard.js","update.js"]);for(const x of scripts)assert.ok(fs.existsSync(path.join(root,x)));
+ const scripts=[...html.matchAll(/<script defer src="([^"?]+)\?v=4\.6\.9"/g)].map(m=>m[1]);assert.deepEqual(scripts,["migration.js","unified-core.js","classic-settings.js","unified-dashboard.js","update.js"]);for(const x of scripts)assert.ok(fs.existsSync(path.join(root,x)));
 });
 test("all widget modules refresh in the current tab after full import",()=>{
  for(const file of ["widgets.js","calendar.js","weather.js","motion.js"])assert.match(src(file),/addEventListener\("mek-data-restored"/);
 });
 test("manifest and every declared icon exist",()=>{
- const m=JSON.parse(src("manifest.json"));assert.equal(m.version,"4.6.8");assert.equal(m.manifest_version,3);assert.ok(fs.existsSync(path.join(root,m.chrome_url_overrides.newtab)));for(const icon of Object.values(m.icons))assert.ok(fs.existsSync(path.join(root,icon)));
+ const m=JSON.parse(src("manifest.json"));assert.equal(m.version,"4.6.9");assert.equal(m.manifest_version,3);assert.ok(fs.existsSync(path.join(root,m.chrome_url_overrides.newtab)));for(const icon of Object.values(m.icons))assert.ok(fs.existsSync(path.join(root,icon)));
 });
 
 test("header uses the exact supplied local PNG and the tab uses the local icon",()=>{

@@ -125,11 +125,11 @@ test("network and locked-folder failures keep Update Now retryable",async()=>{
 });
 test('public release names display independently of native build comparisons',async()=>{
  const m=require('../manifest.json'),r=require('../update.json');
- assert.equal(m.version_name,r.version_name);assert.equal(compare(r.version,'4.6.7'),1);
- const s=setup({extension:true,response:{...fresh,version_name:'1.2.1'}});await s.settle();
- assert.equal(s.element('updateInstalled').textContent,'v1.2.0');
- assert.equal(s.element('updateVersion').textContent,'v1.2.0 → v1.2.1');
- const old=setup({extension:true,response:{...fresh,version:'4.6.7',version_name:'9.9.9'}});await old.settle();
+ assert.equal(m.version_name,r.version_name);assert.equal(compare(r.version,'4.6.8'),1);
+ const s=setup({extension:true,response:{...fresh,version_name:'1.2.2'}});await s.settle();
+ assert.equal(s.element('updateInstalled').textContent,'v1.2.1');
+ assert.equal(s.element('updateVersion').textContent,'v1.2.1 → v1.2.2');
+ const old=setup({extension:true,response:{...fresh,version:'4.6.8',version_name:'9.9.9'}});await old.settle();
  assert.equal(old.element('updateNotice').hidden,true);
 });
 test('startup excludes video payloads and all seven local clips are valid MP4 containers',()=>{

@@ -1,6 +1,6 @@
 "use strict";
 (function(){
- const CURRENT="4.6.8", DISPLAY="1.2.0", ENDPOINT="https://raw.githubusercontent.com/mek-khondakar/mek-space/main/update.json";
+ const CURRENT="4.6.9", DISPLAY="1.2.1", ENDPOINT="https://raw.githubusercontent.com/mek-khondakar/mek-space/main/update.json";
  const CHECK_INTERVAL=6*60*60*1000, SNOOZE=24*60*60*1000;
  const versionParts=v=>typeof v==="string"&&/^\d{1,5}\.\d{1,5}\.\d{1,5}(?:\.\d{1,5})?$/.test(v)&&v.split(".").every(n=>Number(n)<=65535)?v.split(".").map(Number):null;
  function compare(a,b){

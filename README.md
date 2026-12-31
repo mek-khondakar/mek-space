@@ -2,9 +2,9 @@
 
 # MEK Space
 
-![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-7060ba)
+![Version 1.2.1](https://img.shields.io/badge/version-1.2.1-7060ba)
 
-**1.2.0** · New tabs render the workspace together and load only the active weather clip on demand. The signed updater compares internal build 4.6.8. Earlier builds display this number during the transition. For future releases increment both the public version_name and the internal build.
+**1.2.1** · New tabs skip repeated clock, theme and wallpaper setup. The signed updater compares internal build 4.6.9. Increment both the public version_name and internal build for each release.
 
 **A beautiful bilingual Chrome New Tab dashboard**
 

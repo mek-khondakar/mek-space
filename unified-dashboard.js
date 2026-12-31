@@ -627,7 +627,7 @@ function atmosphere(ms){
  let [x,y]=a;c.beginPath();if(rain){c.strokeStyle='#c9eaff99';c.lineWidth=r;c.moveTo(x,y);c.lineTo(x-3,y+18*r);c.stroke()}else{c.fillStyle=snow?'#ffffffcd':'#ffc57088';c.arc(x,y,r*(snow?2.5:2),0,Math.PI*2);c.fill()}
  }
 }
-window.addEventListener('resize',fitSky);applyLooks();setInterval(hero,1000);
+window.addEventListener('resize',fitSky);if(typeof MekClassicSettings==='undefined')applyLooks();setInterval(hero,1000);
 if(navigator.onLine!==false)A.fetch();setInterval(()=>{if(!document.hidden&&navigator.onLine!==false)A.fetch()},900000);window.addEventListener('online',()=>A.fetch());
 
 function showDock(){
@@ -675,14 +675,14 @@ function clockFace(appearance=pref){
  if(lang())$('greeting').textContent=(h<5?'শুভ রাত্রি':h<12?'সুপ্রভাত':h<16?'শুভ দুপুর':h<18?'শুভ বিকেল':'শুভ সন্ধ্যা')+(pref.person?', '+pref.person:'');
  let loc=langLocale();$('stamp').innerHTML=[d.toLocaleDateString(loc,{dateStyle:'full'}),MekStudio.calendarLabel(d,'bangla',loc,true),MekStudio.calendarLabel(d,'islamic-civil',loc,true)].map(x=>'<span>'+esc(x)+'</span>').join('')
 }
-function refreshUI(){
+function refreshUI(initial=false){
  localeCode=cfg.lang;document.documentElement.lang=cfg.lang;state.settings.clockFormat=cfg.h24?'24':'12';
  $('query').placeholder=T('Search the web or enter a URL','ওয়েবে খুঁজুন অথবা URL লিখুন');$('appFilter').placeholder=T('⌕  Find a shortcut','⌕  শর্টকাট খুঁজুন');
  $('looks').textContent=T('✦ Appearance','✦ সাজসজ্জা');$('options').textContent=T('⚙ Layout','⚙ বিন্যাস');
  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));for(const [key,attr] of [['placeholder','placeholder'],['aria-label','aria-label'],['title','title']])document.querySelectorAll('[data-i18n-'+key+']').forEach(el=>el.setAttribute(attr,tr(el.getAttribute('data-i18n-'+key))));
  const titles=['আবহাওয়া','অডিও অরবিট','কাজ','ফোকাস সেশন','দ্রুত নোট','ক্যালেন্ডার','বিশ্বঘড়ি','দিনের আলো','চাঁদের দশা','কাউন্টডাউন','কাজের হিসাব','ভাষা শিক্ষা','প্যাটার্ন পালস','রিমাইন্ডার','লেজার লজিক'];
  Object.keys(names).forEach((id,i)=>{if(B[id])cards[id].querySelector('header b').lastChild.textContent=T(names[id].slice(2),titles[i])});
- statusNet();hero();showDock();document.dispatchEvent(new Event('mek-language'))
+ statusNet();if(!initial)hero();showDock();document.dispatchEvent(new Event('mek-language'))
 }
 A.open=id=>{if(id==='trial'){close();$('trial').click()}else if(id==='layout')$('options').click();else if(id==='looks')looks();else A[id]()};
 A.identity=()=>{panel('Language & clock','<label>Language<select id=langPick><option value=en>English</option><option value=bn>বাংলা</option></select></label><label>Clock<select id=facePick>'+pick(['Classic','Bold','Mono','Serif','Rounded','Split','Glow','Outline','Italic','Tiles','Analog'],cfg.clock)+'</select></label><label>24-hour<input type=checkbox id=military '+(cfg.h24?'checked':'')+'></label><label>Open links<select id=openMode><option value=new>New tab</option><option value=same>Current tab</option></select></label><label>Seconds<input type=checkbox id=secs '+(cfg.seconds?'checked':'')+'></label>'+btn(T('Save changes','সেভ করুন'),'setLang','hot'));$('langPick').value=cfg.lang;$('openMode').value=cfg.openMode||'new'};
@@ -701,10 +701,10 @@ function samples(){const id=$('onlyApp').value,selected=draft.single[id]||draft.
 A.chooseShape=k=>{const id=$('onlyApp').value;if(id){if(k==='auto')delete draft.single[id];else draft.single[id]=k}else draft.shapes[cfg.cat]=k;drawApps();samples()};
 A.keepShape=()=>{cfg.cat=restoreCat;Object.assign(cfg,{shapes:draft.shapes,single:draft.single,size:draft.size});draft=null;persist();close();showDock()};
 $('sheet').addEventListener('close',()=>{$('sheet').classList.remove('drawer');if(draft){draft=null;cfg.cat=restoreCat;showDock()}});
-refreshUI();
+refreshUI(true);
 function effectiveLight(c=cfg){return c.themeMode==='system'?matchMedia('(prefers-color-scheme: light)').matches:c.themeMode?c.themeMode==='light':!!c.light}
 function setTheme(c=cfg){const light=effectiveLight(c);document.documentElement.dataset.theme=light?'light':'dark';document.documentElement.dataset.classicTheme=c.themeMode||'dark';document.body.classList.toggle('light',light);const title=T(light?'Switch to dark mode':'Switch to light mode',light?'নাইট মোড চালু করুন':'লাইট মোড চালু করুন');$('themeOrb').textContent=light?'☀':'☾';$('toneSwitch').setAttribute('aria-pressed',String(light));$('toneSwitch').setAttribute('aria-label',title);$('toneSwitch').title=title}
-$('toneSwitch').onclick=()=>{cfg.light=!effectiveLight();cfg.themeMode=cfg.light?'light':'dark';setTheme();persist()};setTheme();
+$('toneSwitch').onclick=()=>{cfg.light=!effectiveLight();cfg.themeMode=cfg.light?'light':'dark';setTheme();persist()};if(typeof MekClassicSettings==='undefined')setTheme();
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(cfg.themeMode==='system'&&!draft)setTheme()});
 function arrange(){
  const order=[...new Set([...(cfg.order||[]),...Object.keys(cards)])];
