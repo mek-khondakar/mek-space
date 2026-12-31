@@ -1,11 +1,12 @@
 {
-  "version": "4.6.7",
+  "version": "4.6.8",
+  "version_name": "1.2.0",
   "notes": {
     "en": [
-      "Restored the portfolio footer and back-to-top arrow. Adjusted Classic header spacing and contrast."
+      "MEK Space 1.2.0 · Faster new tabs. Weather videos load on demand."
     ],
     "bn": [
-      "ফুটারে পোর্টফোলিও লিংক ও ওপরে ফেরার বাটন ফিরেছে। লোগো ও থিম সুইচের অবস্থান ঠিক করা হয়েছে।"
+      "MEK Space 1.2.0 · নতুন ট্যাবে কার্ডগুলো একসঙ্গে আসে। প্রয়োজন হলে ওয়েদার ভিডিও লোড হয়।"
     ]
   }
 }

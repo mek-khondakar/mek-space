@@ -4,6 +4,9 @@ function elem(){return {lastChild:{},dataset:{},value:'',style:{setProperty(){}}
 global.location={protocol:'file:',reload(){}};global.document=elem();document.createElement=elem;document.getElementById=get;document.body=elem();global.window=global;global.addEventListener=()=>{};let timerId=0,scheduled=new Map();global.setInterval=global.requestAnimationFrame=()=>{};global.setTimeout=(fn)=>{scheduled.set(++timerId,fn);return timerId};global.clearTimeout=id=>scheduled.delete(id);global.matchMedia=()=>({matches:false});global.IntersectionObserver=class{observe(){}};global.innerHeight=800;const stored=new Map();global.localStorage={getItem(k){return stored.get(k)??null},setItem(k,v){stored.set(k,v)},removeItem(k){stored.delete(k)}};global.confirm=()=>true;Object.defineProperty(global.navigator,'onLine',{value:false,configurable:true});const err=console.error;console.error=(...x)=>{errors.push(x);err(...x)};
 let mockVideo={dataset:{},paused:true,ended:false,currentTime:0,poster:'',src:'',playbackRate:1,playCount:0,pauseCount:0,play(){this.paused=false;this.ended=false;this.playCount++;return Promise.resolve()},pause(){this.paused=true;this.pauseCount++},getAttribute(name){return this[name]||null},removeAttribute(name){this[name]=''},load(){this.paused=true;this.currentTime=0}};
 refs.weatherMotion=mockVideo;
+const requestedClips=[];
+document.head={append(script){requestedClips.push(script.src);script.remove=()=>{};vm.runInNewContext(fs.readFileSync(script.src,'utf8'),{document:{currentScript:script}});script.onload()}};
+
 get('.widgets').querySelector=s=>s.includes('calendar')?get('calendar-card'):null;Object.defineProperty(Object.prototype,'lastElementChild',{get(){return this.mainNode??=elem()},configurable:true});
 let actualCanvas;try{if(!process.env.MEK_FAKE_CANVAS)actualCanvas=require('@napi-rs/canvas')}catch{};const gradient={addColorStop(){}};const fakeContext=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,getImageData:()=>({data:new Uint8ClampedArray(768*384*4)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),measureText:()=>({width:10})},{get:(o,k)=>o[k]??(()=>{})});const createCanvas=actualCanvas?.createCanvas||((w,h)=>({width:w,height:h,getContext:()=>fakeContext}));global.innerWidth=1280;document.documentElement=elem();const buffers={};for(let k of ["skyway","wave","atmos"]){let surface=buffers[k]=createCanvas(660,390);get(k).getContext=()=>surface.getContext("2d")}
 global.Image=actualCanvas?.Image||class{set src(v){this.width=768;this.height=384;this.onload?.()}};document.createElement=k=>k==='canvas'?createCanvas(768,384):elem();
@@ -36,6 +39,8 @@ assert.equal(sceneFor(true,61,false,true),'rainNight');
 assert.equal(sceneFor(false,71,true,false),'snow');
 assert.equal(sceneFor(true,71,true,false),'snowNight');
 assert.equal(Object.keys(weatherMotionAssets).length,7);
+assert(!js.includes('data:video/mp4;base64,'));
+for(const a of Object.values(weatherMotionAssets))assert(fs.existsSync(a.file));
 D.eco=false;visible.add('weather');document.hidden=false;videoState();
 assert.equal(mockVideo.paused,false);assert.equal(mockVideo.playbackRate,.85);assert(mockVideo.src.startsWith('data:video/mp4'));
 document.hidden=true;videoState();assert(mockVideo.paused);

@@ -1,6 +1,6 @@
 "use strict";
 (function(){
- const CURRENT="4.6.7", ENDPOINT="https://raw.githubusercontent.com/mek-khondakar/mek-space/main/update.json";
+ const CURRENT="4.6.8", DISPLAY="1.2.0", ENDPOINT="https://raw.githubusercontent.com/mek-khondakar/mek-space/main/update.json";
  const CHECK_INTERVAL=6*60*60*1000, SNOOZE=24*60*60*1000;
  const versionParts=v=>typeof v==="string"&&/^\d{1,5}\.\d{1,5}\.\d{1,5}(?:\.\d{1,5})?$/.test(v)&&v.split(".").every(n=>Number(n)<=65535)?v.split(".").map(Number):null;
  function compare(a,b){
@@ -11,7 +11,7 @@
  function validate(data){
   if(!data||!versionParts(data.version))throw Error("Invalid update manifest");
   const notes={};for(const lang of ["en","bn"]){const list=data.notes?.[lang];if(!Array.isArray(list)||list.length>8||!list.every(x=>typeof x==="string"&&x.length<=240))throw Error("Invalid release notes");notes[lang]=list;}
-  return {version:data.version,notes};
+  return {version:data.version,notes,...(versionParts(data.version_name)?{version_name:data.version_name}:{})};
  }
  function shouldNotify(version,snooze,now){return !snooze||snooze.version!==version||!Number.isFinite(snooze.until)||snooze.until<=now;}
  async function fetchUpdate(fetcher,url,timeout=10000){
@@ -22,19 +22,20 @@
  if(typeof module==="object"&&module.exports){module.exports={CURRENT,compare,validate,shouldNotify,fetchUpdate};return;}
  const $=id=>document.getElementById(id), notice=$("updateNotice");
  const installed=location.protocol==="chrome-extension:"?(globalThis.chrome?.runtime?.getManifest?.()?.version||CURRENT):CURRENT;
+ const displayInstalled=installed===CURRENT?DISPLAY:installed;
  const url=location.protocol==="chrome-extension:"?ENDPOINT:new URL("update.json",location.href).href;
  const prefix="mek-space-update-",keyAuto=prefix+"auto",keySnooze=prefix+"snooze";
  function get(key){try{return localStorage.getItem(key);}catch{return null;}}
  function put(key,value){try{localStorage.setItem(key,value);}catch{}}
  function getSnooze(){try{return JSON.parse(get(keySnooze));}catch{return null;}}
  let auto=get(keyAuto)!=="off",snooze=getSnooze(),release=null,status="",pending=null,lastAttempt=0;
- $("updateInstalled").textContent="v"+installed;
+ $("updateInstalled").textContent="v"+displayInstalled;
  $("updateAuto").checked=auto;
  function list(id){const target=$(id);target.replaceChildren();for(const note of release?.notes[document.documentElement.lang==="bn"?"bn":"en"]||[]){const li=document.createElement("li");li.textContent=note;target.append(li);}}
  function render(){
   $("updateStatus").textContent=tr(status);$("updateCheck").disabled=busy||Boolean(pending)||reloading;
   $("updateSettingsRelease").hidden=!release;
-  if(release){$("updateSettingsVersion").textContent="v"+installed+" → v"+release.version;$("updateVersion").textContent="v"+installed+" → v"+release.version;list("updateNotes");list("updateSettingsNotes");}
+  if(release){$("updateSettingsVersion").textContent="v"+displayInstalled+" → v"+(release.version_name||release.version);$("updateVersion").textContent="v"+displayInstalled+" → v"+(release.version_name||release.version);list("updateNotes");list("updateSettingsNotes");}
   notice.hidden=!(release&&auto&&shouldNotify(release.version,snooze,Date.now())&&!document.querySelector("dialog[open]")&&!document.hidden);
  }
  function later(){if(release){snooze={version:release.version,until:Date.now()+SNOOZE};put(keySnooze,JSON.stringify(snooze));}render();}

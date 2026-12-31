@@ -1105,3 +1105,7 @@ html[data-classic-theme=ocean] #scenery:after{background:linear-gradient(135deg,
 
 /* A reserved scrollbar gutter is outside the native dialog containing block. */
 html:has(#settingsDialog[open]){scrollbar-gutter:auto}
+
+/* Keep the two static cards out of the first paint until the grid has its final order. */
+.widgets[data-boot="pending"]{visibility:hidden;animation:mek-recover 0s 1.5s forwards!important}
+@keyframes mek-recover{to{visibility:visible}}

@@ -14,6 +14,7 @@ registration = json.loads((root / "com.mekkhondakar.mekspace.json").read_text())
 file = target / "manifest.json"
 manifest = json.loads(file.read_text(encoding="utf8"))
 current = manifest["version"]
+public_name = manifest.pop("version_name")
 # Only the throwaway installation is made older. Pre-grant the native permission
 # to avoid a browser-chrome prompt, which headless automation cannot click.
 manifest["version"] = "4.3.99"
@@ -44,6 +45,9 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         assert page.evaluate("chrome.runtime.getURL('/')") == url
         assert page.evaluate("chrome.runtime.getManifest().version") == manifest["version"]
         print("PASS unpacked Chrome identity matches the installer")
+        assert page.locator(".widgets").get_attribute("data-boot") == "ready"
+        assert page.evaluate("performance.getEntriesByName('mek-dashboard-ready').length") == 1
+        print("Dashboard ready (ms)",page.evaluate("performance.getEntriesByName('mek-dashboard-ready')[0].startTime"))
         page.locator("#welcomeSkip").click()
         # Confirm the shipped unified dashboard, not a separate preview.
         assert page.locator(".widgets [data-widget]").count() == 15
@@ -118,7 +122,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         expect(page.locator("#updateProgress")).to_have_text("Windows updater connected.",timeout=15000)
         print("PASS native status from Windows EXE")
         page.keyboard.press("Escape")
-        expect(page.locator("#updateVersion")).to_contain_text(current,timeout=18000)
+        expect(page.locator("#updateVersion")).to_contain_text(public_name,timeout=18000)
         page.locator("#installNow").click()
         # A browser can reuse the service worker target across extension reloads.
         # Read Chrome's installed manifest in a fresh extension page instead.
@@ -147,7 +151,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
             print("Extensions:",manager.locator("extensions-item").all_inner_texts())
             print("Chrome state:",manager.evaluate("""async ()=>(await chrome.developerPrivate.getExtensionsInfo({includeDisabled:true})).filter(e=>e.name.includes('MEK')).map(e=>({id:e.id,state:e.state,disableReasons:e.disableReasons,version:e.version,errors:e.manifestErrors}))"""))
         assert seen==current, ("Unexpected Chrome runtime version",seen,current)
-        expect(after.locator("#updateInstalled")).to_have_text("v"+current)
+        expect(after.locator("#updateInstalled")).to_have_text("v"+public_name)
         assert after.evaluate("localStorage.getItem('mek-ci-preserve')")=="ok"
         expect(after.locator("#rack .app-icon").first).to_have_attribute("data-shape",target_shape)
         assert list(root.glob("Extension.mek-backup-*/manifest.json"))

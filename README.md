@@ -2,6 +2,10 @@
 
 # MEK Space
 
+![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-7060ba)
+
+**1.2.0** · New tabs render the workspace together and load only the active weather clip on demand. The signed updater compares internal build 4.6.8. Earlier builds display this number during the transition. For future releases increment both the public version_name and the internal build.
+
 **A beautiful bilingual Chrome New Tab dashboard**
 
 Turn every new tab into a calm, personal workspace — with your favorite apps, real-time weather, and productivity tools in one place.
@@ -181,7 +185,7 @@ docs/               Desktop design previews
 
 ## Status
 
-Version 4.6.0. Motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
+In build 4.6.0, motion widgets use local state or weather measurements and support reduced motion. Run `node --test tests/stability.test.cjs` for storage, backup, countdown, note and connectivity regression checks. Use the GitHub Pages tests/features.html, tests/responsive.html and tests/lunar.html for browser regression, thirteen viewport sizes and lunar checks. Feature QA isolates fixture storage and mocks weather responses; use the real dashboard for live weather. Installed-Chrome and physical-device verification remains pending.
 
 ---
 

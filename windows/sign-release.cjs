@@ -5,9 +5,12 @@ const root = path.resolve(__dirname, "..");
 const read = name => fs.readFileSync(path.join(root, name));
 const manifest = JSON.parse(read("manifest.json"));
 const version = manifest.version;
+const display = manifest.version_name;
+if (!display || JSON.parse(read("update.json")).version_name !== display ||
+    !read("update.js").includes('DISPLAY="' + display + '"')) throw Error("Public release names disagree");
 if (JSON.parse(read("update.json")).version !== version ||
     !read("update.js").includes('CURRENT="' + version + '"') ||
-    !read("index.html").includes("MEK Space · v" + version))
+    !read("index.html").includes("MEK Space · v" + display))
   throw Error("Align all release versions before signing");
 const names = fs.readdirSync(root).filter(name => /\.(js|html|css|png|json)$/.test(name) && !/^package/.test(name));
 for (const dir of ["assets", "icons", "logos", "fonts"]) {

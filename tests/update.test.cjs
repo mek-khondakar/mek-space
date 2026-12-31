@@ -23,7 +23,7 @@ test("fetch handles HTTP, timeout, malformed JSON and valid response without cre
 test("published package versions are aligned and downloads stay in the official repo",()=>{
  const manifest=require("../manifest.json"),release=require("../update.json"),html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  assert.equal(manifest.version,CURRENT);assert.equal(release.version,CURRENT);validate(release);
- assert.ok(html.includes("MEK Space · v"+CURRENT));assert.ok(html.includes("update.js?v="+CURRENT));
+ assert.ok(html.includes("MEK Space · v"+manifest.version_name));assert.ok(html.includes("update.js?v="+CURRENT));
  const links=[...html.matchAll(/class="primary update-download" href="([^"]+)"/g)].map(x=>x[1]);assert.equal(links.length,2);assert.ok(links.every(x=>x==="https://github.com/mek-khondakar/mek-space/archive/refs/heads/main.zip"));
 });
 function setup({response=fresh,online=true,storage=new Map(),extension=false,native=null}={}){
@@ -121,5 +121,24 @@ test("network and locked-folder failures keep Update Now retryable",async()=>{
   native.reply={ok:false,code};await s.click("installFromSettings");
   assert(!s.element("installNow").disabled);assert(!s.element("installNow").hidden);
   assert(!s.storage.has("mek-space-update-completed"));
+ }
+});
+test('public release names display independently of native build comparisons',async()=>{
+ const m=require('../manifest.json'),r=require('../update.json');
+ assert.equal(m.version_name,r.version_name);assert.equal(compare(r.version,'4.6.7'),1);
+ const s=setup({extension:true,response:{...fresh,version_name:'1.2.1'}});await s.settle();
+ assert.equal(s.element('updateInstalled').textContent,'v1.2.0');
+ assert.equal(s.element('updateVersion').textContent,'v1.2.0 → v1.2.1');
+ const old=setup({extension:true,response:{...fresh,version:'4.6.7',version_name:'9.9.9'}});await old.settle();
+ assert.equal(old.element('updateNotice').hidden,true);
+});
+test('startup excludes video payloads and all seven local clips are valid MP4 containers',()=>{
+ const code=fs.readFileSync(path.join(root,'unified-dashboard.js'),'utf8');
+ assert.ok(!code.includes('data:video/mp4;base64,'));
+ const clips=fs.readdirSync(path.join(root,'assets')).filter(f=>/^weather-.*\.js$/.test(f));
+ assert.equal(clips.length,7);
+ for(const file of clips){
+  const el={dataset:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'assets',file),'utf8'),{document:{currentScript:el}});
+  assert.equal(Buffer.from(el.dataset.clip.split(',')[1],'base64').toString('ascii',4,8),'ftyp');
  }
 });
