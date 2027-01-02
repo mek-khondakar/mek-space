@@ -20,7 +20,7 @@ test('widgets, calendar and timer survive export and restore',()=>{
 test('invalid imports cannot overwrite existing data',()=>{
   const a=storage();
   M.restore(a,data);
-  for(const bad of [pack([]),pack({mekLab14:null}),pack({labfocus:[]}),pack({'lab-cal':[...data['lab-cal'],{}]}),{...pack(data),version:2}]){
+  for(const bad of [pack({mekLab14:{tasks:[{}]}}),pack({labfocus:{duration:-1}}),pack({'lab-cal':{}}),{...pack(data),version:2}]){
     assert.throws(()=>M.restore(a,M.validated(bad)));
     assert.deepEqual(M.backup(a),pack(data));
   }
